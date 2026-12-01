@@ -67,6 +67,11 @@ if (GO && (!SVC || !TOKEN)) {
   process.exit(1);
 }
 
+/* A QUERY THAT IS KNOWN TO HAVE SOLD PRICES BEHIND IT. Used only to tell a
+   thin aisle apart from a spent month; it costs one lookup when it is
+   asked, and it is asked at most a handful of times in a full run. */
+const CONTROL = "Milwaukee M18 Fuel drill kit";
+
 /* One lookup. Returns the service's own answer or throws a code. */
 async function askService(q) {
   const r = await fetch(SVC + "/ebay", {
@@ -168,7 +173,25 @@ for (let i = 0; i < todo.length; i++) {
       const why = (e && e.why) || "no sold prices, only asks";
       skipped.push({ ...t, why });
       console.log(`  skip  ${t.key} ${t.name} — ${why}`);
-      if (askRun >= 8) { stop = "asking_only_run"; break; }
+      /* EIGHT IN A ROW IS AN AISLE, NOT A SPENT MONTH, and guessing cost
+         375 rows. The first full run stopped at 52 of 427 on this counter:
+         Husqvarna 450, Echo CS-400, CS-590, Stihl FS 56, FS 131, SRM-225,
+         BR 800 - "0 used sales in 90 days" one after another. eBay barely
+         has a used chainsaw market. The rows are ordered so that similar
+         things sit together, so a thin aisle always arrives as a run.
+         A control query settles it instead of a threshold. If something
+         that definitely had sold prices an hour ago still has them, the
+         month is fine and the run carries on; if it has gone to asks too,
+         the quota really is gone and stopping is right. */
+      if (askRun >= 8) {
+        process.stdout.write("  ...eight running. Checking whether the month is spent: ");
+        let alive = false;
+        try { await askService(CONTROL); alive = true; } catch (e2) {}
+        console.log(alive ? "no, still answering. Carrying on.\n" : "yes. Stopping.\n");
+        spent++;
+        if (!alive) { stop = "soldcomps_quota"; break; }
+        askRun = 0;
+      }
       continue;
     }
     skipped.push({ ...t, why: code });
@@ -218,8 +241,8 @@ L.push(`Read ${got.length} of ${todo.length}. Skipped ${skipped.length}. In the 
 L.push("These are SOLD PRICES. What the thing actually went for on eBay in the",
        "last 90 days, used condition only, through SoldComps. Not asking prices.", "");
 if (stop) L.push(`## IT STOPPED EARLY — ${stop}`, "",
-  (stop === "soldcomps_quota" || stop === "asking_only_run")
-    ? "Eight rows running came back as asking prices, which is what a spent month looks like. What is below was read properly and can be applied; everything else keeps its old date."
+  stop === "soldcomps_quota"
+    ? "The month's sold-price lookups are gone: a control query that had sales behind it an hour ago came back as asks too. What is below was read properly and can be applied; everything else keeps its old date."
     : "The key was refused. Nothing below this point was read.", "");
 if (held.length) {
   L.push("## Held back — one name, more than one thing", "",
