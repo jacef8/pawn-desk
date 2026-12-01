@@ -125,12 +125,35 @@ const targets = rows
                  cold: !everSold.has(histKey(r)) }))
   .sort((a, b) => (b.cold - a.cold) || String(a.date).localeCompare(String(b.date)));
 
+/* IT WRITES AS IT GOES, AND PICKS UP WHERE IT STOPPED.
+   The first full run read 355 rows and the container was restarted before
+   it wrote a thing: the CSV and the log were built once, at the end, so
+   325 spent lookups existed only in the console. They were recovered by
+   parsing the run's own printed lines, which worked and should never have
+   been necessary.
+   Every row now lands in a progress file the moment it is read, one JSON
+   object a line, and a run reads that file first and skips what is already
+   in it. A restart costs the row it was in the middle of. */
+const PROG = join(process.cwd(), "sold-pass-progress.jsonl");
+const done = new Map();
+try {
+  for (const line of readFileSync(PROG, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    try { const r = JSON.parse(line); if (r && r.key) done.set(r.key, r); } catch (e) {}
+  }
+} catch (e) {}
+const note = (r) => {
+  try { writeFileSync(PROG, JSON.stringify(r) + "\n", { flag: "a" }); } catch (e) {}
+};
+
 const todo = LIMIT ? targets.slice(0, LIMIT) : targets;
 const cold = todo.filter((t) => t.cold).length;
 
 console.log(`\n  ${rows.length} rows in the book. ${rows.length - targets.length} are guns or on wheels and are skipped.`);
 console.log(`  ${targets.length} can be priced. ${targets.filter((t) => t.cold).length} have never had a sale behind them.`);
-console.log(`  This run: ${todo.length} rows, ${cold} of them cold, one lookup each.\n`);
+console.log(`  This run: ${todo.length} rows, ${cold} of them cold, one lookup each.`);
+if (done.size) console.log(`  ${done.size} already read in an earlier attempt and will be skipped.`);
+console.log("");
 
 if (!GO) {
   console.log("  Dry run. Nothing was spent and nothing was written.");
@@ -144,12 +167,17 @@ if (!GO) {
 /* ---- the run ---------------------------------------------------------- */
 const got = [], skipped = [];
 let spent = 0, stop = "", askRun = 0;
+/* anything already read in an earlier attempt goes straight back into the
+   two lists, so the files this run writes are the whole pass and not just
+   the tail of it */
+for (const r of done.values()) (r.why ? skipped : got).push(r);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q25 = (v, p) => { const i = (v.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
                         return Math.round(v[lo] + (v[hi] - v[lo]) * (i - lo)); };
 
 for (let i = 0; i < todo.length; i++) {
   const t = todo[i];
+  if (done.has(t.key)) continue;              /* read in an earlier attempt */
   let out = null;
   try {
     out = await askService(t.name);
@@ -171,7 +199,8 @@ for (let i = 0; i < todo.length; i++) {
     if (code === "asking_only") {
       askRun++;
       const why = (e && e.why) || "no sold prices, only asks";
-      skipped.push({ ...t, why });
+      const row = { ...t, why };
+      skipped.push(row); note(row);
       console.log(`  skip  ${t.key} ${t.name} — ${why}`);
       /* EIGHT IN A ROW IS AN AISLE, NOT A SPENT MONTH, and guessing cost
          375 rows. The first full run stopped at 52 of 427 on this counter:
@@ -194,7 +223,8 @@ for (let i = 0; i < todo.length; i++) {
       }
       continue;
     }
-    skipped.push({ ...t, why: code });
+    const row = { ...t, why: code };
+    skipped.push(row); note(row);
     console.log(`  skip  ${t.key} ${t.name} — ${code}`);
     continue;
   }
@@ -205,7 +235,8 @@ for (let i = 0; i < todo.length; i++) {
   const comps = (out.comps || []).filter((c) => c.fit !== "part" && c.fit !== "lot" && c.fit !== "wrong");
   const vals = comps.map((c) => Math.round(c.price)).filter((n) => n > 0).sort((a, b) => a - b);
   if (vals.length < 4) {
-    skipped.push({ ...t, why: `only ${vals.length} used sale(s) in 90 days, need 4` });
+    const row = { ...t, why: `only ${vals.length} used sale(s) in 90 days, need 4` };
+    skipped.push(row); note(row);
     console.log(`  skip  ${t.key} ${t.name} — ${vals.length} sales`);
   } else {
     const lo = q25(vals, 0.25), hi = q25(vals, 0.75), med = q25(vals, 0.5);
@@ -215,9 +246,9 @@ for (let i = 0; i < todo.length; i++) {
        A row whose middle half spans more than two to one is a family, not
        a price, and it is reported rather than applied. */
     const wide = lo > 0 && hi / lo > 2;
-    got.push({ ...t, newLo: lo, newHi: hi, med, n: vals.length, move, wide,
-               newStock: (out.skipped && out.skipped.newStock) || 0,
-               dropped: out.dropped || null });
+    const row = { ...t, newLo: lo, newHi: hi, med, n: vals.length, move, wide,
+                  newStock: (out.skipped && out.skipped.newStock) || 0 };
+    got.push(row); note(row);
     console.log(`  ${wide ? "WIDE" : "sold"}  ${t.key} ${t.name} — $${lo}-$${hi} off ${vals.length}` +
                 ` (book $${t.lo}-$${t.hi}, ${move >= 0 ? "+" : ""}${move}%)` +
                 (wide ? "   <-- held back" : ""));
