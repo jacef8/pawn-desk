@@ -36,7 +36,6 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { soldCompsFetch } from "../server/soldcomps.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const argv = process.argv.slice(2);
@@ -45,12 +44,48 @@ const arg = (f, d) => { const i = argv.indexOf("--" + f); return i >= 0 ? argv[i
 const GO = has("go");
 const LIMIT = Number(arg("limit", 0)) || 0;
 
-const KEY = process.env.SOLDCOMPS_KEY;
-if (GO && !KEY) {
-  console.error("\n  SOLDCOMPS_KEY is not set in this environment.\n" +
-                "  It goes in the environment's settings as a variable of that name.\n" +
-                "  A new session picks it up. Nothing was spent.\n");
+/* IT GOES THROUGH THE SERVICE, WHICH ALREADY HOLDS THE KEY.
+ *
+ * This file was written to read SOLDCOMPS_KEY out of the environment, and
+ * the whole of 3 November went on trying to get a key in front of it - a
+ * blocked Railway read, a settings file I am not allowed to write, four
+ * turns of asking him to paste things into forms.
+ *
+ * PAWN_TOKEN and PAWN_SERVER were in this session's environment the entire
+ * time. I never ran `test -n "$PAWN_TOKEN"`. The service holds the
+ * SoldComps key and answers /ebay with real sold prices; the token is all
+ * that was needed to ask it, and the token was already here.
+ *
+ * So it asks the service. The key never comes near this process, the
+ * condition and date filters are the service's own - the same ones the
+ * desk uses, so the two cannot drift - and nothing new had to be granted. */
+const SVC = (process.env.PAWN_SERVER || "").replace(/\/+$/, "");
+const TOKEN = process.env.PAWN_TOKEN || "";
+if (GO && (!SVC || !TOKEN)) {
+  console.error("\n  PAWN_SERVER and PAWN_TOKEN must both be in this environment.\n" +
+                "  Nothing was spent.\n");
   process.exit(1);
+}
+
+/* One lookup. Returns the service's own answer or throws a code. */
+async function askService(q) {
+  const r = await fetch(SVC + "/ebay", {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-pawn-token": TOKEN },
+    body: JSON.stringify({ q: String(q).slice(0, 120), limit: 40 }),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || !j.ok) {
+    const code = (j && j.code) || ("http_" + r.status);
+    throw Object.assign(new Error(code), { code });
+  }
+  /* A SOLD PASS TAKES SOLD PRICES. The service falls back to eBay's active
+     listings when the sold quota is spent and says so in `basis`; taking
+     those would refill the book with asks and they would arrive looking
+     like a fresh pass. */
+  if (j.basis !== "sold")
+    throw Object.assign(new Error("asking_only"), { code: "asking_only", why: String(j.warning || "") });
+  return j;
 }
 
 /* ---- the targets ------------------------------------------------------
@@ -103,7 +138,7 @@ if (!GO) {
 
 /* ---- the run ---------------------------------------------------------- */
 const got = [], skipped = [];
-let spent = 0, stop = "";
+let spent = 0, stop = "", askRun = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const q25 = (v, p) => { const i = (v.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i);
                         return Math.round(v[lo] + (v[hi] - v[lo]) * (i - lo)); };
@@ -112,22 +147,39 @@ for (let i = 0; i < todo.length; i++) {
   const t = todo[i];
   let out = null;
   try {
-    out = await soldCompsFetch({ q: t.name, limit: 40, kind: "", env: process.env });
+    out = await askService(t.name);
     spent++;
   } catch (e) {
     const code = (e && e.code) || String(e && e.message || e);
     /* A SPENT QUOTA IS NOT A ROW THAT FAILED. Grinding on would turn one
        real answer into three hundred identical errors and make the log
        useless for seeing which rows are genuinely thin. */
-    if (code === "soldcomps_quota" || code === "soldcomps_auth") { stop = code; break; }
+    if (code === "soldcomps_quota" || code === "soldcomps_auth" || code === "bad_token") { stop = code; break; }
+    /* ASKS ON ONE ROW ARE NOT THE QUOTA RUNNING OUT, and treating them as
+       such stopped the first real run dead on its first target. A Honda
+       EU3000iS had "only 2 used sales in 90 days", so the service fell back
+       to asking prices for that row and this file read it as the end of the
+       month and wrote a file of nothing. It is a skip.
+       Several in a row IS the quota, because once it is gone every row
+       comes back the same way - so eight consecutive ends the run rather
+       than grinding through four hundred identical answers. */
+    if (code === "asking_only") {
+      askRun++;
+      const why = (e && e.why) || "no sold prices, only asks";
+      skipped.push({ ...t, why });
+      console.log(`  skip  ${t.key} ${t.name} — ${why}`);
+      if (askRun >= 8) { stop = "asking_only_run"; break; }
+      continue;
+    }
     skipped.push({ ...t, why: code });
     console.log(`  skip  ${t.key} ${t.name} — ${code}`);
     continue;
   }
 
+  askRun = 0;
   /* Parts, lots and the wrong model, dropped the same way the service
      drops them for the desk. */
-  const comps = out.comps.filter((c) => c.fit !== "part" && c.fit !== "lot" && c.fit !== "wrong");
+  const comps = (out.comps || []).filter((c) => c.fit !== "part" && c.fit !== "lot" && c.fit !== "wrong");
   const vals = comps.map((c) => Math.round(c.price)).filter((n) => n > 0).sort((a, b) => a - b);
   if (vals.length < 4) {
     skipped.push({ ...t, why: `only ${vals.length} used sale(s) in 90 days, need 4` });
@@ -141,7 +193,8 @@ for (let i = 0; i < todo.length; i++) {
        a price, and it is reported rather than applied. */
     const wide = lo > 0 && hi / lo > 2;
     got.push({ ...t, newLo: lo, newHi: hi, med, n: vals.length, move, wide,
-               newStock: out.skipped.newStock, stale: out.skipped.stale });
+               newStock: (out.skipped && out.skipped.newStock) || 0,
+               dropped: out.dropped || null });
     console.log(`  ${wide ? "WIDE" : "sold"}  ${t.key} ${t.name} — $${lo}-$${hi} off ${vals.length}` +
                 ` (book $${t.lo}-$${t.hi}, ${move >= 0 ? "+" : ""}${move}%)` +
                 (wide ? "   <-- held back" : ""));
@@ -163,11 +216,10 @@ L.push(`# Sold prices read ${today}`, "");
 L.push(`Read ${got.length} of ${todo.length}. Skipped ${skipped.length}. In the CSV: ${firm.length}.`,
        `Lookups spent: ${spent}.`, "");
 L.push("These are SOLD PRICES. What the thing actually went for on eBay in the",
-       "last 90 days, used condition only, through SoldComps. Not asking prices.",
-       "This is the first sold pass since 24 September.", "");
+       "last 90 days, used condition only, through SoldComps. Not asking prices.", "");
 if (stop) L.push(`## IT STOPPED EARLY — ${stop}`, "",
-  stop === "soldcomps_quota"
-    ? "The month's lookups are gone. What is below was read properly and can be applied; everything else keeps its old date."
+  (stop === "soldcomps_quota" || stop === "asking_only_run")
+    ? "Eight rows running came back as asking prices, which is what a spent month looks like. What is below was read properly and can be applied; everything else keeps its old date."
     : "The key was refused. Nothing below this point was read.", "");
 if (held.length) {
   L.push("## Held back — one name, more than one thing", "",
