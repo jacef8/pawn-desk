@@ -521,22 +521,24 @@ console.log("\n  the harvest lives inside an allowance, and prices by shelf");
      "  a month before the event, but not from cold - last week's price is still last week's");
 
   /* the state file must survive a round trip with the ledger in it.
-     IT IS NOT IN THE REPOSITORY. tools/harvest.json is the local ledger and
-     .gitignore line 2 keeps it out, so in a fresh clone this threw ENOENT
-     and took the whole suite down with it - 3 Nov, on a clone that had
-     never run a harvest. The assertions below are real and stay; what
-     changes is that their absence is reported as a skip rather than as a
-     crash, because a suite that cannot run in a clean checkout is a suite
-     nobody runs. */
+     IT IS IN THE REPOSITORY NOW, since 20 Dec. It used to be ignored by
+     git and this block skipped when it was missing, which is how nobody
+     noticed that a fresh clone - every cloud run - started with no memory:
+     0 of 1,032 priced, 0 lookups used, the same first 150 bought every
+     Monday. So a missing file is a failure, not a skip. */
   let st = null;
   try { st = JSON.parse(readFileSync(join(ROOT, "tools/harvest.json"), "utf8")); } catch (e) {}
-  if (!st) {
-    console.log("  skip    no tools/harvest.json in this clone — the round trip is untested here");
-  } else {
+  ok(!!st, "the harvest's memory, tools/harvest.json, is here and parses");
+  ok(!/^tools\/harvest\.json\s*$/m.test(readFileSync(join(ROOT, ".gitignore"), "utf8")),
+     "  and git is not told to ignore it, so a fresh clone gets it");
+  if (st) {
     ok(st.found && Object.keys(st.found).length > 100,
        "the state file still carries its findings — " + Object.keys(st.found || {}).length + " rows");
     ok(st.spend && typeof st.spend === "object",
        "  and the spend ledger beside them");
+    const mem = Object.values(st.found || {}).filter((f) => f && f.memory);
+    ok(mem.every((f) => f.n === 0 && f.lo === undefined && f.hi === undefined && f.date),
+       "  rows kept only as memory carry a date and no price — " + mem.length + " of them");
   }
 
   /* the bug that hid itself: spend assigned before it was declared, the

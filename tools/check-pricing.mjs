@@ -29,8 +29,15 @@ const EXE  = process.env.PW_CHROME || "/opt/pw-browsers/chromium-1243/chrome-lin
 let fails = 0;
 const ok = (c, m) => { console.log((c ? "  ok    " : "  FAIL  ") + m); if (!c) fails++; };
 
+/* THE CLOCK IS PINNED, 20 DEC. These assertions drive a Sega Saturn whose
+   price row is dated 29 Sep. Once a row is old enough the desk asks what the
+   thing is worth instead of trusting it, which is right, and it left this
+   suite red on the calendar alone: same code, green on 5 Nov, red on 20 Dec.
+   The weekly harvest will not push past a red suite, so it has to be a test
+   of the code and not of the date. */
+const pinClock = (p) => p.clock.setFixedTime(new Date("2026-11-05T15:00:00Z"));
 const browser = await chromium.launch({executablePath: EXE});
-const page = await browser.newPage({viewport:{width:1400,height:900}});
+const page = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(page);
 const errs = [];
 page.on("pageerror", e => errs.push(String(e)));
 await page.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -241,7 +248,7 @@ console.log("\n  what a missing piece costs");
 console.log("\n  the meter reaches every screen");
 {
   for (const [label, w, h] of [["desk", 1440, 1000], ["tablet upright", 768, 1024], ["tablet sideways", 1024, 768]]) {
-    const pg = await browser.newPage({viewport:{width:w, height:h}});
+    const pg = await browser.newPage({viewport:{width:w, height:h}}); await pinClock(pg);
     await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
     const n = await pg.evaluate(() => {
       const c = CATALOG.find(x => x.items.some(i => i.id === "t1"));
@@ -253,7 +260,7 @@ console.log("\n  the meter reaches every screen");
     ok(n >= 1, label + " (" + w + "px) shows the meter, got " + n);
     await pg.close();
   }
-  const ph = await browser.newPage({viewport:{width:390, height:844}});
+  const ph = await browser.newPage({viewport:{width:390, height:844}}); await pinClock(ph);
   await ph.goto(BASE + "/phone.html", {waitUntil:"networkidle"});
   const n = await ph.evaluate(() => {
     const c = CATALOG.find(x => x.items.some(i => i.id === "t1"));
@@ -274,7 +281,7 @@ console.log("\n  the meter reaches every screen");
    and fairly: one is where you are LOOKING, the other is what is DONE. */
 console.log("\n  the pager and the panel agree");
 {
-  const pg = await browser.newPage({viewport:{width:900, height:1200}});
+  const pg = await browser.newPage({viewport:{width:900, height:1200}}); await pinClock(pg);
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const r = await pg.evaluate(() => {
     const go = (done) => {
@@ -306,7 +313,7 @@ console.log("\n  the pager and the panel agree");
    Details are notes for the ticket when the pickers set the price. */
 console.log("\n  the brand page stops repeating itself");
 {
-  const pg = await browser.newPage({viewport:{width:900, height:1400}});
+  const pg = await browser.newPage({viewport:{width:900, height:1400}}); await pinClock(pg);
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const r = await pg.evaluate(() => {
     const c = CATALOG.find(x => x.items.some(i => i.id === "t1"));
@@ -621,7 +628,7 @@ console.log("\n  the loan card does not repeat the rail");
      the figure the card does not, and for a pawn that is the second month
      alone. */
   {
-    const pg = await browser.newPage({viewport:{width:1400, height:1000}});
+    const pg = await browser.newPage({viewport:{width:1400, height:1000}}); await pinClock(pg);
     await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
     const d = await pg.evaluate(() => {
       const c = CATALOG.find(z => z.items.some(i => i.id === "g6"));
@@ -1067,7 +1074,7 @@ console.log("\n  the buy floor is $10, and it reaches a device that already save
      control must keep theirs. Done in a fresh page so the stored state is
      read at boot, which is the only place it is read. */
   const mig = await (async () => {
-    const pg = await browser.newPage({viewport: {width: 1200, height: 900}});
+    const pg = await browser.newPage({viewport: {width: 1200, height: 900}}); await pinClock(pg);
     await pg.goto(BASE + "/index.html", {waitUntil: "networkidle"});
     const run = async (stored) => {
       await pg.evaluate((s) => localStorage.setItem("pawndesk:web:v1", JSON.stringify(s)), stored);
@@ -1472,7 +1479,7 @@ console.log("\n  the desk does not search eBay where eBay is blind");
    quietly grows is how a tool stops answering. */
 console.log("\n  the blind list matches what was measured");
 {
-  const page2 = await browser.newPage({viewport:{width:1280, height:900}});
+  const page2 = await browser.newPage({viewport:{width:1280, height:900}}); await pinClock(page2);
   await page2.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const r = await page2.evaluate(() => {
     const say = (id) => {
@@ -1626,7 +1633,7 @@ console.log("\n  the run starts where the desk stops knowing");
    the reason is real. */
 console.log("\n  a television is not a phone, and does not buy like one");
 {
-  const page = await browser.newPage({viewport:{width:1280,height:900}});
+  const page = await browser.newPage({viewport:{width:1280,height:900}}); await pinClock(page);
   const perr = [];
   page.on("pageerror", e => perr.push(String(e)));
   await page.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -1697,7 +1704,7 @@ console.log("\n  a television is not a phone, and does not buy like one");
    the front. */
 console.log("\n  a product line resolves to the maker that built it");
 {
-  const page = await browser.newPage({viewport:{width:1280,height:900}});
+  const page = await browser.newPage({viewport:{width:1280,height:900}}); await pinClock(page);
   const perr = [];
   page.on("pageerror", e => perr.push(String(e)));
   await page.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2118,7 +2125,7 @@ ok(!errs.length, "no page errors" + (errs.length ? ": " + errs[0] : ""));
    So each is checked against numbers rather than against the page drawing. */
 console.log("\n  the metal guard prices off what the market has actually done");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1000}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1000}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2190,7 +2197,7 @@ console.log("\n  the metal guard prices off what the market has actually done");
    or "your option" is not an option. */
 console.log("\n  the trend warns, suggests, and can be ignored");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1100}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1100}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2300,7 +2307,7 @@ console.log("\n  the trend warns, suggests, and can be ignored");
    through unguarded, and the card quietly starting to claim a trend. */
 console.log("\n  the item number is guarded by how good it is, and claims no trend");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1100}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1100}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2400,7 +2407,7 @@ console.log("\n  the item number is guarded by how good it is, and claims no tre
    that made the mistake must still do its job. */
 console.log("\n  a maker and its own product line are not rival brands");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1000}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1000}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2508,7 +2515,7 @@ console.log("\n  the make says what the thing is");
     ["spypoint cam",     "Trail camera",     /Tactacam/],
   ];
   for (const [q, item, hiRe] of want) {
-    const pg = await browser.newPage({viewport:{width:1400,height:900}});
+    const pg = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(pg);
     await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
     await pg.waitForTimeout(1100);
     const r = await pg.evaluate((qq) => {
@@ -2531,7 +2538,7 @@ console.log("\n  the make says what the thing is");
   }
   /* AND THE REFUSALS. A make two items both claim says nothing, and an
      aisle whose headline product IS the optics must keep its tiers. */
-  const pg = await browser.newPage({viewport:{width:1400,height:900}});
+  const pg = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(pg);
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   await pg.waitForTimeout(1100);
   const r2 = await pg.evaluate(() => ({
@@ -2557,7 +2564,7 @@ console.log("\n  the make says what the thing is");
    Which means on day one it changes nothing, and that is correct. */
 console.log("\n  the aisles order themselves by what has come through the door");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1000}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1000}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2609,7 +2616,7 @@ console.log("\n  the aisles order themselves by what has come through the door")
    that is violent but RISING must not move the rate at all. */
 console.log("\n  volatility is priced in the guard, not twice");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1000}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1000}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2682,7 +2689,7 @@ console.log("\n  volatility is priced in the guard, not twice");
    pieces are priced at all. */
 console.log("\n  missing pieces are priced once, not twice");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1000}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1000}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2744,7 +2751,7 @@ console.log("\n  missing pieces are priced once, not twice");
    $180 with nothing on screen saying why. */
 console.log("\n  a price found from a photo is carried as what it is");
 {
-  const pg = await browser.newPage({viewport:{width:1500,height:1000}});
+  const pg = await browser.newPage({viewport:{width:1500,height:1000}}); await pinClock(pg);
   const errs = [];
   pg.on("pageerror", e => errs.push(String(e)));
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -2797,7 +2804,7 @@ console.log("\n  a price found from a photo is carried as what it is");
  * number was never the bug. */
 console.log("\n  rounding never pushes the charge over the statutory ceiling");
 {
-  const p = await browser.newPage({viewport:{width:1400,height:900}});
+  const p = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(p);
   await p.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const r = await p.evaluate(() => {
     const bad = {fee: [], total: [], ladder: []};

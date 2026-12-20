@@ -56,11 +56,18 @@ const WANT = {
 };
 const FLAGS_LINE = /answer is no/i;
 
+/* THE CLOCK IS PINNED, 20 DEC. These assertions drive a Sega Saturn whose
+   price row is dated 29 Sep. Once a row is old enough the desk asks what the
+   thing is worth instead of trusting it, which is right, and it left this
+   suite red on the calendar alone: same code, green on 5 Nov, red on 20 Dec.
+   The weekly harvest will not push past a red suite, so it has to be a test
+   of the code and not of the date. */
+const pinClock = (p) => p.clock.setFixedTime(new Date("2026-11-05T15:00:00Z"));
 const browser = await chromium.launch({executablePath: EXE});
 let bad = 0;
 for (const [page, viewport] of [["index.html", {width:1280,height:900}],
                                 ["phone.html", {width:390,height:844}]]) {
-  const p = await browser.newPage({viewport});
+  const p = await browser.newPage({viewport}); await pinClock(p);
   const errs = [];
   p.on("pageerror", e => errs.push(String(e)));
   await p.goto(BASE + "/" + page, {waitUntil:"networkidle"});
@@ -112,7 +119,7 @@ for (const [page, viewport] of [["index.html", {width:1280,height:900}],
    why. Every id on the page must appear once. */
 for (const [page, viewport] of [["index.html", {width:1400,height:900}],
                                 ["phone.html", {width:390,height:844}]]) {
-  const p = await browser.newPage({viewport});
+  const p = await browser.newPage({viewport}); await pinClock(p);
   const errs = [];
   p.on("pageerror", e => errs.push(String(e)));
   await p.goto(BASE + "/" + page, {waitUntil:"networkidle"});
@@ -167,7 +174,7 @@ for (const [page, viewport] of [["index.html", {width:1400,height:900}],
    back now, and says so when there is nothing new. */
 console.log("");
 {
-  const p = await browser.newPage();
+  const p = await browser.newPage(); await pinClock(p);
   const errs = [];
   p.on("pageerror", e => errs.push(String(e)));
   await p.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -204,7 +211,7 @@ console.log("");
   const WIDTHS = [[2000, 1200], [1600, 1000], [1100, 900], [900, 1200]];
   let leaks = [];
   for (const [w, h] of WIDTHS) {
-    const pg = await browser.newPage({viewport: {width: w, height: h}});
+    const pg = await browser.newPage({viewport: {width: w, height: h}}); await pinClock(pg);
     await pg.goto(BASE + "/index.html", {waitUntil: "networkidle"});
     const hit = await pg.evaluate(() => {
       const out = [];
@@ -245,7 +252,7 @@ console.log("");
                                     ["phone.html",412,915,"Pixel"],
                                     ["index.html",1440,900,"desk"],
                                     ["index.html",1100,800,"small desk"]]) {
-    const pg = await browser.newPage({viewport: {width: w, height: h}});
+    const pg = await browser.newPage({viewport: {width: w, height: h}}); await pinClock(pg);
     await pg.goto(BASE + "/" + page, {waitUntil: "networkidle"});
     const hit = await pg.evaluate(() => {
       const out = [];
@@ -309,7 +316,7 @@ console.log("");
    the real lists, useful for a week and clutter after that. So this now
    also holds them GONE, because a row like that comes back easily. */
 {
-  const p = await browser.newPage({viewport: {width: 1440, height: 900}});
+  const p = await browser.newPage({viewport: {width: 1440, height: 900}}); await pinClock(p);
   const errs = [];
   p.on("pageerror", e => errs.push(String(e)));
   await p.goto(BASE + "/index.html", {waitUntil: "networkidle"});
@@ -355,7 +362,7 @@ console.log("");
 {
   const over = [];
   for (const [w, h] of [[1440,900],[1600,1000],[2000,1200],[1100,800]]) {
-    const pg = await browser.newPage({viewport: {width: w, height: h}});
+    const pg = await browser.newPage({viewport: {width: w, height: h}}); await pinClock(pg);
     await pg.goto(BASE + "/index.html", {waitUntil: "networkidle"});
     const hit = await pg.evaluate(() => {
       const out = [];
@@ -411,7 +418,7 @@ console.log("");
 {
   const over = [];
   for (const [w, h, name] of [[390,844,"iPhone"],[360,780,"small Android"],[430,932,"Max"],[412,915,"Pixel"]]) {
-    const pg = await browser.newPage({viewport: {width: w, height: h}});
+    const pg = await browser.newPage({viewport: {width: w, height: h}}); await pinClock(pg);
     await pg.goto(BASE + "/phone.html", {waitUntil: "networkidle"});
     const hit = await pg.evaluate(() => {
       const out = [];
@@ -490,7 +497,7 @@ console.log("");
   const stuck = [];
   for (const h of [800, 720]) {
     for (const [name, fn] of MODES) {
-      const pg = await browser.newPage({viewport:{width:1920, height:h}});
+      const pg = await browser.newPage({viewport:{width:1920, height:h}}); await pinClock(pg);
       await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
       await pg.evaluate("(" + fn.toString() + ")()").catch(() => {});
       await pg.mouse.move(700, Math.round(h * 0.6));
@@ -526,7 +533,7 @@ console.log("");
   {
     const bad2 = [];
     for (const [w, h] of [[1440, 900], [1280, 780], [1100, 820]]) {
-      const pg = await browser.newPage({viewport:{width:w, height:h}});
+      const pg = await browser.newPage({viewport:{width:w, height:h}}); await pinClock(pg);
       await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
       await pg.evaluate(() => { st.mode = "metal"; st.metal = "gold"; st.grams = "12.4"; render(); });
       for (const col of ["colL", "colC", "colR"]) {
@@ -571,7 +578,7 @@ console.log("");
 {
   const bust = [];
   for (const h of [900, 800]) {
-    const pg = await browser.newPage({viewport:{width:1920, height:h}});
+    const pg = await browser.newPage({viewport:{width:1920, height:h}}); await pinClock(pg);
     await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
     await pg.evaluate(() => {
       st.mode = "item"; st.catId = "tools"; st.itemId = "t1"; st.picked = true;
@@ -617,7 +624,7 @@ console.log("");
    scrolling it IS the workflow. */
 {
   const gold = [];
-  const pg = await browser.newPage({viewport:{width:390, height:844}, isMobile:true, hasTouch:true});
+  const pg = await browser.newPage({viewport:{width:390, height:844}, isMobile:true, hasTouch:true}); await pinClock(pg);
   await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const order = async (kind) => pg.evaluate((k) => {
     st.mode = "metal"; st.metalKind = k; st.grams = "12.4"; render();
@@ -720,7 +727,7 @@ console.log("");
 console.log("\n  the rail says what it costs him to get it back, not just what he gets");
 {
   const pay_bad = [];
-  const dk = await browser.newPage({viewport:{width:1920, height:1000}});
+  const dk = await browser.newPage({viewport:{width:1920, height:1000}}); await pinClock(dk);
   await dk.goto(BASE + "/index.html", {waitUntil:"networkidle"});
     /* WHAT COMES BACK BELONGS BESIDE WHAT GOES OUT.
      The money out the door was on the rail; the money coming back was
@@ -919,7 +926,7 @@ console.log("\n  the rail says what it costs him to get it back, not just what h
    left - and the law that was on that page has to still be reachable, or
    this is a deletion wearing a tidy-up's clothes. */
 {
-  const dk = await browser.newPage({viewport:{width:1440, height:900}});
+  const dk = await browser.newPage({viewport:{width:1440, height:900}}); await pinClock(dk);
   await dk.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const r = await dk.evaluate(() => {
     const d = document.getElementById("tabs");
@@ -966,7 +973,7 @@ console.log("\n  the rail says what it costs him to get it back, not just what h
    reports, and each time the fix looked complete because the test only
    watched the surface I had just touched. It watches all of them now. */
 for (const [file, w, h] of [["index.html", 1280, 900], ["phone.html", 412, 915]]) {
-  const jp = await browser.newPage({viewport:{width:w, height:h}});
+  const jp = await browser.newPage({viewport:{width:w, height:h}}); await pinClock(jp);
   const seen = [];
   await jp.goto(BASE + "/" + file, {waitUntil:"networkidle"});
   for (const mode of ["item", "metal", "device", "setup", "log"]) {
@@ -1032,7 +1039,7 @@ for (const [file, w, h] of [["index.html", 1280, 900], ["phone.html", 412, 915]]
    no framing tip where there is no camera. */
 console.log("\n  the phone's front screen can take a picture");
 {
-  const p = await browser.newPage({viewport:{width:390,height:844}});
+  const p = await browser.newPage({viewport:{width:390,height:844}}); await pinClock(p);
   const errs = [];
   p.on("pageerror", e => errs.push(String(e)));
   await p.goto(BASE + "/phone.html", {waitUntil:"networkidle"});
@@ -1117,7 +1124,7 @@ console.log("\n  the phone's front screen can take a picture");
    So: no item may be handed a line naming a DIFFERENT kind of thing. */
 console.log("\n  the advice names the thing in front of you");
 {
-  const p = await browser.newPage({viewport:{width:1400,height:900}});
+  const p = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(p);
   await p.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const wrong = await p.evaluate(() => {
     /* A word that names one specific kind of thing, and the only items
@@ -1169,7 +1176,7 @@ console.log("\n  the advice names the thing in front of you");
    is a button that does not work. */
 console.log("\n  and the Look up button says what it is doing");
 {
-  const p = await browser.newPage({viewport:{width:1400,height:900}});
+  const p = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(p);
   const errs = [];
   p.on("pageerror", e => errs.push(String(e)));
   await p.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -1229,7 +1236,7 @@ console.log("\n  and the Look up button says what it is doing");
    TAUGHT exactly once, in the card that exists to teach it. */
 console.log("\n  the trade's words are taught, not assumed");
 {
-  const p = await browser.newPage({viewport:{width:1500,height:1100}});
+  const p = await browser.newPage({viewport:{width:1500,height:1100}}); await pinClock(p);
   const errs = [];
   p.on("pageerror", e => errs.push(String(e)));
   await p.goto(BASE + "/index.html", {waitUntil:"networkidle"});
@@ -1294,7 +1301,7 @@ console.log("\n  the trade's words are taught, not assumed");
    the word "pays" is the bug. */
 console.log("\n  the redemption total cannot be mistaken for the interest");
 {
-  const p = await browser.newPage({viewport:{width:1400,height:900}});
+  const p = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(p);
   await p.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const r = await p.evaluate(() => {
     st.mode = "item"; st.catId = "tools"; st.itemId = "t1"; st.picked = true;
@@ -1341,7 +1348,7 @@ console.log("\n  the redemption total cannot be mistaken for the interest");
    asked more than any other here: sold, or asking? */
 console.log("\n  the lookup reports in English");
 {
-  const p = await browser.newPage({viewport:{width:1400,height:900}});
+  const p = await browser.newPage({viewport:{width:1400,height:900}}); await pinClock(p);
   await p.goto(BASE + "/index.html", {waitUntil:"networkidle"});
   const lines = await p.evaluate(() => {
     const mk = (n, basis, where) => Array.from({length:n}, (_, i) => ({price:100+i, basis, where}));
@@ -1465,7 +1472,7 @@ console.log("\n  what it looks like with the tool shut");
    the wrong one. */
 {
   const seen = async (url, viewport) => {
-    const pg = await browser.newPage({viewport});
+    const pg = await browser.newPage({viewport}); await pinClock(pg);
     await pg.goto(BASE + url, {waitUntil: "networkidle"});
     await pg.waitForTimeout(500);
     const r = await pg.evaluate(() => {
@@ -1569,7 +1576,7 @@ console.log("\n  what it looks like with the tool shut");
    been. Both halves are asserted: the settled order, and that the mid-run
    rail still carries nothing but the evidence card. */
 {
-  const pg = await browser.newPage({viewport: {width: 1400, height: 900}});
+  const pg = await browser.newPage({viewport: {width: 1400, height: 900}}); await pinClock(pg);
   await pg.goto(BASE + "/index.html", {waitUntil: "networkidle"});
   const r = await pg.evaluate(() => {
     const c = CATALOG.find(x => x.items.some(i => i.id === "g6"));

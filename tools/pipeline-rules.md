@@ -22,7 +22,28 @@ The ten suites, all of which must pass before the push. They need
 
 ## What to commit, and what never to touch
 
-Commit **`prices.json`, `app.js` and `tools/price-changes.md`**. Nothing else.
+Commit **`prices.json`, `app.js`, `tools/price-changes.md`,
+`tools/seed-models.json`, `tools/harvest.json` and
+`tools/harvest-history.json`**. Nothing else.
+
+**`tools/harvest.json` is the harvest's memory, and it is committed as of
+20 Dec 2026.** It holds what was looked up, when, and how many lookups the
+month has used. It used to be ignored by git, which was fine on one machine
+and wrong in a cloud run: every run starts from a fresh clone, so the
+harvest saw 0 of 1,032 items priced and 0 lookups used, and would have
+bought the same first 150 every Monday with the monthly cap reset each
+time.
+
+**Commit and push it on EVERY run that searched, even one that stops.** If
+the circuit breaker fires, a suite fails or the quota runs out, put back
+`prices.json`, `app.js`, `tools/price-changes.md` and
+`tools/harvest-history.json`, then commit `tools/harvest.json` by itself.
+The lookups were paid for either way.
+
+Rows marked `"memory": true` came from the 22 September run. They carry the
+date only, with `n: 0`, so a merge skips them. Jace, 20 Dec: use that file
+only to remember which items were priced and when, and change no prices from
+it. Do not merge `tools/harvest-2026-09-22.json`.
 
 > **If your instructions say "`prices.json` and `tools/price-changes.md`,
 > nothing else", they are quoting an older version of this file.** That

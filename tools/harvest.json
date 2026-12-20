@@ -1,0 +1,5013 @@
+{
+ "updated": "2026-12-20T19:30:00.000Z",
+ "spend": {},
+ "found": {
+  "p1|Stihl MS 170": {
+   "ref": "p1",
+   "name": "Stihl MS 170",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Stihl MS 171": {
+   "ref": "p1",
+   "name": "Stihl MS 171",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Stihl MS 180": {
+   "ref": "p1",
+   "name": "Stihl MS 180",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Stihl MS 250": {
+   "ref": "p1",
+   "name": "Stihl MS 250",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Stihl MS 251": {
+   "ref": "p1",
+   "name": "Stihl MS 251",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Stihl MS 261": {
+   "ref": "p1",
+   "name": "Stihl MS 261",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Stihl MS 271": {
+   "ref": "p1",
+   "name": "Stihl MS 271",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Stihl MS 291": {
+   "ref": "p1",
+   "name": "Stihl MS 291",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Stihl MS 311": {
+   "ref": "p1",
+   "name": "Stihl MS 311",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Stihl MS 362": {
+   "ref": "p1",
+   "name": "Stihl MS 362",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Stihl MS 391": {
+   "ref": "p1",
+   "name": "Stihl MS 391",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Stihl MS 462": {
+   "ref": "p1",
+   "name": "Stihl MS 462",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Husqvarna 120": {
+   "ref": "p1",
+   "name": "Husqvarna 120",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Husqvarna 135": {
+   "ref": "p1",
+   "name": "Husqvarna 135",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Husqvarna 240": {
+   "ref": "p1",
+   "name": "Husqvarna 240",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Husqvarna 435": {
+   "ref": "p1",
+   "name": "Husqvarna 435",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Husqvarna 440": {
+   "ref": "p1",
+   "name": "Husqvarna 440",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Husqvarna 445": {
+   "ref": "p1",
+   "name": "Husqvarna 445",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Husqvarna 450 Rancher": {
+   "ref": "p1",
+   "name": "Husqvarna 450 Rancher",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Husqvarna 455 Rancher": {
+   "ref": "p1",
+   "name": "Husqvarna 455 Rancher",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Husqvarna 460 Rancher": {
+   "ref": "p1",
+   "name": "Husqvarna 460 Rancher",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Husqvarna 562 XP": {
+   "ref": "p1",
+   "name": "Husqvarna 562 XP",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Echo CS-310": {
+   "ref": "p1",
+   "name": "Echo CS-310",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Echo CS-352": {
+   "ref": "p1",
+   "name": "Echo CS-352",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Echo CS-400": {
+   "ref": "p1",
+   "name": "Echo CS-400",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Echo CS-490": {
+   "ref": "p1",
+   "name": "Echo CS-490",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Echo CS-590": {
+   "ref": "p1",
+   "name": "Echo CS-590",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Poulan Pro PR5020": {
+   "ref": "p1",
+   "name": "Poulan Pro PR5020",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Craftsman S165": {
+   "ref": "p1",
+   "name": "Craftsman S165",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Ryobi RY3716": {
+   "ref": "p1",
+   "name": "Ryobi RY3716",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|DeWalt DCCS670": {
+   "ref": "p1",
+   "name": "DeWalt DCCS670",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Stihl FS 38": {
+   "ref": "p2",
+   "name": "Stihl FS 38",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p2|Stihl FS 56 RC": {
+   "ref": "p2",
+   "name": "Stihl FS 56 RC",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p2|Husqvarna 128LD": {
+   "ref": "p2",
+   "name": "Husqvarna 128LD",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p2|Husqvarna 129L": {
+   "ref": "p2",
+   "name": "Husqvarna 129L",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p2|Echo SRM-225": {
+   "ref": "p2",
+   "name": "Echo SRM-225",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p2|Echo SRM-2620": {
+   "ref": "p2",
+   "name": "Echo SRM-2620",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p2|Ryobi 40V string trimmer": {
+   "ref": "p2",
+   "name": "Ryobi 40V string trimmer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Milwaukee M18 Fuel string trimmer": {
+   "ref": "p2",
+   "name": "Milwaukee M18 Fuel string trimmer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|DeWalt DCST920": {
+   "ref": "p2",
+   "name": "DeWalt DCST920",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Troy-Bilt TB22": {
+   "ref": "p2",
+   "name": "Troy-Bilt TB22",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p3|Stihl BR 350": {
+   "ref": "p3",
+   "name": "Stihl BR 350",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p3|Stihl BR 600": {
+   "ref": "p3",
+   "name": "Stihl BR 600",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p3|Stihl BR 700": {
+   "ref": "p3",
+   "name": "Stihl BR 700",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p3|Stihl BG 50": {
+   "ref": "p3",
+   "name": "Stihl BG 50",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p3|Stihl BG 86": {
+   "ref": "p3",
+   "name": "Stihl BG 86",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p3|Husqvarna 350BT": {
+   "ref": "p3",
+   "name": "Husqvarna 350BT",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Husqvarna 580BTS": {
+   "ref": "p3",
+   "name": "Husqvarna 580BTS",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Echo PB-580T": {
+   "ref": "p3",
+   "name": "Echo PB-580T",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Echo PB-770T": {
+   "ref": "p3",
+   "name": "Echo PB-770T",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Ryobi 40V backpack blower": {
+   "ref": "p3",
+   "name": "Ryobi 40V backpack blower",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Milwaukee M18 Fuel blower": {
+   "ref": "p3",
+   "name": "Milwaukee M18 Fuel blower",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p4|Honda HRX217": {
+   "ref": "p4",
+   "name": "Honda HRX217",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p4|Toro Recycler 22in": {
+   "ref": "p4",
+   "name": "Toro Recycler 22in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p4|Toro Super Recycler": {
+   "ref": "p4",
+   "name": "Toro Super Recycler",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p4|Ryobi 40V push mower": {
+   "ref": "p4",
+   "name": "Ryobi 40V push mower",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p4|Troy-Bilt TB110": {
+   "ref": "p4",
+   "name": "Troy-Bilt TB110",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p5|John Deere X350": {
+   "ref": "p5",
+   "name": "John Deere X350",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p7|Generac GP6500": {
+   "ref": "p7",
+   "name": "Generac GP6500",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p7|Predator 9000 generator": {
+   "ref": "p7",
+   "name": "Predator 9000 generator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|DeWalt DCD777": {
+   "ref": "t1",
+   "name": "DeWalt DCD777",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|Milwaukee 2767-20": {
+   "ref": "t2",
+   "name": "Milwaukee 2767-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t4|DeWalt DWFP55126": {
+   "ref": "t4",
+   "name": "DeWalt DWFP55126",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "t6|Miller Millermatic 141": {
+   "ref": "t6",
+   "name": "Miller Millermatic 141",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Miller Millermatic 211": {
+   "ref": "t6",
+   "name": "Miller Millermatic 211",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Titanium Easy-Flux 125": {
+   "ref": "t6",
+   "name": "Titanium Easy-Flux 125",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t7|Snap-on KRA tool box": {
+   "ref": "t7",
+   "name": "Snap-on KRA tool box",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t8|DeWalt DCN21PL": {
+   "ref": "t8",
+   "name": "DeWalt DCN21PL",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t8|DeWalt DWF83PT": {
+   "ref": "t8",
+   "name": "DeWalt DWF83PT",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t8|Paslode CF325XP": {
+   "ref": "t8",
+   "name": "Paslode CF325XP",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t8|Paslode 900420": {
+   "ref": "t8",
+   "name": "Paslode 900420",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t8|Bostitch F21PL": {
+   "ref": "t8",
+   "name": "Bostitch F21PL",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t8|Metabo HPT NR90AES1": {
+   "ref": "t8",
+   "name": "Metabo HPT NR90AES1",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t8|Milwaukee 2744-20": {
+   "ref": "t8",
+   "name": "Milwaukee 2744-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Vortex Crossfire II 3-9x40": {
+   "ref": "h1",
+   "name": "Vortex Crossfire II 3-9x40",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Vortex Diamondback 4-12x40": {
+   "ref": "h1",
+   "name": "Vortex Diamondback 4-12x40",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Vortex Viper HS 4-16x44": {
+   "ref": "h1",
+   "name": "Vortex Viper HS 4-16x44",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Vortex Strike Eagle 1-6x24": {
+   "ref": "h1",
+   "name": "Vortex Strike Eagle 1-6x24",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Leupold VX-Freedom 3-9x40": {
+   "ref": "h1",
+   "name": "Leupold VX-Freedom 3-9x40",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Leupold VX-3HD": {
+   "ref": "h1",
+   "name": "Leupold VX-3HD",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Nikon Prostaff 3-9x40": {
+   "ref": "h1",
+   "name": "Nikon Prostaff 3-9x40",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Bushnell Banner 3-9x40": {
+   "ref": "h1",
+   "name": "Bushnell Banner 3-9x40",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Burris Fullfield II": {
+   "ref": "h1",
+   "name": "Burris Fullfield II",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Athlon Argos BTR": {
+   "ref": "h1",
+   "name": "Athlon Argos BTR",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Primary Arms SLx 1-6": {
+   "ref": "h1",
+   "name": "Primary Arms SLx 1-6",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h2|Vortex Diamondback HD 10x42": {
+   "ref": "h2",
+   "name": "Vortex Diamondback HD 10x42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h2|Vortex Viper HD 10x42": {
+   "ref": "h2",
+   "name": "Vortex Viper HD 10x42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h2|Nikon Monarch 5 10x42": {
+   "ref": "h2",
+   "name": "Nikon Monarch 5 10x42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h2|Bushnell H2O 10x42": {
+   "ref": "h2",
+   "name": "Bushnell H2O 10x42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h3|Vortex Ranger 1800": {
+   "ref": "h3",
+   "name": "Vortex Ranger 1800",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h3|Vortex Impact 850": {
+   "ref": "h3",
+   "name": "Vortex Impact 850",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h3|TecTecTec ProWild": {
+   "ref": "h3",
+   "name": "TecTecTec ProWild",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Browning Dark Ops": {
+   "ref": "h4",
+   "name": "Browning Dark Ops",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Moultrie A-40": {
+   "ref": "h4",
+   "name": "Moultrie A-40",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Moultrie Edge": {
+   "ref": "h4",
+   "name": "Moultrie Edge",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Stealth Cam G42NG": {
+   "ref": "h4",
+   "name": "Stealth Cam G42NG",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Stealth Cam Fusion X": {
+   "ref": "h4",
+   "name": "Stealth Cam Fusion X",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Tactacam Reveal X": {
+   "ref": "h4",
+   "name": "Tactacam Reveal X",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Tactacam Reveal SK": {
+   "ref": "h4",
+   "name": "Tactacam Reveal SK",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Spypoint Flex": {
+   "ref": "h4",
+   "name": "Spypoint Flex",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Spypoint Link Micro": {
+   "ref": "h4",
+   "name": "Spypoint Link Micro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Mathews V3X": {
+   "ref": "h5",
+   "name": "Mathews V3X",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Mathews Phase4": {
+   "ref": "h5",
+   "name": "Mathews Phase4",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Hoyt RX-7": {
+   "ref": "h5",
+   "name": "Hoyt RX-7",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Hoyt Carbon RX": {
+   "ref": "h5",
+   "name": "Hoyt Carbon RX",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Bowtech Solution": {
+   "ref": "h5",
+   "name": "Bowtech Solution",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|PSE Nock On": {
+   "ref": "h5",
+   "name": "PSE Nock On",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Diamond Edge 320": {
+   "ref": "h5",
+   "name": "Diamond Edge 320",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Diamond Infinite Edge Pro": {
+   "ref": "h5",
+   "name": "Diamond Infinite Edge Pro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Bear Species": {
+   "ref": "h5",
+   "name": "Bear Species",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Bear Cruzer G2": {
+   "ref": "h5",
+   "name": "Bear Cruzer G2",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h5|Elite Ember": {
+   "ref": "h5",
+   "name": "Elite Ember",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|TenPoint Nitro 505": {
+   "ref": "h6",
+   "name": "TenPoint Nitro 505",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|TenPoint Turbo M1": {
+   "ref": "h6",
+   "name": "TenPoint Turbo M1",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|Ravin R10": {
+   "ref": "h6",
+   "name": "Ravin R10",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|Ravin R26": {
+   "ref": "h6",
+   "name": "Ravin R26",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|Ravin R500": {
+   "ref": "h6",
+   "name": "Ravin R500",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|Barnett Whitetail Hunter STR": {
+   "ref": "h6",
+   "name": "Barnett Whitetail Hunter STR",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|Barnett Hyper Raptor": {
+   "ref": "h6",
+   "name": "Barnett Hyper Raptor",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|Excalibur Matrix": {
+   "ref": "h6",
+   "name": "Excalibur Matrix",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "h6|CenterPoint Sniper 370": {
+   "ref": "h6",
+   "name": "CenterPoint Sniper 370",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h6|Wicked Ridge Rampage 360": {
+   "ref": "h6",
+   "name": "Wicked Ridge Rampage 360",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Penn Battle III": {
+   "ref": "h7",
+   "name": "Penn Battle III",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Penn Slammer III": {
+   "ref": "h7",
+   "name": "Penn Slammer III",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Shimano Stradic": {
+   "ref": "h7",
+   "name": "Shimano Stradic",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Shimano Curado": {
+   "ref": "h7",
+   "name": "Shimano Curado",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Shimano Sedona": {
+   "ref": "h7",
+   "name": "Shimano Sedona",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Abu Garcia Ambassadeur 6500": {
+   "ref": "h7",
+   "name": "Abu Garcia Ambassadeur 6500",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Abu Garcia Revo SX": {
+   "ref": "h7",
+   "name": "Abu Garcia Revo SX",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Daiwa Tatula": {
+   "ref": "h7",
+   "name": "Daiwa Tatula",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Ugly Stik GX2 combo": {
+   "ref": "h7",
+   "name": "Ugly Stik GX2 combo",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Lew's Mach Crush": {
+   "ref": "h7",
+   "name": "Lew's Mach Crush",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|Minn Kota Terrova 80": {
+   "ref": "h8",
+   "name": "Minn Kota Terrova 80",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|MotorGuide Xi3": {
+   "ref": "h8",
+   "name": "MotorGuide Xi3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|MotorGuide X3": {
+   "ref": "h8",
+   "name": "MotorGuide X3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Mercury 9.9 FourStroke": {
+   "ref": "h9",
+   "name": "Mercury 9.9 FourStroke",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "h9|Yamaha F15": {
+   "ref": "h9",
+   "name": "Yamaha F15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Yamaha F20": {
+   "ref": "h9",
+   "name": "Yamaha F20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "h9|Yamaha F25": {
+   "ref": "h9",
+   "name": "Yamaha F25",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Honda BF20": {
+   "ref": "h9",
+   "name": "Honda BF20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Tohatsu MFS20": {
+   "ref": "h9",
+   "name": "Tohatsu MFS20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "h9|Suzuki DF9.9": {
+   "ref": "h9",
+   "name": "Suzuki DF9.9",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "h9|Suzuki DF20": {
+   "ref": "h9",
+   "name": "Suzuki DF20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Samsung TU7000 55in": {
+   "ref": "e1",
+   "name": "Samsung TU7000 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|LG B2 65in OLED": {
+   "ref": "e1",
+   "name": "LG B2 65in OLED",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e1|TCL 5-Series 55in": {
+   "ref": "e1",
+   "name": "TCL 5-Series 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e1|TCL Q6 55in": {
+   "ref": "e1",
+   "name": "TCL Q6 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|MacBook Air M2 13in": {
+   "ref": "e2",
+   "name": "MacBook Air M2 13in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Dell XPS 13 9310": {
+   "ref": "e2",
+   "name": "Dell XPS 13 9310",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Dell Inspiron 15 3520": {
+   "ref": "e2",
+   "name": "Dell Inspiron 15 3520",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Dell Latitude 7420": {
+   "ref": "e2",
+   "name": "Dell Latitude 7420",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|HP Pavilion 15": {
+   "ref": "e2",
+   "name": "HP Pavilion 15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|HP Envy x360 15": {
+   "ref": "e2",
+   "name": "HP Envy x360 15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|HP EliteBook 840 G8": {
+   "ref": "e2",
+   "name": "HP EliteBook 840 G8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|HP Spectre x360 14": {
+   "ref": "e2",
+   "name": "HP Spectre x360 14",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|Lenovo ThinkPad T14": {
+   "ref": "e2",
+   "name": "Lenovo ThinkPad T14",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Lenovo X1 Carbon Gen 9": {
+   "ref": "e2",
+   "name": "Lenovo X1 Carbon Gen 9",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Lenovo IdeaPad 3 15": {
+   "ref": "e2",
+   "name": "Lenovo IdeaPad 3 15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Lenovo Legion 5 15": {
+   "ref": "e2",
+   "name": "Lenovo Legion 5 15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Asus ZenBook 14": {
+   "ref": "e2",
+   "name": "Asus ZenBook 14",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Asus TUF Gaming A15": {
+   "ref": "e2",
+   "name": "Asus TUF Gaming A15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|Asus ROG Zephyrus G14": {
+   "ref": "e2",
+   "name": "Asus ROG Zephyrus G14",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Acer Aspire 5": {
+   "ref": "e2",
+   "name": "Acer Aspire 5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|Acer Nitro 5": {
+   "ref": "e2",
+   "name": "Acer Nitro 5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Microsoft Surface Laptop 4": {
+   "ref": "e2",
+   "name": "Microsoft Surface Laptop 4",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|HP Chromebook 14": {
+   "ref": "e2",
+   "name": "HP Chromebook 14",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e2|Lenovo Chromebook Flex 5": {
+   "ref": "e2",
+   "name": "Lenovo Chromebook Flex 5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e3|iPad Air 4": {
+   "ref": "e3",
+   "name": "iPad Air 4",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e3|iPad Air 5": {
+   "ref": "e3",
+   "name": "iPad Air 5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e3|Samsung Galaxy Tab A8": {
+   "ref": "e3",
+   "name": "Samsung Galaxy Tab A8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|Samsung Galaxy Tab S6 Lite": {
+   "ref": "e3",
+   "name": "Samsung Galaxy Tab S6 Lite",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e3|Samsung Galaxy Tab S7": {
+   "ref": "e3",
+   "name": "Samsung Galaxy Tab S7",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e3|Samsung Galaxy Tab S8": {
+   "ref": "e3",
+   "name": "Samsung Galaxy Tab S8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e3|Amazon Fire HD 10": {
+   "ref": "e3",
+   "name": "Amazon Fire HD 10",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|Amazon Fire HD 8": {
+   "ref": "e3",
+   "name": "Amazon Fire HD 8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|Lenovo Tab M10": {
+   "ref": "e3",
+   "name": "Lenovo Tab M10",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|Microsoft Surface Go 3": {
+   "ref": "e3",
+   "name": "Microsoft Surface Go 3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|iPhone 11": {
+   "ref": "e4",
+   "name": "iPhone 11",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|iPhone 12": {
+   "ref": "e4",
+   "name": "iPhone 12",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|iPhone 12 Pro": {
+   "ref": "e4",
+   "name": "iPhone 12 Pro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|iPhone SE 2022": {
+   "ref": "e4",
+   "name": "iPhone SE 2022",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Samsung Galaxy S22": {
+   "ref": "e4",
+   "name": "Samsung Galaxy S22",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Samsung Galaxy S23": {
+   "ref": "e4",
+   "name": "Samsung Galaxy S23",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Samsung Galaxy S21 Ultra": {
+   "ref": "e4",
+   "name": "Samsung Galaxy S21 Ultra",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Samsung Galaxy A13": {
+   "ref": "e4",
+   "name": "Samsung Galaxy A13",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|Samsung Galaxy A14": {
+   "ref": "e4",
+   "name": "Samsung Galaxy A14",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Samsung Galaxy A53": {
+   "ref": "e4",
+   "name": "Samsung Galaxy A53",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Samsung Galaxy Note 20": {
+   "ref": "e4",
+   "name": "Samsung Galaxy Note 20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Google Pixel 6": {
+   "ref": "e4",
+   "name": "Google Pixel 6",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Google Pixel 6a": {
+   "ref": "e4",
+   "name": "Google Pixel 6a",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Google Pixel 7": {
+   "ref": "e4",
+   "name": "Google Pixel 7",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Google Pixel 7a": {
+   "ref": "e4",
+   "name": "Google Pixel 7a",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Google Pixel 8": {
+   "ref": "e4",
+   "name": "Google Pixel 8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Motorola Moto G Power": {
+   "ref": "e4",
+   "name": "Motorola Moto G Power",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|Motorola Moto G Stylus": {
+   "ref": "e4",
+   "name": "Motorola Moto G Stylus",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|OnePlus 9": {
+   "ref": "e4",
+   "name": "OnePlus 9",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|OnePlus 10T": {
+   "ref": "e4",
+   "name": "OnePlus 10T",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e5|PlayStation 5 disc": {
+   "ref": "e5",
+   "name": "PlayStation 5 disc",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|PlayStation 5 digital": {
+   "ref": "e5",
+   "name": "PlayStation 5 digital",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|PlayStation 5 Slim": {
+   "ref": "e5",
+   "name": "PlayStation 5 Slim",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|PlayStation 4 Pro": {
+   "ref": "e5",
+   "name": "PlayStation 4 Pro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|PlayStation 4 Slim": {
+   "ref": "e5",
+   "name": "PlayStation 4 Slim",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Xbox Series X": {
+   "ref": "e5",
+   "name": "Xbox Series X",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Xbox Series S": {
+   "ref": "e5",
+   "name": "Xbox Series S",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Xbox One X": {
+   "ref": "e5",
+   "name": "Xbox One X",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Xbox One S": {
+   "ref": "e5",
+   "name": "Xbox One S",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Nintendo Switch OLED": {
+   "ref": "e5",
+   "name": "Nintendo Switch OLED",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Nintendo Switch V2": {
+   "ref": "e5",
+   "name": "Nintendo Switch V2",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Nintendo Switch Lite": {
+   "ref": "e5",
+   "name": "Nintendo Switch Lite",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Steam Deck 256GB": {
+   "ref": "e5",
+   "name": "Steam Deck 256GB",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e5|Steam Deck OLED": {
+   "ref": "e5",
+   "name": "Steam Deck OLED",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e6|JBL Flip 5": {
+   "ref": "e6",
+   "name": "JBL Flip 5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|JBL Flip 6": {
+   "ref": "e6",
+   "name": "JBL Flip 6",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|JBL Charge 4": {
+   "ref": "e6",
+   "name": "JBL Charge 4",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|JBL Charge 5": {
+   "ref": "e6",
+   "name": "JBL Charge 5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|JBL Xtreme 3": {
+   "ref": "e6",
+   "name": "JBL Xtreme 3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|JBL PartyBox 110": {
+   "ref": "e6",
+   "name": "JBL PartyBox 110",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|JBL PartyBox 310": {
+   "ref": "e6",
+   "name": "JBL PartyBox 310",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Bose SoundLink Flex": {
+   "ref": "e6",
+   "name": "Bose SoundLink Flex",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Bose SoundLink Revolve": {
+   "ref": "e6",
+   "name": "Bose SoundLink Revolve",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Ultimate Ears Boom 3": {
+   "ref": "e6",
+   "name": "Ultimate Ears Boom 3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Ultimate Ears Megaboom 3": {
+   "ref": "e6",
+   "name": "Ultimate Ears Megaboom 3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Sony SRS-XB13": {
+   "ref": "e6",
+   "name": "Sony SRS-XB13",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Sony SRS-XB43": {
+   "ref": "e6",
+   "name": "Sony SRS-XB43",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Anker Soundcore Motion Boom": {
+   "ref": "e6",
+   "name": "Anker Soundcore Motion Boom",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Anker Soundcore Flare 2": {
+   "ref": "e6",
+   "name": "Anker Soundcore Flare 2",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e6|Marshall Emberton": {
+   "ref": "e6",
+   "name": "Marshall Emberton",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e7|Rockford Fosgate R500X1D": {
+   "ref": "e7",
+   "name": "Rockford Fosgate R500X1D",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e7|Kicker CompR 12": {
+   "ref": "e7",
+   "name": "Kicker CompR 12",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e7|Kicker 46CXA8001": {
+   "ref": "e7",
+   "name": "Kicker 46CXA8001",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e7|JL Audio 12W3v3": {
+   "ref": "e7",
+   "name": "JL Audio 12W3v3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e7|JL Audio JX1000/1D": {
+   "ref": "e7",
+   "name": "JL Audio JX1000/1D",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e7|Pioneer GM-D8601": {
+   "ref": "e7",
+   "name": "Pioneer GM-D8601",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e7|Sundown SA-12": {
+   "ref": "e7",
+   "name": "Sundown SA-12",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a1|Whirlpool WFE505W0HS range": {
+   "ref": "a1",
+   "name": "Whirlpool WFE505W0HS range",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a1|Samsung NE59M4320SS range": {
+   "ref": "a1",
+   "name": "Samsung NE59M4320SS range",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a2|Whirlpool WRS325SDHZ refrigerator": {
+   "ref": "a2",
+   "name": "Whirlpool WRS325SDHZ refrigerator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a2|Samsung RF263BEAESR refrigerator": {
+   "ref": "a2",
+   "name": "Samsung RF263BEAESR refrigerator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a2|LG LFXS26973S refrigerator": {
+   "ref": "a2",
+   "name": "LG LFXS26973S refrigerator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a2|GE GSS25GSHSS refrigerator": {
+   "ref": "a2",
+   "name": "GE GSS25GSHSS refrigerator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a3|LG WM3400CW washer": {
+   "ref": "a3",
+   "name": "LG WM3400CW washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a3|Samsung WF45T6000AW washer": {
+   "ref": "a3",
+   "name": "Samsung WF45T6000AW washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a3|GE GTW465ASNWW washer": {
+   "ref": "a3",
+   "name": "GE GTW465ASNWW washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a4|LG DLE3400W dryer": {
+   "ref": "a4",
+   "name": "LG DLE3400W dryer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "a4|Samsung DVE45T6000W dryer": {
+   "ref": "a4",
+   "name": "Samsung DVE45T6000W dryer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a4|GE GTD42EASJWW dryer": {
+   "ref": "a4",
+   "name": "GE GTD42EASJWW dryer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a6|Midea MRC070S0AWW chest freezer": {
+   "ref": "a6",
+   "name": "Midea MRC070S0AWW chest freezer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a6|Frigidaire FFFC09M1RW chest freezer": {
+   "ref": "a6",
+   "name": "Frigidaire FFFC09M1RW chest freezer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a7|Frigidaire FFRE0833U1 window air conditioner": {
+   "ref": "a7",
+   "name": "Frigidaire FFRE0833U1 window air conditioner",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a7|LG LW8017ERSM window air conditioner": {
+   "ref": "a7",
+   "name": "LG LW8017ERSM window air conditioner",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a7|GE AHEC08AC window air conditioner": {
+   "ref": "a7",
+   "name": "GE AHEC08AC window air conditioner",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a8|Whirlpool WMH31017HS microwave": {
+   "ref": "a8",
+   "name": "Whirlpool WMH31017HS microwave",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "a8|GE JVM3160RFSS microwave": {
+   "ref": "a8",
+   "name": "GE JVM3160RFSS microwave",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a9|Singer Heavy Duty 4423": {
+   "ref": "a9",
+   "name": "Singer Heavy Duty 4423",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a9|Janome HD3000": {
+   "ref": "a9",
+   "name": "Janome HD3000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a10|Dyson V8": {
+   "ref": "a10",
+   "name": "Dyson V8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a10|Dyson V10": {
+   "ref": "a10",
+   "name": "Dyson V10",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a10|Dyson V11": {
+   "ref": "a10",
+   "name": "Dyson V11",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a10|Dyson V15": {
+   "ref": "a10",
+   "name": "Dyson V15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a10|Shark Navigator NV360": {
+   "ref": "a10",
+   "name": "Shark Navigator NV360",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "a10|Bissell CleanView 2486": {
+   "ref": "a10",
+   "name": "Bissell CleanView 2486",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Yamaha FG800": {
+   "ref": "m1",
+   "name": "Yamaha FG800",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Taylor GS Mini": {
+   "ref": "m1",
+   "name": "Taylor GS Mini",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Taylor 114ce": {
+   "ref": "m1",
+   "name": "Taylor 114ce",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Martin D-28": {
+   "ref": "m1",
+   "name": "Martin D-28",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Martin LX1E": {
+   "ref": "m1",
+   "name": "Martin LX1E",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Martin D-10E": {
+   "ref": "m1",
+   "name": "Martin D-10E",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Seagull S6": {
+   "ref": "m1",
+   "name": "Seagull S6",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Takamine GD30": {
+   "ref": "m1",
+   "name": "Takamine GD30",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Fender CD-60S": {
+   "ref": "m1",
+   "name": "Fender CD-60S",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Epiphone DR-100": {
+   "ref": "m1",
+   "name": "Epiphone DR-100",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Gibson J-45": {
+   "ref": "m1",
+   "name": "Gibson J-45",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Fender Player Stratocaster": {
+   "ref": "m2",
+   "name": "Fender Player Stratocaster",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Fender American Professional II Stratocaster": {
+   "ref": "m2",
+   "name": "Fender American Professional II Stratocaster",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "m2|Squier Affinity Stratocaster": {
+   "ref": "m2",
+   "name": "Squier Affinity Stratocaster",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Squier Classic Vibe 60s": {
+   "ref": "m2",
+   "name": "Squier Classic Vibe 60s",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "m2|Gibson Les Paul Standard": {
+   "ref": "m2",
+   "name": "Gibson Les Paul Standard",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "m2|Gibson Les Paul Studio": {
+   "ref": "m2",
+   "name": "Gibson Les Paul Studio",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "m2|Gibson SG Standard": {
+   "ref": "m2",
+   "name": "Gibson SG Standard",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "m2|Epiphone Les Paul Standard": {
+   "ref": "m2",
+   "name": "Epiphone Les Paul Standard",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Epiphone SG Special": {
+   "ref": "m2",
+   "name": "Epiphone SG Special",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Ibanez RG450": {
+   "ref": "m2",
+   "name": "Ibanez RG450",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Ibanez GRX70QA": {
+   "ref": "m2",
+   "name": "Ibanez GRX70QA",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Jackson JS32": {
+   "ref": "m2",
+   "name": "Jackson JS32",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m2|Schecter Omen 6": {
+   "ref": "m2",
+   "name": "Schecter Omen 6",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Fender Champion 20": {
+   "ref": "m3",
+   "name": "Fender Champion 20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Fender Mustang LT25": {
+   "ref": "m3",
+   "name": "Fender Mustang LT25",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "m3|Fender Blues Junior IV": {
+   "ref": "m3",
+   "name": "Fender Blues Junior IV",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Fender Hot Rod Deluxe": {
+   "ref": "m3",
+   "name": "Fender Hot Rod Deluxe",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Marshall MG30FX": {
+   "ref": "m3",
+   "name": "Marshall MG30FX",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Marshall DSL40CR": {
+   "ref": "m3",
+   "name": "Marshall DSL40CR",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "m3|Marshall Code 50": {
+   "ref": "m3",
+   "name": "Marshall Code 50",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Boss Katana 50": {
+   "ref": "m3",
+   "name": "Boss Katana 50",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Boss Katana 100": {
+   "ref": "m3",
+   "name": "Boss Katana 100",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Line 6 Spider V 60": {
+   "ref": "m3",
+   "name": "Line 6 Spider V 60",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Orange Crush 35RT": {
+   "ref": "m3",
+   "name": "Orange Crush 35RT",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Vox AC15": {
+   "ref": "m3",
+   "name": "Vox AC15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Vox Pathfinder 10": {
+   "ref": "m3",
+   "name": "Vox Pathfinder 10",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m3|Peavey Vypyr X2": {
+   "ref": "m3",
+   "name": "Peavey Vypyr X2",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Rolex Submariner": {
+   "ref": "j1",
+   "name": "Rolex Submariner",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Rolex Datejust 36": {
+   "ref": "j1",
+   "name": "Rolex Datejust 36",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Rolex Datejust 41": {
+   "ref": "j1",
+   "name": "Rolex Datejust 41",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "j1|Rolex Explorer": {
+   "ref": "j1",
+   "name": "Rolex Explorer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Rolex GMT-Master II": {
+   "ref": "j1",
+   "name": "Rolex GMT-Master II",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Omega Seamaster 300M": {
+   "ref": "j1",
+   "name": "Omega Seamaster 300M",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Omega Speedmaster Professional": {
+   "ref": "j1",
+   "name": "Omega Speedmaster Professional",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Tudor Black Bay 58": {
+   "ref": "j1",
+   "name": "Tudor Black Bay 58",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "j1|Cartier Tank Must": {
+   "ref": "j1",
+   "name": "Cartier Tank Must",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|Breitling Navitimer": {
+   "ref": "j1",
+   "name": "Breitling Navitimer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|TAG Heuer Carrera": {
+   "ref": "j1",
+   "name": "TAG Heuer Carrera",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j1|TAG Heuer Aquaracer": {
+   "ref": "j1",
+   "name": "TAG Heuer Aquaracer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Seiko SKX007": {
+   "ref": "j2",
+   "name": "Seiko SKX007",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Seiko 5 Sports SRPD": {
+   "ref": "j2",
+   "name": "Seiko 5 Sports SRPD",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Seiko Prospex Turtle": {
+   "ref": "j2",
+   "name": "Seiko Prospex Turtle",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Citizen Eco-Drive Promaster": {
+   "ref": "j2",
+   "name": "Citizen Eco-Drive Promaster",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Bulova Marine Star": {
+   "ref": "j2",
+   "name": "Bulova Marine Star",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Fossil Grant": {
+   "ref": "j2",
+   "name": "Fossil Grant",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Tissot PRX": {
+   "ref": "j2",
+   "name": "Tissot PRX",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Hamilton Khaki Field": {
+   "ref": "j2",
+   "name": "Hamilton Khaki Field",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Invicta Pro Diver 8926": {
+   "ref": "j2",
+   "name": "Invicta Pro Diver 8926",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Movado Museum": {
+   "ref": "j2",
+   "name": "Movado Museum",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Michael Kors Lexington": {
+   "ref": "j2",
+   "name": "Michael Kors Lexington",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Apple Watch Series 7": {
+   "ref": "j2",
+   "name": "Apple Watch Series 7",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Apple Watch Series 8": {
+   "ref": "j2",
+   "name": "Apple Watch Series 8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Apple Watch SE": {
+   "ref": "j2",
+   "name": "Apple Watch SE",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Garmin Fenix 6": {
+   "ref": "j2",
+   "name": "Garmin Fenix 6",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Garmin Fenix 7": {
+   "ref": "j2",
+   "name": "Garmin Fenix 7",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j2|Garmin Forerunner 245": {
+   "ref": "j2",
+   "name": "Garmin Forerunner 245",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|NordicTrack T 6.5 S": {
+   "ref": "f1",
+   "name": "NordicTrack T 6.5 S",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|NordicTrack Commercial 1750": {
+   "ref": "f1",
+   "name": "NordicTrack Commercial 1750",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|NordicTrack EXP 7i": {
+   "ref": "f1",
+   "name": "NordicTrack EXP 7i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|ProForm Carbon T7": {
+   "ref": "f1",
+   "name": "ProForm Carbon T7",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|ProForm Pro 2000": {
+   "ref": "f1",
+   "name": "ProForm Pro 2000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|Sole F63": {
+   "ref": "f1",
+   "name": "Sole F63",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|Sole F80": {
+   "ref": "f1",
+   "name": "Sole F80",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|Horizon T101": {
+   "ref": "f1",
+   "name": "Horizon T101",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|Bowflex Treadmill 10": {
+   "ref": "f1",
+   "name": "Bowflex Treadmill 10",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f1|Peloton Tread": {
+   "ref": "f1",
+   "name": "Peloton Tread",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f2|Peloton Bike": {
+   "ref": "f2",
+   "name": "Peloton Bike",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|Peloton Bike Plus": {
+   "ref": "f2",
+   "name": "Peloton Bike Plus",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|NordicTrack S22i": {
+   "ref": "f2",
+   "name": "NordicTrack S22i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|NordicTrack S15i": {
+   "ref": "f2",
+   "name": "NordicTrack S15i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|Schwinn IC4": {
+   "ref": "f2",
+   "name": "Schwinn IC4",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|Schwinn 170": {
+   "ref": "f2",
+   "name": "Schwinn 170",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|Echelon EX-3": {
+   "ref": "f2",
+   "name": "Echelon EX-3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|Sunny Health SF-B1805": {
+   "ref": "f2",
+   "name": "Sunny Health SF-B1805",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|Bowflex VeloCore": {
+   "ref": "f2",
+   "name": "Bowflex VeloCore",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f2|Keiser M3i": {
+   "ref": "f2",
+   "name": "Keiser M3i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f3|NordicTrack SpaceSaver SE7i": {
+   "ref": "f3",
+   "name": "NordicTrack SpaceSaver SE7i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f3|NordicTrack FS10i": {
+   "ref": "f3",
+   "name": "NordicTrack FS10i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f3|ProForm Carbon E7": {
+   "ref": "f3",
+   "name": "ProForm Carbon E7",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f3|Sole E25": {
+   "ref": "f3",
+   "name": "Sole E25",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f3|Sole E35": {
+   "ref": "f3",
+   "name": "Sole E35",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f3|Schwinn 470": {
+   "ref": "f3",
+   "name": "Schwinn 470",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f3|Horizon EX-59": {
+   "ref": "f3",
+   "name": "Horizon EX-59",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f4|Rogue Adjustable Bench 3.0": {
+   "ref": "f4",
+   "name": "Rogue Adjustable Bench 3.0",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f4|Bowflex 5.1S bench": {
+   "ref": "f4",
+   "name": "Bowflex 5.1S bench",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f4|Marcy MD-879": {
+   "ref": "f4",
+   "name": "Marcy MD-879",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f5|Bowflex SelectTech 552": {
+   "ref": "f5",
+   "name": "Bowflex SelectTech 552",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f5|Bowflex SelectTech 1090": {
+   "ref": "f5",
+   "name": "Bowflex SelectTech 1090",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f5|PowerBlock Elite": {
+   "ref": "f5",
+   "name": "PowerBlock Elite",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f5|Rogue bumper plate set": {
+   "ref": "f5",
+   "name": "Rogue bumper plate set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Rogue R-3 power rack": {
+   "ref": "f6",
+   "name": "Rogue R-3 power rack",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Rogue Monster Lite": {
+   "ref": "f6",
+   "name": "Rogue Monster Lite",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Titan T-3 power rack": {
+   "ref": "f6",
+   "name": "Titan T-3 power rack",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Bowflex Xtreme 2SE": {
+   "ref": "f6",
+   "name": "Bowflex Xtreme 2SE",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f6|Total Gym XLS": {
+   "ref": "f6",
+   "name": "Total Gym XLS",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f7|Callaway Rogue ST iron set": {
+   "ref": "f7",
+   "name": "Callaway Rogue ST iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|Callaway Strata complete set": {
+   "ref": "f7",
+   "name": "Callaway Strata complete set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f7|TaylorMade Stealth iron set": {
+   "ref": "f7",
+   "name": "TaylorMade Stealth iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|TaylorMade SIM2 iron set": {
+   "ref": "f7",
+   "name": "TaylorMade SIM2 iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|TaylorMade M4 iron set": {
+   "ref": "f7",
+   "name": "TaylorMade M4 iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|Ping G425 iron set": {
+   "ref": "f7",
+   "name": "Ping G425 iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|Ping G430 iron set": {
+   "ref": "f7",
+   "name": "Ping G430 iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|Cobra LTDx iron set": {
+   "ref": "f7",
+   "name": "Cobra LTDx iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|Mizuno JPX 921 iron set": {
+   "ref": "f7",
+   "name": "Mizuno JPX 921 iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "f7|Wilson Profile complete set": {
+   "ref": "f7",
+   "name": "Wilson Profile complete set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Honda Foreman 520": {
+   "ref": "r2",
+   "name": "Honda Foreman 520",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "r2|Honda Rubicon 520": {
+   "ref": "r2",
+   "name": "Honda Rubicon 520",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "r2|Polaris Ranger 570": {
+   "ref": "r2",
+   "name": "Polaris Ranger 570",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "r2|Can-Am Defender HD5": {
+   "ref": "r2",
+   "name": "Can-Am Defender HD5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "r2|Can-Am Maverick X3": {
+   "ref": "r2",
+   "name": "Can-Am Maverick X3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "r2|Yamaha Wolverine X2": {
+   "ref": "r2",
+   "name": "Yamaha Wolverine X2",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p1|Husqvarna 130": {
+   "ref": "p1",
+   "name": "Husqvarna 130",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Makita EA4300F": {
+   "ref": "p1",
+   "name": "Makita EA4300F",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Milwaukee M18 Fuel 16in chainsaw": {
+   "ref": "p1",
+   "name": "Milwaukee M18 Fuel 16in chainsaw",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Ego CS1804": {
+   "ref": "p1",
+   "name": "Ego CS1804",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p1|Greenworks 80V 18in chainsaw": {
+   "ref": "p1",
+   "name": "Greenworks 80V 18in chainsaw",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Stihl FS 45": {
+   "ref": "p2",
+   "name": "Stihl FS 45",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Stihl FS 91 R": {
+   "ref": "p2",
+   "name": "Stihl FS 91 R",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Stihl FS 131": {
+   "ref": "p2",
+   "name": "Stihl FS 131",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Husqvarna 320iL": {
+   "ref": "p2",
+   "name": "Husqvarna 320iL",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p2|Ego ST1500": {
+   "ref": "p2",
+   "name": "Ego ST1500",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Stihl BR 430": {
+   "ref": "p3",
+   "name": "Stihl BR 430",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Husqvarna 360BT": {
+   "ref": "p3",
+   "name": "Husqvarna 360BT",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p3|Ego LB6504": {
+   "ref": "p3",
+   "name": "Ego LB6504",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p4|Honda HRN216": {
+   "ref": "p4",
+   "name": "Honda HRN216",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p4|Craftsman M220": {
+   "ref": "p4",
+   "name": "Craftsman M220",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p4|Husqvarna HU700H": {
+   "ref": "p4",
+   "name": "Husqvarna HU700H",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p4|Ego LM2135": {
+   "ref": "p4",
+   "name": "Ego LM2135",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p4|Cub Cadet SC100": {
+   "ref": "p4",
+   "name": "Cub Cadet SC100",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|John Deere S100": {
+   "ref": "p5",
+   "name": "John Deere S100",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|John Deere S120": {
+   "ref": "p5",
+   "name": "John Deere S120",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|John Deere S130": {
+   "ref": "p5",
+   "name": "John Deere S130",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|John Deere E120": {
+   "ref": "p5",
+   "name": "John Deere E120",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|John Deere E170": {
+   "ref": "p5",
+   "name": "John Deere E170",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|John Deere X370": {
+   "ref": "p5",
+   "name": "John Deere X370",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Cub Cadet XT1 LT42": {
+   "ref": "p5",
+   "name": "Cub Cadet XT1 LT42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Cub Cadet XT1 LT46": {
+   "ref": "p5",
+   "name": "Cub Cadet XT1 LT46",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Cub Cadet XT2 LX46": {
+   "ref": "p5",
+   "name": "Cub Cadet XT2 LX46",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Husqvarna YTH18542": {
+   "ref": "p5",
+   "name": "Husqvarna YTH18542",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Husqvarna YTH22V46": {
+   "ref": "p5",
+   "name": "Husqvarna YTH22V46",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Husqvarna Z242F": {
+   "ref": "p5",
+   "name": "Husqvarna Z242F",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Husqvarna Z254": {
+   "ref": "p5",
+   "name": "Husqvarna Z254",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Toro TimeCutter 42": {
+   "ref": "p5",
+   "name": "Toro TimeCutter 42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p5|Toro TimeCutter 50": {
+   "ref": "p5",
+   "name": "Toro TimeCutter 50",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Craftsman T110": {
+   "ref": "p5",
+   "name": "Craftsman T110",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p5|Craftsman T210": {
+   "ref": "p5",
+   "name": "Craftsman T210",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p5|Ariens Zoom 42": {
+   "ref": "p5",
+   "name": "Ariens Zoom 42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Bad Boy Maverick": {
+   "ref": "p5",
+   "name": "Bad Boy Maverick",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Hustler Raptor SD": {
+   "ref": "p5",
+   "name": "Hustler Raptor SD",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p5|Scag Freedom Z": {
+   "ref": "p5",
+   "name": "Scag Freedom Z",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p5|Exmark Lazer Z": {
+   "ref": "p5",
+   "name": "Exmark Lazer Z",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p5|Gravely ZT HD 48": {
+   "ref": "p5",
+   "name": "Gravely ZT HD 48",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p6|Simpson MSH3125": {
+   "ref": "p6",
+   "name": "Simpson MSH3125",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p6|Simpson MegaShot 3200": {
+   "ref": "p6",
+   "name": "Simpson MegaShot 3200",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p6|Ryobi 3100 PSI pressure washer": {
+   "ref": "p6",
+   "name": "Ryobi 3100 PSI pressure washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p6|Honda GX200 3100 PSI pressure washer": {
+   "ref": "p6",
+   "name": "Honda GX200 3100 PSI pressure washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p6|Generac 3100 PSI pressure washer": {
+   "ref": "p6",
+   "name": "Generac 3100 PSI pressure washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p6|Sun Joe SPX3000": {
+   "ref": "p6",
+   "name": "Sun Joe SPX3000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p6|Karcher K1700": {
+   "ref": "p6",
+   "name": "Karcher K1700",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p6|Greenworks 1800 PSI pressure washer": {
+   "ref": "p6",
+   "name": "Greenworks 1800 PSI pressure washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p6|DeWalt 4200 PSI pressure washer": {
+   "ref": "p6",
+   "name": "DeWalt 4200 PSI pressure washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Honda EU2200i": {
+   "ref": "p7",
+   "name": "Honda EU2200i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p7|Honda EU3000iS": {
+   "ref": "p7",
+   "name": "Honda EU3000iS",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Generac GP3500iO": {
+   "ref": "p7",
+   "name": "Generac GP3500iO",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Generac iQ3500": {
+   "ref": "p7",
+   "name": "Generac iQ3500",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Champion 3500 watt generator": {
+   "ref": "p7",
+   "name": "Champion 3500 watt generator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Champion 4500 watt inverter generator": {
+   "ref": "p7",
+   "name": "Champion 4500 watt inverter generator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Predator 3500 inverter generator": {
+   "ref": "p7",
+   "name": "Predator 3500 inverter generator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Westinghouse WGen7500": {
+   "ref": "p7",
+   "name": "Westinghouse WGen7500",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Westinghouse iGen4500": {
+   "ref": "p7",
+   "name": "Westinghouse iGen4500",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "p7|Ryobi 2300 watt inverter generator": {
+   "ref": "p7",
+   "name": "Ryobi 2300 watt inverter generator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|DuroMax XP12000EH": {
+   "ref": "p7",
+   "name": "DuroMax XP12000EH",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "p7|Firman W03081": {
+   "ref": "p7",
+   "name": "Firman W03081",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|DeWalt DCD771": {
+   "ref": "t1",
+   "name": "DeWalt DCD771",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|DeWalt DCD791": {
+   "ref": "t1",
+   "name": "DeWalt DCD791",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|DeWalt DCD996": {
+   "ref": "t1",
+   "name": "DeWalt DCD996",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|DeWalt DCD800": {
+   "ref": "t1",
+   "name": "DeWalt DCD800",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Milwaukee 2801-20": {
+   "ref": "t1",
+   "name": "Milwaukee 2801-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Milwaukee 2804-20": {
+   "ref": "t1",
+   "name": "Milwaukee 2804-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Milwaukee 2903-20": {
+   "ref": "t1",
+   "name": "Milwaukee 2903-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Milwaukee M12 Fuel 2504": {
+   "ref": "t1",
+   "name": "Milwaukee M12 Fuel 2504",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Makita XFD10": {
+   "ref": "t1",
+   "name": "Makita XFD10",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Makita XFD131": {
+   "ref": "t1",
+   "name": "Makita XFD131",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Makita XPH12": {
+   "ref": "t1",
+   "name": "Makita XPH12",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Ryobi P252": {
+   "ref": "t1",
+   "name": "Ryobi P252",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Ryobi PCL206": {
+   "ref": "t1",
+   "name": "Ryobi PCL206",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Bosch GSR18V-535": {
+   "ref": "t1",
+   "name": "Bosch GSR18V-535",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Craftsman V20 drill": {
+   "ref": "t1",
+   "name": "Craftsman V20 drill",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t1|Kobalt 24V drill": {
+   "ref": "t1",
+   "name": "Kobalt 24V drill",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|Milwaukee 2763-20": {
+   "ref": "t2",
+   "name": "Milwaukee 2763-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|Milwaukee 2861-20": {
+   "ref": "t2",
+   "name": "Milwaukee 2861-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "t2|DeWalt DCF899": {
+   "ref": "t2",
+   "name": "DeWalt DCF899",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|DeWalt DCF900": {
+   "ref": "t2",
+   "name": "DeWalt DCF900",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|DeWalt DCF894": {
+   "ref": "t2",
+   "name": "DeWalt DCF894",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|Ingersoll Rand 2235TiMAX": {
+   "ref": "t2",
+   "name": "Ingersoll Rand 2235TiMAX",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|Ingersoll Rand W7152": {
+   "ref": "t2",
+   "name": "Ingersoll Rand W7152",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|Ryobi P261": {
+   "ref": "t2",
+   "name": "Ryobi P261",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t2|Makita XWT08": {
+   "ref": "t2",
+   "name": "Makita XWT08",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|DeWalt DWE402": {
+   "ref": "t3",
+   "name": "DeWalt DWE402",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|DeWalt DCG413": {
+   "ref": "t3",
+   "name": "DeWalt DCG413",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|Milwaukee 2780-20": {
+   "ref": "t3",
+   "name": "Milwaukee 2780-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|Milwaukee 2980-20": {
+   "ref": "t3",
+   "name": "Milwaukee 2980-20",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|Makita 9557PB": {
+   "ref": "t3",
+   "name": "Makita 9557PB",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|Makita GA5070": {
+   "ref": "t3",
+   "name": "Makita GA5070",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|Bosch 1375A": {
+   "ref": "t3",
+   "name": "Bosch 1375A",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t3|Ryobi P421": {
+   "ref": "t3",
+   "name": "Ryobi P421",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t4|Porter-Cable C2002": {
+   "ref": "t4",
+   "name": "Porter-Cable C2002",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t4|Craftsman CMEC6150": {
+   "ref": "t4",
+   "name": "Craftsman CMEC6150",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t4|Bostitch BTFP02012": {
+   "ref": "t4",
+   "name": "Bostitch BTFP02012",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t4|California Air Tools 8010": {
+   "ref": "t4",
+   "name": "California Air Tools 8010",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t4|Makita MAC2400": {
+   "ref": "t4",
+   "name": "Makita MAC2400",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t5|Ingersoll Rand SS5L5": {
+   "ref": "t5",
+   "name": "Ingersoll Rand SS5L5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t5|Quincy QT-54": {
+   "ref": "t5",
+   "name": "Quincy QT-54",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t5|Campbell Hausfeld VT6395": {
+   "ref": "t5",
+   "name": "Campbell Hausfeld VT6395",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t5|Husky C602H": {
+   "ref": "t5",
+   "name": "Husky C602H",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t5|Industrial Air ILA3606056": {
+   "ref": "t5",
+   "name": "Industrial Air ILA3606056",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Lincoln Electric Handy MIG": {
+   "ref": "t6",
+   "name": "Lincoln Electric Handy MIG",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Lincoln Power MIG 140C": {
+   "ref": "t6",
+   "name": "Lincoln Power MIG 140C",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Lincoln Power MIG 210 MP": {
+   "ref": "t6",
+   "name": "Lincoln Power MIG 210 MP",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Hobart Handler 140": {
+   "ref": "t6",
+   "name": "Hobart Handler 140",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Hobart Handler 190": {
+   "ref": "t6",
+   "name": "Hobart Handler 190",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Forney Easy Weld 140": {
+   "ref": "t6",
+   "name": "Forney Easy Weld 140",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t6|Everlast PowerMIG 200": {
+   "ref": "t6",
+   "name": "Everlast PowerMIG 200",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t7|Husky 52in tool chest": {
+   "ref": "t7",
+   "name": "Husky 52in tool chest",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t7|Craftsman 41in tool chest": {
+   "ref": "t7",
+   "name": "Craftsman 41in tool chest",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t7|Milwaukee 46in tool chest": {
+   "ref": "t7",
+   "name": "Milwaukee 46in tool chest",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t7|US General 44in tool cart": {
+   "ref": "t7",
+   "name": "US General 44in tool cart",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "t7|US General 56in tool box": {
+   "ref": "t7",
+   "name": "US General 56in tool box",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Sig Sauer Romeo5": {
+   "ref": "h1",
+   "name": "Sig Sauer Romeo5",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Holosun HS507C": {
+   "ref": "h1",
+   "name": "Holosun HS507C",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h1|Trijicon RMR Type 2": {
+   "ref": "h1",
+   "name": "Trijicon RMR Type 2",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h2|Leupold BX-2 Alpine": {
+   "ref": "h2",
+   "name": "Leupold BX-2 Alpine",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h2|Athlon Midas G2 10x42": {
+   "ref": "h2",
+   "name": "Athlon Midas G2 10x42",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h3|Leupold RX-1400i": {
+   "ref": "h3",
+   "name": "Leupold RX-1400i",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h3|Bushnell Nitro 1800": {
+   "ref": "h3",
+   "name": "Bushnell Nitro 1800",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h3|Sig Sauer Kilo 1400": {
+   "ref": "h3",
+   "name": "Sig Sauer Kilo 1400",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Browning Strike Force": {
+   "ref": "h4",
+   "name": "Browning Strike Force",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h4|Bushnell Core DS": {
+   "ref": "h4",
+   "name": "Bushnell Core DS",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h7|Daiwa BG 3000": {
+   "ref": "h7",
+   "name": "Daiwa BG 3000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|Minn Kota Endura C2 55": {
+   "ref": "h8",
+   "name": "Minn Kota Endura C2 55",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|Minn Kota PowerDrive 70": {
+   "ref": "h8",
+   "name": "Minn Kota PowerDrive 70",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Honda BF9.9": {
+   "ref": "h9",
+   "name": "Honda BF9.9",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Tohatsu MFS9.9": {
+   "ref": "h9",
+   "name": "Tohatsu MFS9.9",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Samsung Q70A 65in": {
+   "ref": "e1",
+   "name": "Samsung Q70A 65in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Samsung The Frame 55in": {
+   "ref": "e1",
+   "name": "Samsung The Frame 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|TCL 6-Series 65in": {
+   "ref": "e1",
+   "name": "TCL 6-Series 65in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|MacBook Pro 13in M1": {
+   "ref": "e2",
+   "name": "MacBook Pro 13in M1",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|iPad 9th generation": {
+   "ref": "e3",
+   "name": "iPad 9th generation",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|Samsung Galaxy S23 Ultra": {
+   "ref": "e4",
+   "name": "Samsung Galaxy S23 Ultra",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|Samsung Galaxy Z Flip 4": {
+   "ref": "e4",
+   "name": "Samsung Galaxy Z Flip 4",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Meta Quest 2": {
+   "ref": "e5",
+   "name": "Meta Quest 2",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e5|Meta Quest 3": {
+   "ref": "e5",
+   "name": "Meta Quest 3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e7|Rockford Fosgate P300-12": {
+   "ref": "e7",
+   "name": "Rockford Fosgate P300-12",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e7|Alpine S-W12D4": {
+   "ref": "e7",
+   "name": "Alpine S-W12D4",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a1|GE JB645RKSS range": {
+   "ref": "a1",
+   "name": "GE JB645RKSS range",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a1|Frigidaire FFEF3054TS range": {
+   "ref": "a1",
+   "name": "Frigidaire FFEF3054TS range",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a2|Frigidaire FFTR1835VS refrigerator": {
+   "ref": "a2",
+   "name": "Frigidaire FFTR1835VS refrigerator",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a3|Whirlpool WTW4816FW washer": {
+   "ref": "a3",
+   "name": "Whirlpool WTW4816FW washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a3|Maytag MVWC465HW washer": {
+   "ref": "a3",
+   "name": "Maytag MVWC465HW washer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a4|Whirlpool WED4815EW dryer": {
+   "ref": "a4",
+   "name": "Whirlpool WED4815EW dryer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a6|GE FCM11PHWW chest freezer": {
+   "ref": "a6",
+   "name": "GE FCM11PHWW chest freezer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "a9|Brother CS7000X sewing machine": {
+   "ref": "a9",
+   "name": "Brother CS7000X sewing machine",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "m1|Yamaha FGX800C": {
+   "ref": "m1",
+   "name": "Yamaha FGX800C",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j3|James Avery charm bracelet": {
+   "ref": "j3",
+   "name": "James Avery charm bracelet",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j3|Pandora Moments bracelet": {
+   "ref": "j3",
+   "name": "Pandora Moments bracelet",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j3|David Yurman Cable Classic bracelet": {
+   "ref": "j3",
+   "name": "David Yurman Cable Classic bracelet",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j3|Tiffany Return to Tiffany bracelet": {
+   "ref": "j3",
+   "name": "Tiffany Return to Tiffany bracelet",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "j3|Kendra Scott Elisa necklace": {
+   "ref": "j3",
+   "name": "Kendra Scott Elisa necklace",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f4|Rep Fitness AB-3000": {
+   "ref": "f4",
+   "name": "Rep Fitness AB-3000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f4|Fitness Reality 1000": {
+   "ref": "f4",
+   "name": "Fitness Reality 1000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f5|CAP Olympic 300lb weight set": {
+   "ref": "f5",
+   "name": "CAP Olympic 300lb weight set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Rogue RML-390F": {
+   "ref": "f6",
+   "name": "Rogue RML-390F",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Rep PR-4000": {
+   "ref": "f6",
+   "name": "Rep PR-4000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Rep PR-1100": {
+   "ref": "f6",
+   "name": "Rep PR-1100",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f6|Force USA G3": {
+   "ref": "f6",
+   "name": "Force USA G3",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f7|Ping G410 iron set": {
+   "ref": "f7",
+   "name": "Ping G410 iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f7|Titleist T300 iron set": {
+   "ref": "f7",
+   "name": "Titleist T300 iron set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "f7|Cobra Air-X complete set": {
+   "ref": "f7",
+   "name": "Cobra Air-X complete set",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Honda Rancher 420": {
+   "ref": "r2",
+   "name": "Honda Rancher 420",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Honda Recon 250": {
+   "ref": "r2",
+   "name": "Honda Recon 250",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Polaris Sportsman 450": {
+   "ref": "r2",
+   "name": "Polaris Sportsman 450",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Polaris Sportsman 570": {
+   "ref": "r2",
+   "name": "Polaris Sportsman 570",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Polaris Sportsman 850": {
+   "ref": "r2",
+   "name": "Polaris Sportsman 850",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Polaris Ranger XP 1000": {
+   "ref": "r2",
+   "name": "Polaris Ranger XP 1000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Polaris RZR 900": {
+   "ref": "r2",
+   "name": "Polaris RZR 900",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Polaris RZR XP 1000": {
+   "ref": "r2",
+   "name": "Polaris RZR XP 1000",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Can-Am Outlander 450": {
+   "ref": "r2",
+   "name": "Can-Am Outlander 450",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Can-Am Outlander 570": {
+   "ref": "r2",
+   "name": "Can-Am Outlander 570",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Can-Am Outlander 650": {
+   "ref": "r2",
+   "name": "Can-Am Outlander 650",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Yamaha Grizzly 700": {
+   "ref": "r2",
+   "name": "Yamaha Grizzly 700",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Yamaha Kodiak 450": {
+   "ref": "r2",
+   "name": "Yamaha Kodiak 450",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Kawasaki Brute Force 300": {
+   "ref": "r2",
+   "name": "Kawasaki Brute Force 300",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Kawasaki Brute Force 750": {
+   "ref": "r2",
+   "name": "Kawasaki Brute Force 750",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Kawasaki Mule SX": {
+   "ref": "r2",
+   "name": "Kawasaki Mule SX",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Kawasaki Mule Pro-FXT": {
+   "ref": "r2",
+   "name": "Kawasaki Mule Pro-FXT",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Suzuki KingQuad 400": {
+   "ref": "r2",
+   "name": "Suzuki KingQuad 400",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Suzuki KingQuad 750": {
+   "ref": "r2",
+   "name": "Suzuki KingQuad 750",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Arctic Cat Alterra 450": {
+   "ref": "r2",
+   "name": "Arctic Cat Alterra 450",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r2|Arctic Cat Alterra 570": {
+   "ref": "r2",
+   "name": "Arctic Cat Alterra 570",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r1|Carry-On 5x8 utility trailer": {
+   "ref": "r1",
+   "name": "Carry-On 5x8 utility trailer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r1|Carry-On 6x12 utility trailer": {
+   "ref": "r1",
+   "name": "Carry-On 6x12 utility trailer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r1|Big Tex 35SA trailer": {
+   "ref": "r1",
+   "name": "Big Tex 35SA trailer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r1|Big Tex 60PI trailer": {
+   "ref": "r1",
+   "name": "Big Tex 60PI trailer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "r1|PJ Trailers U7 utility trailer": {
+   "ref": "r1",
+   "name": "PJ Trailers U7 utility trailer",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|Minn Kota Ulterra 80": {
+   "ref": "h8",
+   "name": "Minn Kota Ulterra 80",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|Garmin Force trolling motor": {
+   "ref": "h8",
+   "name": "Garmin Force trolling motor",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h8|Newport Vessels NV-Series 55": {
+   "ref": "h8",
+   "name": "Newport Vessels NV-Series 55",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Mercury 15 FourStroke": {
+   "ref": "h9",
+   "name": "Mercury 15 FourStroke",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Mercury 20 EFI FourStroke": {
+   "ref": "h9",
+   "name": "Mercury 20 EFI FourStroke",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Mercury 25 EFI FourStroke": {
+   "ref": "h9",
+   "name": "Mercury 25 EFI FourStroke",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Yamaha F9.9": {
+   "ref": "h9",
+   "name": "Yamaha F9.9",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "h9|Honda BF15": {
+   "ref": "h9",
+   "name": "Honda BF15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Samsung Q60B 55in": {
+   "ref": "e1",
+   "name": "Samsung Q60B 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|LG UQ7570 55in": {
+   "ref": "e1",
+   "name": "LG UQ7570 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|LG C2 55in OLED": {
+   "ref": "e1",
+   "name": "LG C2 55in OLED",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|LG C3 65in OLED": {
+   "ref": "e1",
+   "name": "LG C3 65in OLED",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Vizio M-Series 55in": {
+   "ref": "e1",
+   "name": "Vizio M-Series 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Vizio V-Series 65in": {
+   "ref": "e1",
+   "name": "Vizio V-Series 65in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Hisense U6H 55in": {
+   "ref": "e1",
+   "name": "Hisense U6H 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Hisense U8K 65in": {
+   "ref": "e1",
+   "name": "Hisense U8K 65in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Sony X80K 55in": {
+   "ref": "e1",
+   "name": "Sony X80K 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Sony X90K 65in": {
+   "ref": "e1",
+   "name": "Sony X90K 65in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Roku Plus Series 55in": {
+   "ref": "e1",
+   "name": "Roku Plus Series 55in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e1|Insignia F30 50in": {
+   "ref": "e1",
+   "name": "Insignia F30 50in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|MacBook Air M1 13in": {
+   "ref": "e2",
+   "name": "MacBook Air M1 13in",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|MacBook Pro 14in M1 Pro": {
+   "ref": "e2",
+   "name": "MacBook Pro 14in M1 Pro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|MacBook Pro 16in M1 Pro": {
+   "ref": "e2",
+   "name": "MacBook Pro 16in M1 Pro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e2|Microsoft Surface Pro 8": {
+   "ref": "e2",
+   "name": "Microsoft Surface Pro 8",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|iPad 10th generation": {
+   "ref": "e3",
+   "name": "iPad 10th generation",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|iPad Pro 11 M1": {
+   "ref": "e3",
+   "name": "iPad Pro 11 M1",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e3|iPad mini 6": {
+   "ref": "e3",
+   "name": "iPad mini 6",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|iPhone 13": {
+   "ref": "e4",
+   "name": "iPhone 13",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|iPhone 13 Pro": {
+   "ref": "e4",
+   "name": "iPhone 13 Pro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|iPhone 14": {
+   "ref": "e4",
+   "name": "iPhone 14",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|iPhone 14 Pro": {
+   "ref": "e4",
+   "name": "iPhone 14 Pro",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|iPhone 15": {
+   "ref": "e4",
+   "name": "iPhone 15",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price.",
+   "local": true
+  },
+  "e4|iPhone SE 2020": {
+   "ref": "e4",
+   "name": "iPhone SE 2020",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  },
+  "e4|Samsung Galaxy S21": {
+   "ref": "e4",
+   "name": "Samsung Galaxy S21",
+   "n": 0,
+   "date": "2026-09-22",
+   "memory": true,
+   "note": "Remembered from the 22 Sep harvest: when it was looked up, not what it sold for. The next re-check fills in the price."
+  }
+ }
+}

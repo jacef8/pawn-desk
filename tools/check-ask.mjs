@@ -24,8 +24,15 @@ const EXE  = process.env.PW_CHROME || "/opt/pw-browsers/chromium-1243/chrome-lin
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok    " + m); } else { fail++; console.log("  FAIL  " + m); } };
 
+/* THE CLOCK IS PINNED, 20 DEC. These assertions drive a Sega Saturn whose
+   price row is dated 29 Sep. Once a row is old enough the desk asks what the
+   thing is worth instead of trusting it, which is right, and it left this
+   suite red on the calendar alone: same code, green on 5 Nov, red on 20 Dec.
+   The weekly harvest will not push past a red suite, so it has to be a test
+   of the code and not of the date. */
+const pinClock = (p) => p.clock.setFixedTime(new Date("2026-11-05T15:00:00Z"));
 const browser = await chromium.launch({ executablePath: EXE });
-const page = await browser.newPage({ viewport: { width: 900, height: 1100 } });
+const page = await browser.newPage({ viewport: { width: 900, height: 1100 } }); await pinClock(page);
 const errs = [];
 page.on("pageerror", e => errs.push(String(e)));
 await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
@@ -1414,7 +1421,7 @@ console.log("\n  the rail stops repeating the middle column");
 {
   /* The rail is a desk-width layout and this suite runs at 900px, where
      there is no rail at all - so this one gets its own window. */
-  const wide = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const wide = await browser.newPage({ viewport: { width: 1440, height: 900 } }); await pinClock(wide);
   await wide.goto(BASE + "/index.html", { waitUntil: "networkidle" });
   const r = await wide.evaluate(() => {
     const look = () => {
@@ -1473,7 +1480,7 @@ console.log("\n  the rail stops repeating the middle column");
    looked right in the state and still failed at the keyboard. */
 console.log("\n  picking something ends the typing");
 {
-  const pg = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+  const pg = await browser.newPage({ viewport: { width: 1400, height: 900 } }); await pinClock(pg);
   const perrs = [];
   pg.on("pageerror", (e) => perrs.push(String(e)));
   await pg.goto(BASE + "/index.html", { waitUntil: "networkidle" });
@@ -1549,7 +1556,7 @@ console.log("\n  picking something ends the typing");
 console.log("\n  the price question carries the links it tells you to open");
 {
   const check = async (w, h, tag) => {
-    const pg = await browser.newPage({ viewport: { width: w, height: h } });
+    const pg = await browser.newPage({ viewport: { width: w, height: h } }); await pinClock(pg);
     const perrs = []; pg.on("pageerror", (e) => perrs.push(String(e)));
     await pg.goto(BASE + "/index.html", { waitUntil: "networkidle" });
     const r = await pg.evaluate(() => {
@@ -1606,7 +1613,7 @@ console.log("\n  the price question carries the links it tells you to open");
    a target, and a rewrite that needs more words than this needs a reason. */
 console.log("\n  the price question stays short enough to read at a counter");
 {
-  const pg = await browser.newPage({ viewport: { width: 412, height: 915 } });
+  const pg = await browser.newPage({ viewport: { width: 412, height: 915 } }); await pinClock(pg);
   await pg.goto(BASE + "/phone.html", { waitUntil: "networkidle" });
   const r = await pg.evaluate(() => {
     const at = (mkt) => {
@@ -1648,7 +1655,7 @@ console.log("\n  the price question stays short enough to read at a counter");
    "What make is it?" with three dots filled that he had not touched. */
 console.log("\n  a measured item does not ask for the make, and a filled dot means somebody said so");
 {
-  const pg = await browser.newPage({viewport:{width:390, height:844}});
+  const pg = await browser.newPage({viewport:{width:390, height:844}}); await pinClock(pg);
   const perr = []; pg.on("pageerror", e => perr.push(String(e)));
   await pg.goto(BASE + "/phone.html", {waitUntil:"networkidle"});
   await pg.waitForTimeout(1000);
@@ -1719,7 +1726,7 @@ console.log("\n  a measured item does not ask for the make, and a filled dot mea
   /* Answering one has to turn its ring solid, or the distinction is
      decoration. */
   const after = await (async () => {
-    const pg2 = await browser.newPage({viewport:{width:390, height:844}});
+    const pg2 = await browser.newPage({viewport:{width:390, height:844}}); await pinClock(pg2);
     await pg2.goto(BASE + "/phone.html", {waitUntil:"networkidle"});
     await pg2.waitForTimeout(900);
     const out = await pg2.evaluate(() => {
