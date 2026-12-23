@@ -59,6 +59,37 @@ ok(typeof r.comps[0].fit === "string", "  and is classified like any other comp"
 r = await get([item({ title: "Milwaukee 2744 Framing Nailer Piston Driver Assembly" })]);
 ok(r.comps[0].fit === "part", "a parts listing is caught by the shared classifier");
 
+/* THE VARIANT GATE, THE SAME ONE EBAY ALREADY RUNS.
+   fitOf's fourth argument is the model name. eBay has passed it since the
+   Flex-M landed in a Flex median; SoldComps called fitOf with three
+   arguments, so the name-based gate never ran. "Spypoint Flex" has no
+   digits, modelCodes() comes back empty, and without the name a Flex-M
+   is just another camera. He is paying for these sold prices. A $49.99
+   Flex-M in a base-Flex band is money out of the till. */
+{
+  const flex = (title, price) => item({ title, soldPrice: String(price),
+    conditionId: 3000, endedAt: day(8) });
+  stub([
+    flex("SPYPOINT FLEX Trail Camera Wi-Fi Night Vision Waterproof microSD 1080p 100ft", 89),
+    flex("SPYPOINT FLEX Cellular Trail Camera w/ Antenna - Green", 92),
+    flex("SpyPoint Flex-M 28 MP 720P Video Cellular Camera", 50),
+    flex("SPYPOINT FLEX-S Cellular Trail Camera", 55),
+    flex("SPYPOINT FLEX-M2 Cellular Trail Camera 32MP 1080p 80 ft", 60),
+  ]);
+  r = await soldCompsFetch({ q: "Spypoint Flex", limit: 40, kind: "", env });
+  const fits = Object.fromEntries(r.comps.map((c) => [c.what, c.fit]));
+  ok(fits["SpyPoint Flex-M 28 MP 720P Video Cellular Camera"] === "wrong",
+     "a Flex-M sold listing is marked wrong against Spypoint Flex");
+  ok(fits["SPYPOINT FLEX-S Cellular Trail Camera"] === "wrong",
+     "  and a Flex-S is the same kind of wrong");
+  ok(fits["SPYPOINT FLEX-M2 Cellular Trail Camera 32MP 1080p 80 ft"] === "wrong",
+     "  and a Flex-M2 too");
+  ok(fits["SPYPOINT FLEX Trail Camera Wi-Fi Night Vision Waterproof microSD 1080p 100ft"] !== "wrong",
+     "  while the base Flex itself still counts as a comp");
+  ok(fits["SPYPOINT FLEX Cellular Trail Camera w/ Antenna - Green"] !== "wrong",
+     "  and so does a Flex with an antenna");
+}
+
 for (const [status, code] of [[401, "soldcomps_auth"], [403, "soldcomps_auth"], [429, "soldcomps_quota"], [500, "soldcomps_error"]]) {
   stub([], status);
   let got = null;

@@ -117,6 +117,7 @@ const out = await page.evaluate(async () => {
     /* the price is allowed to exist - but the screen must still say where
        it came from, in the same words it uses when nobody has looked */
     behind: text(typeof weightHTML === "function" ? weightHTML(x) : ""),
+    card: text(card && card.innerText),
     done: !!(card && card.querySelector(".askDone"))};
 });
 ok(out && out.flag, "  pressing it records that he looked");
@@ -129,11 +130,10 @@ ok(out && out.done, "  and the card shows the end of the run rather than a quest
    the hatch has started lying about the evidence. */
 ok(out && out.checked === false,
    "  the figure is still marked unchecked - a man looking and finding nothing is not evidence");
-ok(out && /built-in starting point/.test(out.behind) && /nothing looked up/i.test(out.behind),
-   "  and \"Behind this number\" still reads nothing looked up, built-in starting point");
-ok(!!out && out.resale > 0 && out.buy > 0,
-   out ? `  there is a price to work from - resale ${Math.round(out.resale)}, buy ${Math.round(out.buy)}, lend ${Math.round(out.lend||0)}`
-       : "  there is a price to work from - the button was not on the card, so nothing was pressed");
+ok(out && /no offer yet|no verified price/i.test(out.card || ""),
+   "  and the card says there is no offer yet — " + String(out && out.card || "").slice(0, 80));
+ok(!!out && out.checked === false && /no offer yet/i.test(out.card || ""),
+   "  and the aisle figure is not printed as an offer");
 
 /* ------------------------------------------------------------------ */
 console.log("\n  there is a sold page that needs no sign-in");

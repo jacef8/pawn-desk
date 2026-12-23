@@ -335,7 +335,7 @@ one prose class dropped to 12.5px, one pill shrunk to 34px, one
 went red; restoring all five went green.
 
 Current suites, with the counts they actually print when run —
-`check-ask` (75), `check-merge` (47), `check-soldcomps` (37), and
+`check-ask` (75), `check-merge` (47), `check-soldcomps` (42), and
 `check-pricing`, `check-ebay`, `check-lookup`, `check-wizard`,
 `check-screens`, `check-contrast`, `check-search`, `check-design`, which
 report pass or fail without a total. Counting `ok(` in the source instead gives a

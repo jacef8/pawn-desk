@@ -23,6 +23,12 @@ const STORES = { comps: "pawndesk_comps", seen: "pawndesk_seen", deals: "pawndes
 const DIR = process.env.DATA_DIR || "/data";
 const PULL_LIMIT = 2000;
 const KEEP = 5000;                /* per store; the devices themselves keep 800 */
+/* Harvest keys are ref|name. Several real seed names already run past 64
+   characters - "Pressure cooker — Instant Pot class|Pressure cooker — Instant
+   Pot class" is 71 - and a silent drop here meant those findings never
+   reached the other device. 160 leaves headroom without letting a junk id
+   through. */
+const MAX_ID = 160;
 
 let mode = "memory", tried = false;
 const mem = {};                   /* store -> id -> row */
@@ -98,7 +104,7 @@ export async function syncMerge(store, rows, since) {
   await connect();
 
   const incoming = (Array.isArray(rows) ? rows : [])
-    .filter(r => r && typeof r.id === "string" && r.id.length <= 64)
+    .filter(r => r && typeof r.id === "string" && r.id.length > 0 && r.id.length <= MAX_ID)
     .slice(0, 2000);
   const from = Number(since) || 0;
 

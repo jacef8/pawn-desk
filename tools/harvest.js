@@ -305,6 +305,22 @@ if (has("merge")) {
   const isBookRow = (f) => f && f.ref === f.name && BOOK[f.ref] !== undefined
                         && !/^[a-z]\d{1,2}$/.test(String(f.ref));
   const byName = new Map(rows.map((r, i) => [String(r[1]) + "|" + String(r[2]).toLowerCase(), i]));
+  /* Folded book rows carry every aisle they sit under, joined with | .
+     A finding keyed on the first of those used to miss, add a second row,
+     and leave the old date in the book - so a fresh sale still read stale. */
+  const rowAt = (f) => {
+    const name = String(f.name || "").toLowerCase();
+    const exact = byName.get(f.ref + "|" + name);
+    if (exact != null) return exact;
+    const named = [];
+    for (let i = 0; i < rows.length; i++)
+      if (String(rows[i][2]).toLowerCase() === name) named.push(i);
+    if (named.length === 1) return named[0];
+    for (let i = 0; i < rows.length; i++)
+      if (String(rows[i][1]).split("|").indexOf(String(f.ref)) >= 0
+          && String(rows[i][2]).toLowerCase() === name) return i;
+    return null;
+  };
   let added = 0, updated = 0, skipped = 0, wild = 0, asks = 0, mixed = 0;
   const heldAsk = [];
   const touched = [], touchedMoves = [], newRows = [], heldWild = [], heldThin = [], heldMixed = [];
@@ -384,8 +400,8 @@ if (has("merge")) {
       continue;
     }
     const row = [f.id || nextId(), f.ref, f.name, Math.round(f.lo), Math.round(f.hi),
-                 f.conf, f.date, f.src || "https://www.ebay.com", f.note, f.alias || ""];
-    const at = byName.get(f.ref + "|" + f.name.toLowerCase());
+                 f.conf, f.date || today(), f.src || "https://www.ebay.com", f.note, f.alias || ""];
+    const at = rowAt(f);
     if (at == null) { row[0] = nextId(); rows.push(row); byName.set(f.ref + "|" + f.name.toLowerCase(), rows.length - 1); added++;
       newRows.push({ name: f.name, ref: f.ref, lo: row[3], hi: row[4], n: f.n, basis: f.basis || "asking" }); }
     else {
@@ -414,6 +430,7 @@ if (has("merge")) {
         continue;
       }
       row[0] = rows[at][0];
+      row[1] = rows[at][1];
       touched.push(`${rows[at][2]}  ${rows[at][3]}-${rows[at][4]} -> ${row[3]}-${row[4]}`);
       touchedMoves.push({ name: rows[at][2], ref: f.ref, wasLo: rows[at][3], wasHi: rows[at][4],
         nowLo: row[3], nowHi: row[4], n: f.n, basis: f.basis || "asking" });
@@ -839,9 +856,17 @@ async function viaEbay(t) {
     spentThisRun++;                                  /* the meter, not the result */
     const r = await fetch(SERVER + "/ebay", { method: "POST",
       headers: { "content-type": "application/json", "x-pawn-token": TOKEN },
-      body: JSON.stringify({ q, limit: 40, kind: KIND[t.ref] || "" }) });
+      /* via soldcomps: do not fall through to asking prices. A harvest
+         that asked for sales and got asks would write them into the book
+         looking like a fresh pass. */
+      body: JSON.stringify({ q, limit: 40, kind: KIND[t.ref] || "", via: "soldcomps" }) });
     try { j = await r.json(); } catch (e) { j = null; }
+    if (j && (j.code === "soldcomps_thin" || j.code === "no_soldcomps_key"
+              || j.code === "soldcomps_auth" || j.code === "soldcomps_quota"))
+      throw new Error(j.code);
     if (!r.ok || !j || !j.ok) throw new Error((j && j.code) || ("service answered " + r.status));
+    if (j.basis !== "sold")
+      throw new Error("soldcomps_thin");
     comps = comps.concat((j.comps || []).filter(c => c && Number(c.price) > 0));
     found += Number(j.found) || 0;
     if (j.warning) warned = j.warning;
@@ -961,10 +986,10 @@ if (recheck.length && fresh.length)
 if (recheck.length && fresh.length)
   console.log("                             confidence, a missing one says so on the screen");
 console.log("  Source                   : " + (VIA === "ebay"
-  ? "eBay API - sold prices where the keyset is granted them, asking prices otherwise"
+  ? "SoldComps - sold prices only; missing key stops the run"
   : "Claude web search - asking prices"));
 console.log("  Lookups                  : up to " + todo.length * 2 + "  (a second only when the first is thin)");
-console.log("  Rough cost               : " + (VIA === "ebay" ? "nothing - eBay's API is free"
+console.log("  Rough cost               : " + (VIA === "ebay" ? "SoldComps quota, one or two lookups a target"
   : "about $" + (todo.length * 2 * USD_PER_LOOKUP).toFixed(2) + " against your Anthropic balance, worst case"
     + (SPEND_CAP > 0 ? "  (stopping at $" + SPEND_CAP.toFixed(2) + ")" : "")));
 if (VIA === "claude" && GO && SPEND_CAP > 0 && todo.length * 2 * USD_PER_LOOKUP > SPEND_CAP) {
@@ -986,6 +1011,29 @@ if (!TOKEN) {
   console.error("    PAWN_TOKEN=... node tools/harvest.js --go\n");
   console.error("  Pointing at " + SERVER + (process.env.PAWN_SERVER ? " (from PAWN_SERVER)" : " (the default)") + "\n");
   process.exit(2);
+}
+if (VIA === "ebay") {
+  /* ASK /limits BEFORE SPENDING A LOOKUP. Without SOLDCOMPS_KEY the
+     service falls through to asking prices, and a harvest of asks looks
+     like a successful sold pass. Missing key is a stop, not a fallback
+     to Claude web search - that path invents sold prices. */
+  let soldSource = "";
+  try {
+    const lim = await fetch(SERVER + "/limits").then((r) => r.json());
+    soldSource = String((lim && lim.ebay && lim.ebay.soldSource) || "");
+  } catch (e) {
+    console.error("\n  Could not read /limits on " + SERVER + ": " + (e && e.message || e));
+    console.error("  Nothing was spent.\n");
+    process.exit(2);
+  }
+  if (soldSource !== "soldcomps") {
+    console.error("\n  SoldComps is not configured on the service.");
+    console.error("  /limits says soldSource " + JSON.stringify(soldSource || "missing")
+                  + ", and this harvest needs \"soldcomps\".");
+    console.error("  Set SOLDCOMPS_KEY on Railway, redeploy, and check /limits again.");
+    console.error("  Nothing was spent, and Claude web search was not used as a stand-in.\n");
+    process.exit(2);
+  }
 }
 
 let hit = 0, miss = 0, fails = 0, said = false;
@@ -1021,6 +1069,20 @@ for (let i = 0; i < todo.length; i++) {
     if (/no_ebay_key|bad_token|ebay_auth/.test(e.message)) {
       console.error(`\n  Stopping: ${e.message}. Set the eBay keyset on the service and try again.\n`);
       process.exit(2);
+    }
+    if (/no_soldcomps_key|soldcomps_auth|soldcomps_quota/.test(e.message)) {
+      console.error(`\n  Stopping: ${e.message}.`);
+      console.error(`  SoldComps is what this harvest is for. Claude web search is not a stand-in.`);
+      console.error(`  Check SOLDCOMPS_KEY on Railway and /limits soldSource.\n`);
+      save();
+      process.exit(3);
+    }
+    if (/soldcomps_thin/.test(e.message)) {
+      found[key(t)] = { ref: t.ref, name: t.name, n: 0, date: today(),
+        note: "too few used sales in 90 days" };
+      miss++; save();
+      console.log(`  ${tag} - too few sold prices`);
+      continue;
     }
     /* A lookup that failed to complete is NOT the same as eBay having
        nothing, and recording it as such is worse than not recording it:
