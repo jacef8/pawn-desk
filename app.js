@@ -3179,22 +3179,22 @@ const ITEM_OVERRIDES={
      killer:"Dead keys, or no power supply and a proprietary plug \u2014 the brick can cost more than the board.",
      tiers:{hi:"Roland / Nord / Kawai / Korg",mid:"Yamaha / Casio / Alesis / Akai",lo:"RockJam / no name"},
      brands:{hi:["Roland","Nord","Kawai","Korg","Kurzweil"],mid:["Yamaha","Casio","Alesis","Akai","M-Audio","Novation","Arturia"],lo:["RockJam","Donner","Best Choice","Costzon"]},
-     detail:{ph:"key count and make \u2014 88 weighted, Yamaha P-45",hint:"Count the keys and press a few at each end. Dead keys at the ends are the common fault."}},
+     detail:{ph:"keys and make \u2014 88 weighted",hint:"Count the keys and press a few at each end. Dead keys at the ends are the common fault."}},
  m6:{driver:"Whether the cymbals and hardware came with it. Shells alone are half a kit.",
      killer:"Cracked cymbals or missing a kick pedal and stands \u2014 the parts cost more than the kit.",
      tiers:{hi:"DW / Ludwig / Gretsch / Tama Star",mid:"Pearl / Tama / Mapex / PDP / Yamaha",lo:"Mendini / no name"},
      brands:{hi:["DW","Ludwig","Gretsch","Sonor"],mid:["Pearl","Tama","Mapex","PDP","Yamaha","Alesis","Roland"],lo:["Mendini","Best Choice","Ashthorpe","no name"]},
-     detail:{ph:"make and what is in it \u2014 Pearl Export, 5 piece, cymbals",hint:"Count the drums, then look for stands, a kick pedal and a throne. Cymbals are half the money."}},
+     detail:{ph:"make and kit \u2014 Pearl, 5 pc",hint:"Count the drums, then look for stands, a kick pedal and a throne. Cymbals are half the money."}},
  m7:{driver:"Alto or tenor, and whether it plays. A pad job is $150\u2013300 and the horn is often not worth it.",
      killer:"Torn pads, stuck keys, a dented neck. Repair outruns the value on anything but a Selmer.",
      tiers:{hi:"Selmer Paris / Yanagisawa / Yamaha pro",mid:"Yamaha student / Jupiter / Conn-Selmer / Bundy",lo:"Mendini / Glory / Cecilio"},
      brands:{hi:["Selmer Paris","Yanagisawa","Keilwerth"],mid:["Yamaha","Jupiter","Conn-Selmer","Bundy","Selmer","Conn","King","Buescher"],lo:["Mendini","Glory","Cecilio","Eastar","no name"]},
-     detail:{ph:"make and which horn \u2014 Yamaha YAS-23 alto",hint:"Press the keys and watch the pads seal. Blow it if he will let you \u2014 a horn that will not play is a repair bill in a case."}},
+     detail:{ph:"make and horn \u2014 YAS-23 alto",hint:"Press the keys and watch the pads seal. Blow it if he will let you \u2014 a horn that will not play is a repair bill in a case."}},
  m8:{driver:"Which instrument, and whether it plays. School horns come back every June and most of them need pads.",
      killer:"Stuck valves, rotted pads, a bent key rod. The repair is more than the horn.",
      tiers:{hi:"Bach / Conn / King / Yamaha",mid:"Jupiter / Bundy / Selmer student / Gemeinhardt",lo:"Mendini / Glory / Eastar"},
      brands:{hi:["Bach","Conn","King","Yamaha","Buffet","Gemeinhardt"],mid:["Jupiter","Bundy","Selmer","Armstrong","Blessing","Olds"],lo:["Mendini","Glory","Eastar","Cecilio","Hawk","no name"]},
-     detail:{ph:"make and which instrument \u2014 Yamaha YCL-255 clarinet",hint:"Work the valves or the keys and look at the pads. A rental-return that will not play is worth the case it came in."}},
+     detail:{ph:"make and horn \u2014 YCL-255",hint:"Work the valves or the keys and look at the pads. A rental-return that will not play is worth the case it came in."}},
  m9:{driver:"Full size or fractional, and whether the bow is with it.",
      killer:"An open seam, a cracked top, or a bridge that has gone over. A luthier costs more than a student fiddle.",
      tiers:{hi:"Stentor Conservatoire / Eastman / Yamaha",mid:"Stentor Student / Cremona / Scherl & Roth",lo:"Cecilio / Mendini / Glarry"},
@@ -3203,20 +3203,20 @@ const ITEM_OVERRIDES={
      killer:"A blown driver or a dead amp module. You will hear it the second you plug it in.",
      tiers:{hi:"QSC / Electro-Voice / JBL Pro",mid:"Mackie / Behringer / Alto / Peavey",lo:"Pyle / Rockville / no name"},
      brands:{hi:["QSC","Electro-Voice","JBL","RCF","Yamaha DBR"],mid:["Mackie","Behringer","Alto","Peavey","Yamaha","Harbinger"],lo:["Pyle","Rockville","Gemini","Technical Pro","no name"]},
-     detail:{ph:"make, size and powered or not \u2014 Mackie Thump 15, powered",hint:"Plug it in before you talk money. A blown driver is obvious in two seconds and invisible in a photograph."}},
+     detail:{ph:"make, size, powered \u2014 15in",hint:"Plug it in before you talk money. A blown driver is obvious in two seconds and invisible in a photograph."}},
  m11:{driver:"Banjo or mandolin, and resonator or open back. Bluegrass country, but a thin counter market.",
      killer:"A warped neck or a cracked rim. Both are terminal at this end.",
      tiers:{hi:"Deering / Gibson / Collings",mid:"Recording King / Gold Tone / Eastman / Kentucky",lo:"Rogue / Glarry / no name"},
      brands:{hi:["Deering","Gibson","Collings","Huber"],mid:["Recording King","Gold Tone","Eastman","Kentucky","Ibanez","Washburn","Epiphone"],lo:["Rogue","Glarry","Jameson","no name"]}},
  h4:{driver:"Brand, then megapixels. A cellular cam is priced with NO plan on it — the plan is the customer's account and it leaves with them.",killer:"Corroded battery tray. A cellular cam nobody can activate.",tiers:{hi:"Reconyx / Tactacam / Browning",mid:"Spypoint / Moultrie / Bushnell",lo:"Wildgame / Stealth Cam / no name"},
      brands:{hi:["Reconyx","Tactacam","Browning"],mid:["Spypoint","Moultrie","Bushnell","Muddy Pro"],lo:["Wildgame Innovations","Stealth Cam","Muddy","Vikeri","Campark"]},
-     detail:{ph:"cellular or SD / megapixels — cellular, 32MP",hint:"Price a cellular cam as if it has no plan. The one on it belongs to the customer's account and stops when they do."}},
+     detail:{ph:"cellular or SD — 32MP",hint:"Price a cellular cam as if it has no plan. The one on it belongs to the customer's account and stops when they do."}},
  h5:{driver:"Brand and draw specs — the bow has to FIT a local buyer.",killer:"Dry-fired or cracked limbs — walk away.",tiers:{hi:"Mathews / Hoyt / Bowtech",mid:"Bear / PSE / Diamond / Elite",lo:"Box-store / no name"},
      brands:{hi:["Mathews","Hoyt","Bowtech","Elite"],mid:["Bear Archery","PSE","Diamond","Mission","Prime"],lo:["Barnett bow","Genesis","no name"]},
      detail:{ph:"draw weight & length — 70lb, 29in",hint:"The bow must FIT a local buyer — odd draw lengths sit for months."}},
  h6:{driver:"Brand tier and speed; crank-cocking models sell to older hunters.",killer:"Cracked limbs or a frayed string on a budget unit.",tiers:{hi:"Ravin / TenPoint",mid:"Excalibur / Barnett / Killer Instinct",lo:"CenterPoint / no name"},
      brands:{hi:["Ravin","TenPoint"],mid:["Excalibur","Barnett","Killer Instinct","Wicked Ridge"],lo:["CenterPoint","Bear X","no name"]},
-     detail:{ph:"speed & cocking — 400fps, crank cocker",hint:"Crank-cocking models sell to older hunters — worth real money here."}},
+     detail:{ph:"speed and cocking — 400fps",hint:"Crank-cocking models sell to older hunters — worth real money here."}},
  h7:{driver:"Brand on the REEL — the rod mostly rides along.",killer:"Gritty retrieve or a bent spool.",tiers:{hi:"Shimano / St. Croix / G Loomis",mid:"Abu Garcia / Penn / Lew's / Ugly Stik",lo:"Zebco / Shakespeare"},
      brands:{hi:["Shimano","St. Croix","G Loomis","Daiwa Tatula"],mid:["Abu Garcia","Penn","Lew's","13 Fishing","Ugly Stik","Daiwa"],lo:["Zebco","Shakespeare","South Bend"]},
      detail:{ph:"type & size — baitcaster, 7ft medium",hint:"Combos sell; oddball specialty rods sit."}},
@@ -3225,7 +3225,7 @@ const ITEM_OVERRIDES={
      detail:{ph:"thrust & shaft — 55lb, 54in, 24V",hint:"Thrust and voltage drive the price; spot-lock models are the premium."}},
  h9:{driver:"Hours and brand; 4-stroke over 2-stroke.",killer:"Low or no compression — then it is parts, not a motor.",tiers:{hi:"Yamaha / Honda / Suzuki",mid:"Mercury / Tohatsu",lo:"Off-brand import"},
      brands:{hi:["Yamaha","Honda","Suzuki"],mid:["Mercury","Tohatsu","Evinrude","Johnson"],lo:["Hangkai","Coleman outboard","no name"]},
-     detail:{ph:"HP, shaft length, 2- or 4-stroke — 9.9HP, short shaft, 4-stroke",hint:"4-strokes bring more; a seized or no-compression motor is parts, not a motor."}},
+     detail:{ph:"HP, shaft, stroke — 9.9HP",hint:"4-strokes bring more; a seized or no-compression motor is parts, not a motor."}},
  p7:{driver:"Watts, and inverter or open-frame — value tracks watts almost linearly.",killer:"Will not start, or surges under load.",tiers:{hi:"Honda / Yamaha",mid:"Generac / Champion / Westinghouse",lo:"Predator / no name"},
      brands:{hi:["Honda","Yamaha"],mid:["Generac","Champion","Westinghouse","DeWalt generator","Firman"],lo:["Predator","PowerSmart","Pulsar","no name"]},
      detail:{ph:"wattage & type — 6,500W, inverter",hint:"Value tracks watts — about $85 per 1,000 running watts open-frame; inverters run ~60% over that."}},
@@ -3550,11 +3550,11 @@ function specRead(catId,itemName,txt){
 }
 const DETAIL_HINTS={
  guns:{ph:"caliber & barrel — 12ga 28in, 9mm…",hint:"Common calibers (9mm, .223, 12ga, .30-06) sell; oddballs sit — for an oddball, set speed to Slow and let the number fall."},
- power:{ph:"wattage / bar / deck — 5,500W, 20in bar, 42in deck",hint:"Generators track watts — figure roughly $80–100 per 1,000 running watts, used. Pro sizes bring more but sell slower here."},
+ power:{ph:"watts / bar / deck — 20in bar",hint:"Generators track watts — figure roughly $80–100 per 1,000 running watts, used. Pro sizes bring more but sell slower here."},
  tools:{ph:"voltage / drive — 20V, 1/2in drive",hint:"Higher-voltage platforms and 1/2in drive carry more; a bare 12V tool is nearly worthless."},
- hunt:{ph:"magnification / length / draw — 3-9x40, 7ft, 70lb",hint:"Standard specs sell fastest; extreme specs shrink the buyer pool — consider setting speed to Slow."},
- elec:{ph:"size / year / storage — 65in, 2024, 256GB",hint:"Size and model year ARE the price on TVs and phones — two model years old is half of new."},
- jewel:{ph:"model / metal / size — Datejust 36, 14k, 7in",hint:"The reference or model number is most of the price on a watch. Metal and stone weight matter on jewelry."},
+ hunt:{ph:"scope, length or draw — 3-9x40",hint:"Standard specs sell fastest; extreme specs shrink the buyer pool — consider setting speed to Slow."},
+ elec:{ph:"size / year / storage — 65in",hint:"Size and model year ARE the price on TVs and phones — two model years old is half of new."},
+ jewel:{ph:"model, metal, size — 14k",hint:"The reference or model number is most of the price on a watch. Metal and stone weight matter on jewelry."},
  music:{ph:"type / size — dreadnought, 4-string",hint:""},
  rolling:{ph:"year / title — 2019, clean title in hand",hint:"No title, no deal — at any price."}};
 function specVerdictHTML(x){
@@ -7622,10 +7622,10 @@ function pdConnectHTML(){
        page survive switching tabs, which is the whole job. */
     '<span class="label" style="margin-top:12px">Service address</span>'+
     '<input id="pdSrvIn" class="numIn" type="url" inputmode="url" autocomplete="off" spellcheck="false" '+
-      'style="font-family:var(--mono);font-size:14px" placeholder="https://your-service.up.railway.app" value="'+esc(pdServer()||"")+'">'+
+      'style="font-family:var(--mono);font-size:14px" placeholder="your-service.up.railway.app" value="'+esc(pdServer()||"")+'">'+
     '<span class="label" style="margin-top:10px">Token</span>'+
     '<input id="pdTokIn" class="numIn" type="text" autocomplete="off" spellcheck="false" '+
-      'style="font-family:var(--mono);font-size:14px" placeholder="the PAWN_TOKEN you set in Railway" value="'+esc(pdToken()||"")+'">'+
+      'style="font-family:var(--mono);font-size:14px" placeholder="PAWN_TOKEN from Railway" value="'+esc(pdToken()||"")+'">'+
     '<div class="cardHint" style="font-size:14px">Switch tabs to copy &mdash; what you typed stays put.'+
       (window.PHONE?" Both are under <b style=\"color:var(--ink)\">Setup</b> on the counter computer.":"")+'</div>'+
     '<div class="row2" style="margin-top:8px"><button class="brassBtn" id="pdConnBtn" style="padding:10px 18px">'+
@@ -10166,9 +10166,14 @@ function omniHTML(){
      that screen that went back.
      So: something picked, the X shows whether or not anything is typed. */
   const live=!!(st.picked||st.needItem);
+  /* THE PLACEHOLDER HAS TO FIT THE BOX IT SITS IN.
+     "What's on the counter? Type a brand, model or item" is 58 characters
+     at 17px, and on a 360px phone the field is 220px wide. The counter
+     saw "What's on the counter? Type a" and nothing after it. The
+     question alone fits, with room left on both sides of the words. */
   return `<div class="omni${live?" omniLive":""}" id="omni"><div class="omniWrap">
     <div class="omniBox">${SEARCH_SVG}<input id="omniIn" type="text" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-      placeholder="What's on the counter? Type a brand, model or item" value="${esc(st.omniQ||"")}" aria-label="Search items" aria-controls="omniList" aria-expanded="false"><button class="omniClr" id="omniClr" type="button" aria-label="${live?"Start over \u2014 clear this item and go back to the beginning":"Clear the search"}" title="${live?"Start over":"Clear the search"}">&times;</button></div>
+      placeholder="What's on the counter?" value="${esc(st.omniQ||"")}" aria-label="Search items" aria-controls="omniList" aria-expanded="false"><button class="omniClr" id="omniClr" type="button" aria-label="${live?"Start over \u2014 clear this item and go back to the beginning":"Clear the search"}" title="${live?"Start over":"Clear the search"}">&times;</button></div>
     <div class="omniList" id="omniList" role="listbox" hidden></div></div>
     <div class="omniHint" id="omniHint">${omniHintHTML()}</div></div>`;
 }
@@ -12491,7 +12496,7 @@ function say(msg,kind){
       String(msg||"").length>54?4600:3000);
   }catch(e){}
 }
-const APP_BUILD="1223.0341";
+const APP_BUILD="1223.0410";
 let BUILD=APP_BUILD;
 async function readBuild(){
   try{
@@ -12808,7 +12813,7 @@ function step4Inner(x,bare){
     /* THE SOURCE BUTTONS ARE THE SAVE. There is no Save beside them,
        because a Save button is a way to record a number with no source
        and that is the thing being fixed. Same one tap it always was. */
-    h+=`<div class="row2"><input id="valIn" type="number" inputmode="numeric" placeholder="What a used one sold for" value="${m&&m.kind==="hand"?m.mid:""}" class="numIn" style="flex:1;min-width:0"><button class="ghostBtn" id="valCancel" style="padding:11px 14px">Cancel</button></div>
+    h+=`<div class="row2"><input id="valIn" type="number" inputmode="numeric" placeholder="What it sold for" value="${m&&m.kind==="hand"?m.mid:""}" class="numIn" style="flex:1;min-width:0"><button class="ghostBtn" id="valCancel" style="padding:11px 14px">Cancel</button></div>
       <div class="cardHint" style="font-size:14px;color:var(--ink-2)">What one like this actually sells for used, in normal shape. The loan works from this number.</div>
       ${handSrcHTML(m&&m.kind==="hand"?m.src:"")}`;
   } else if(x.checked){
@@ -14150,7 +14155,7 @@ function nextStepHTML(x){
        its place here too, so the two boxes on the desk behave the same -
        they already wrote to the same record, and one of them quietly
        growing a field the other lacked is this repo's oldest bug. */
-    const typeIt=`<div class="row2" style="margin-top:8px;flex-basis:100%"><input id="nsVal" class="numIn" title="What ONE OF THESE sells for used \u2014 not what you will lend, and not what it cost new." type="number" inputmode="decimal" placeholder="I know the price \u2014 type what it sells for used" style="flex:1;min-width:0"></div>
+    const typeIt=`<div class="row2" style="margin-top:8px;flex-basis:100%"><input id="nsVal" class="numIn" title="What ONE OF THESE sells for used \u2014 not what you will lend, and not what it cost new." type="number" inputmode="decimal" placeholder="What it sells for used" style="flex:1;min-width:0"></div>
       <div style="flex-basis:100%">${handSrcHTML(x.market&&x.market.kind==="hand"?x.market.src:"")}</div>`;
     const rest=altSourcesHTML(x)
        +`<div class="label" style="margin-top:14px;flex-basis:100%">No sold prices? Use what it costs new</div>`
