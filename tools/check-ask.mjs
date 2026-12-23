@@ -563,8 +563,8 @@ console.log("\n  the run asks which one it is");
      would let the other move unnoticed. */
   {
     const ai = r.autoIds.indexOf("worth"), am = r.autoIds.indexOf("model");
-    ok(ai === am + 1,
-       "  with a service the price step sits right after the model — " + r.autoIds.join(" > "));
+    ok(ai > r.autoIds.indexOf("cond"),
+       "  with a service the price step still comes after the item questions — " + r.autoIds.join(" > "));
     const mi = r.manIds.indexOf("worth"), mc = r.manIds.indexOf("cond");
     ok(mi > mc,
        "  without one it comes after the condition, so the taps are done first — " + r.manIds.join(" > "));
@@ -640,8 +640,8 @@ console.log("\n  the run asks which one it is");
     ok(r2.gun.blind, "  eBay is still blind to a firearm");
     ok(!r2.gun.lookBlind,
        "  but the lookup is not — GunWatcher and guns.com answer for it");
-    ok(r2.gun.ids.indexOf("worth") === r2.gun.ids.indexOf("model") + 1,
-       `  so the gun sits third too, fetching while the taps happen — ${r2.gun.worth + 1} of ${r2.gun.n}`);
+    ok(r2.gun.ids.indexOf("worth") > r2.gun.ids.indexOf("cond"),
+       `  so the gun looks up after the item questions — ${r2.gun.worth + 1} of ${r2.gun.n}`);
     ok(r2.quad.blind && !r2.quad.lookBlind,
        `  and a quad the same — eBay blind, lookup not — ${r2.quad.worth + 1} of ${r2.quad.n}`);
     /* AND THE HALF THAT MUST STILL BITE. If every item everywhere became
@@ -654,8 +654,8 @@ console.log("\n  the run asks which one it is");
     /* The other half, which must NOT move: where the lookup really does
        fire, third is right and the whole argument for it still holds. */
     ok(!r2.laptop.blind, "  eBay can price a laptop");
-    ok(r2.laptop.ids.indexOf("worth") === r2.laptop.ids.indexOf("model") + 1,
-       `  so that one still sits third, fetching while the taps happen — ${r2.laptop.worth + 1} of ${r2.laptop.n}`);
+    ok(r2.laptop.ids.indexOf("worth") > r2.laptop.ids.indexOf("cond"),
+       `  so that one looks up after the item questions — ${r2.laptop.worth + 1} of ${r2.laptop.n}`);
   }
 
   /* THE END OF THE RUN IS NOT A DEAD BUTTON.
@@ -1393,8 +1393,8 @@ console.log("\n  the answered question gives up the card to its answer");
      a decision at all but the thing the other two are built from. */
   ok(r.after.deals.length === 2, "  two decisions, not three lookalike tiles \u2014 " +
      r.after.deals.map(d => d.k).join(" / "));
-  ok(/buy it outright/i.test(r.after.deals[0].k) && /pawn loan/i.test(r.after.deals[1].k),
-     "  labelled by the kind of deal, not by a verb");
+  ok(/pawn loan/i.test(r.after.deals[0].k) && /buy it outright/i.test(r.after.deals[1].k),
+     "  labelled by the kind of deal, loan first on the desk");
   ok(r.after.deals.every(d => d.px >= 34) && r.after.whyPx <= 15,
      "  and they dwarf the evidence line \u2014 " + r.after.deals[0].px + "px against " + r.after.whyPx + "px");
   ok(/resells for/i.test(r.after.why),

@@ -1534,6 +1534,13 @@ function calcItem(){
     spec=specRead(st.catId,item.name,st.model+" "+st.detail);
   }
   const market=marketNow(), checked=!!(market&&!market.stale);
+  /* A STALE NAMED ROW IS STILL THAT ITEM'S RANGE. It is not a licence to
+     swap in the aisle's generic catalog figure. Today a Switch the book
+     listed at $135-$180 printed $328 off "Game console", and an 870 at
+     $300-$400 printed a $105 loan off the shotgun aisle. The named range
+     stays on the screen, labelled old, and no offer is printed until a
+     fresh lookup or a typed price lands. */
+  const staleNamed=!!(market&&market.stale&&(market.kind==="list"||market.kind==="harvest"));
   /* A number the counter typed themselves is what THIS one is worth. They
      have the thing in their hands; the scratches are already in the figure.
      Multiplying it by the condition adjustment prices the wear twice - type
@@ -1570,6 +1577,7 @@ function calcItem(){
      row was measured on. Nothing is rebased; an unanswered run multiplies
      by 1 and lands exactly where it landed yesterday. */
   const resale=checked ? market.mid*cond*completeMult*spec.mult
+                       : staleNamed ? market.mid*cond*completeMult*spec.mult
                        : baseValue*CATALOG_AT_GOOD*cond*brandMult*completeMult*spec.mult;
   const ltv=lendPct(baseLtv,liquidity,checked?market:null);
   /* set by hand for the category > this item's own rate > the category's */
@@ -1648,7 +1656,7 @@ function calcItem(){
      number back on a deal that has none. */
   const buy=buyTooThin?Math.max(1,Math.round(cap.pay)):r5(cap.pay);
   const target=buyTooThin?Math.max(1,Math.round(targetRaw)):Math.min(buy,r5(targetRaw));
-  return {cat,item,baseValue,baseLtv,condition,liquidity,liqId,resale,guardResale,guard:_g,ltv,target,market,checked,handSet,buyBase,buySuggest,buyWhy,buyPct,buy,lendWant,lendCapped,
+  return {cat,item,baseValue,baseLtv,condition,liquidity,liqId,resale,guardResale,guard:_g,ltv,target,market,checked,staleNamed,handSet,buyBase,buySuggest,buyWhy,buyPct,buy,lendWant,lendCapped,
           brandTier,namedBrand:namedBrand&&namedBrand.name,
           brandMult,brandName:BR.on?BR[brandTier]:null,spec,specMult:spec.mult,
           /* The range is held to the same ceiling as the suggested loan -
@@ -1727,6 +1735,11 @@ function pinHTML(x){
     :"Authenticity not proven \u2014 "+F.done+" of "+F.n+" on the "+esc(F.sh.title.toLowerCase())+" sheet. The price is looked up; this is not.");
   if(!priceReady(x))return bare("<b>No price yet \u2014 still needs "+esc(needList(x))
     +".</b> Finish the run and the number comes with everything behind it.");
+  if(!x.checked){
+    const m=x.market;
+    if(x.staleNamed&&m)return bare(`<b>Older book range ${money(m.lo)} to ${money(m.hi)}.</b> ${esc(m.name||"")} as of ${esc(fmtDay(m.date))}, ${m.age} days old. Refresh before you quote a loan or a buy.`);
+    return bare("<b>No verified price yet.</b> Look it up, or type what one sold for. The aisle's starting figure is not an offer.");
+  }
   /* It used to stop here and say "no resale value yet". The desk HAD a
      value - the built-in price book is the whole reason it knows what a
      laptop is worth - and it computed it, called it "the desk's own
@@ -1771,7 +1784,7 @@ function pinHTML(x){
     ${x.buyTooThin
       ? cell("buy","Not worth buying","Walk away",1)+cell("lend","Not worth lending","Walk away",1)
       : (P?cell("buy","Pay up to",money(x.buy),1)+cell("lend","Or lend on it",money(x.target),1)
-          :cell("buy","Buy it for",money(x.buy),1)+cell("lend","Lend him",money(x.target),1))}
+          :cell("lend","Lend him",money(x.target),1)+cell("buy","Buy it for",money(x.buy),1))}
     ${cell("resale",x.handSet?(P?"Resells for":"Resale, yours"):(P?"Resells for":"Resale, "+esc(COND_WORDS[st.cond][0].toLowerCase())),money(x.resale))}
     ${P&&!x.buyTooThin?cell("gain","You'd make",money(x.buyMargin)):""}
     ${cell("cushion","Your cushion",money(x.margin))}
@@ -3826,10 +3839,8 @@ function askQueue(x){
      Nothing is lost by the move: only 5 options in the whole catalogue
      add a word to the search, and the automatic lookup fires when the
      item is picked, well before either position. */
-  q.push({id:"worth", title:"What does one sell for used?",
-    hint:"", kind:"worth", answered:!!x.checked||!!st.worthNone,
-    /* The book had a figure for this model. Nobody looked anything up. */
-    auto:!!(x.checked&&x.market&&x.market.kind==="list")});
+  /* Used market price comes AFTER the item questions. Specs, completeness
+     and condition change what you search for and what the number means. */
   /* A QUESTION THAT CANNOT MOVE THE NUMBER IS NOT A QUESTION.
      When the resale figure is typed by hand, calcItem takes it as it
      stands: cond is forced to 1 and brandMult and spec.mult are not in
@@ -3900,6 +3911,9 @@ function askQueue(x){
          claiming that was a decision. */
       return {t:w[0], sub:w[1]||"", on:!!st.condSet&&st.cond===c.id, set:"cond", v:c.id};}),
     answered:!!st.condSet});
+  q.push({id:"worth", title:"What does one sell for used?",
+    hint:"", kind:"worth", answered:!!x.checked||!!st.worthNone,
+    auto:!!(x.checked&&x.market&&x.market.kind==="list")});
   /* ANYTHING ELSE COMES LAST - AFTER THE CONDITION, NOT BEFORE IT.
      It used to sit under the model box, which put a catch-all "anything
      else" in front of the specific questions - on a TV the thing you
@@ -4436,6 +4450,18 @@ function askDoneHTML(x){
         : `${F.done} of ${F.n} authenticity checks done on the ${esc(F.sh.title.toLowerCase())} sheet. Work that card first: a fake is not worth a share of the real one, it is worth nothing. The price research is finished &mdash; this is the other question.`}</div>
     </div>`;
   }
+  if(!x.checked){
+    const m=x.market;
+    const stale=x.staleNamed&&m
+      ? `Older book range ${money(m.lo)} to ${money(m.hi)}, as of ${fmtDay(m.date)} (${m.age} days). Refresh it, or type what one sold for. No loan and no buy until then.`
+      : "No verified price. Look it up, or type what one sold for. The aisle figure is not an offer.";
+    return `<div class="askDone">
+    <div class="adHd">That is everything &mdash; <b>no offer yet</b></div>
+    <div class="adWhat">${esc(displayName(x))}${st.condSet?` \u00b7 ${esc((COND_WORDS[st.cond]||[st.cond])[0])}`:""}</div>
+    <div class="adWhy">${stale}</div>
+    ${(typeof CAP!=="undefined"&&CAP.sample&&!lookBlind(x))?`<div class="row2" style="margin-top:10px"><button class="brassBtn" id="pdFindGo">Refresh</button></div>`:""}
+  </div>`;
+  }
   if(x.buyTooThin)return `<div class="askDone bad">
     <div class="adHd">That is everything &mdash; <b>and the answer is no</b></div>
     <div class="adWhat">${esc(displayName(x))}${st.condSet?` \u00b7 ${esc((COND_WORDS[st.cond]||[st.cond])[0])}`:""}</div>
@@ -4471,24 +4497,19 @@ function askDoneHTML(x){
           of these two deals you are doing is THE decision at the counter,
           and the rail has room to show the one you picked in full. */""}
     <div class="adPair" role="group" aria-label="Which deal are you doing?">
-      <button type="button" class="adDeal buy${st.struckKind==="buy"?" on":""}"
-              data-ideal="buy" aria-pressed="${st.struckKind==="buy"}">
-        <div class="k">Buy it outright</div>
+      ${(window.PHONE?["buy","loan"]:["loan","buy"]).map(k=>k==="buy"
+        ? `<button type="button" class="adDeal buy${st.struckKind==="buy"||window.PHONE?" on":""}"
+              data-ideal="buy" aria-pressed="${st.struckKind==="buy"||!!window.PHONE}">
+        <div class="k">${window.PHONE?"Pay up to":"Buy it outright"}</div>
         <div class="d">${money(x.buy)}</div>
         <div class="s">Yours. Nothing to pay back, nothing to hold.</div>
-      </button>
-      <button type="button" class="adDeal lend${st.struckKind!=="buy"?" on":""}"
-              data-ideal="loan" aria-pressed="${st.struckKind!=="buy"}">
+      </button>`
+        : `<button type="button" class="adDeal lend${st.struckKind!=="buy"&&!window.PHONE?" on":""}"
+              data-ideal="loan" aria-pressed="${st.struckKind!=="buy"&&!window.PHONE}">
         <div class="k">Pawn loan</div>
         <div class="d">${money(x.target)}</div>
-        ${/* "He pays back $131" was read at the counter as $131 of INTEREST
-              on a $105 loan. Understandable: the words sit next to a fee, and
-              "pays" goes with "fee" in every other sentence on this screen.
-              So the line names what the figure IS - the amount that gets the
-              thing off the shelf - and then splits it, which makes reading it
-              as interest impossible. */""}
         <div class="s">To get it back: <b>${money(x.target+x.charge)}</b> by day 30 \u2014 the ${money(x.target)} plus ${money(x.charge)} interest.</div>
-      </button>
+      </button>`).join("")}
     </div>
     ${/* IF IT STOPS ASKING, IT HAS TO SAY WHAT IT ASSUMED.
           Two questions no longer reach the counter because the record
@@ -7241,6 +7262,63 @@ const FLOW_LINE={
   steps:"The step you are on; the rest folded to a line.",
   all:"Every step expanded at once."
 };
+function shopBackupHTML(){
+  return `<div class="card"><span class="label">Back up this shop</span>
+    <div class="cardHint" style="margin-top:0">One file with the deal log, your prices, your rates, harvest findings, comps and shelf tags. The service address and token stay off the file.</div>
+    <div class="row2" style="margin-top:9px;gap:8px;flex-wrap:wrap">
+      <button class="ghostBtn" id="shopOut">Export</button>
+      <label class="ghostBtn" style="margin:0;cursor:pointer">Import<input id="shopImp" type="file" accept="application/json,.json" style="display:none"></label>
+    </div>
+    <div class="cardHint" id="shopBakMsg"></div>
+  </div>`;
+}
+function shopExport(){
+  const pack={
+    v:1, exported:todayStr(),
+    deals:(window.PD_DEALS&&window.PD_DEALS.all())||[],
+    state:JSON.parse(localStorage.getItem(KEY)||"{}")||{},
+    harvest:typeof harvAll==="function"?harvAll():{},
+    comps:typeof compsAll==="function"?compsAll():[],
+    seen:typeof seenAll==="function"?seenAll():[]
+  };
+  try{
+    const b=new Blob([JSON.stringify(pack)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(b); a.download="pawn-desk-backup.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(e){ tell("This browser would not save the backup."); }
+}
+function shopImport(f){
+  const rd=new FileReader();
+  rd.onerror=()=>tell("Could not read that file.");
+  rd.onload=()=>{
+    let p=null; try{ p=JSON.parse(String(rd.result||"")); }catch(e){}
+    if(!p||typeof p!=="object"){ tell("That file is not a shop backup."); return; }
+    try{
+      if(p.state&&typeof p.state==="object"){
+        const cur=JSON.parse(localStorage.getItem(KEY)||"{}")||{};
+        const next=Object.assign({},cur,p.state);
+        localStorage.setItem(KEY,JSON.stringify(next));
+        if(p.state.overrides)st.overrides=p.state.overrides;
+        if(p.state.bookVals)st.bookVals=p.state.bookVals;
+        if(p.state.modelVals)st.modelVals=p.state.modelVals;
+        if(p.state.ltvs)st.ltvs=p.state.ltvs;
+        if(p.state.buys)st.buys=p.state.buys;
+        if(p.state.buyFloor!=null)st.buyFloor=p.state.buyFloor;
+        if(p.state.buyMult!=null)st.buyMult=p.state.buyMult;
+        if(p.state.pawnPct!=null)st.pawnPct=p.state.pawnPct;
+      }
+      if(p.harvest&&typeof p.harvest==="object"){ HARV=p.harvest; harvSave(); }
+      if(Array.isArray(p.comps)&&typeof compsSave==="function")compsSave(p.comps);
+      if(Array.isArray(p.seen)&&typeof seenSave==="function")seenSave(p.seen);
+      if(Array.isArray(p.deals)&&window.PD_DEALS)window.PD_DEALS.save(p.deals);
+      tell("Backup restored. The service address and token were left as they are.");
+      render();
+    }catch(e){ tell("Could not restore that backup."); }
+  };
+  rd.readAsText(f);
+}
 function renderSetup(){
   return `<div class="narrow">
 
@@ -7251,6 +7329,7 @@ function renderSetup(){
     <div class="row2" style="margin-top:9px;align-items:center"><button class="ghostBtn" id="pdFresh">Get the newest version</button>${infoBtn("hard-reload")}</div>
   </div>
   ${pdServer()?harvCardHTML():""}
+  ${shopBackupHTML()}
   ${sheetCardHTML()}
   ${pdServer()&&window.PHONE?`<div class="card"><span class="label">Connected</span>
     <div class="cardHint" style="margin-top:0"><b style="color:var(--accent)">This phone is on.</b> It can look up what things sold for, and the camera works \u2014 the card for it is on the <b style="color:var(--ink)">Check a price</b> tab, headed <i>Snap it</i>.</div>
@@ -8084,6 +8163,9 @@ function compTargets(x){
       url:"https://gunwatcher.com/gun-value-sold-information/market-price?itemName="+encodeURIComponent(gunQuery(x)).replace(/%20/g,"+")});
     t.push({id:"gb",name:"GunBroker",sub:"tick Completed",
       url:"https://www.gunbroker.com/All/search?Keywords="+e});
+    /* eBay does not sell guns. WatchCount and Seller Hub on a gun card
+       are eBay links wearing other names. */
+    return t;
   }
   t.push({id:"wc",name:"WatchCount",
     sub:guns?"eBay parts &amp; optics only":"",
@@ -8714,7 +8796,7 @@ function autoPriceOnPick(){
      lookup is meant to replace. */
   const k=x.market&&x.market.kind;
   if(k==="found"||k==="harvest"||k==="shot"||k==="own"||k==="seen"||k==="hand")return;
-  if(ebayBlind(x))return;
+  if(lookBlind(x))return;
   const q=compQuery(x); if(!q||q===pickLast)return;
   pickLast=q; pickChase=true;
   setTimeout(async()=>{
@@ -10094,7 +10176,11 @@ let omniRowsCache=[];
 function omniRowHTML(r,i){
   const hl=i===st.omniHl?" hl":"";
   if(r.kind==="own")return `<button type="button" class="omniRow${hl}" data-omni="${i}" role="option"><span class="ot"><span class="on1">Price &ldquo;${esc(r.q)}&rdquo;</span><span class="on2">not on the lists &mdash; pick what kind of thing it is, then what it sells for</span></span><span class="ov">&rsaquo;</span></button>`;
-  if(r.kind==="mp")return `<button type="button" class="omniRow${hl}" data-omni="${i}" role="option"><span class="ot"><span class="on1">${esc(r.mp[2])}</span><span class="on2">${esc(r.name)} &middot; ${esc(mpSaid(r.mp))}</span></span><span class="ov">${money(r.mp[3])}&ndash;${money(r.mp[4])}<small>resale</small></span></button>`;
+  if(r.kind==="mp"){
+    const age=daysOld(r.mp[6]), old=age>MP_STALE_DAYS;
+    const stamp=old?`old · ${fmtDay(r.mp[6])} · ${age}d`:`fresh · ${fmtDay(r.mp[6])}`;
+    return `<button type="button" class="omniRow${hl}" data-omni="${i}" role="option"><span class="ot"><span class="on1">${esc(r.mp[2])}</span><span class="on2">${esc(r.name)} &middot; ${esc(stamp)}</span></span><span class="ov">${money(r.mp[3])}&ndash;${money(r.mp[4])}<small>${old?"old range":"resale"}</small></span></button>`;
+  }
   if(r.kind==="metal")return `<button type="button" class="omniRow${hl}" data-omni="${i}" role="option"><span class="ot"><span class="on1">Gold &amp; silver &mdash; price it by weight</span><span class="on2">${r.metal==="silver"?"Sterling .925":esc(r.karat||"Gold")} &middot; opens the scale-and-spot page</span></span><span class="ov">&rsaquo;</span></button>`;
   if(r.kind==="sold")return `<a class="omniRow sold${hl}" data-omni="${i}" role="option" href="${esc(r.url)}" target="_blank" rel="opener" referrerpolicy="no-referrer"><span class="ot"><span class="on1">Check sold prices for &ldquo;${esc(r.q)}&rdquo;</span><span class="on2">${r.guns?"GunBroker &mdash; tick Completed":"WatchCount &mdash; eBay sold"} &middot; opens a new tab</span></span><span class="ov">&#8599;</span></a>`;
   const cat=CATLABEL[r.catId]||"";
@@ -10470,7 +10556,9 @@ function omniPick(r){
   }
   st.brand=hit?hit.tier:"mid";
   st.model=r.model||""; st.detail=r.detail||"";
-  st.complete=r.complete!==false; st.completeSet=true;
+  /* Completeness is a question, not a default. Picking a search row used
+     to mark it answered, so a console with no controller priced as complete. */
+  st.complete=true; st.completeSet=!!r.completeSet;
   if(r.cond)st.cond=r.cond;
   st.specSel={}; applySpecPicks(r.spec,st.detail+" "+st.model);
   st.editing=(r.kind==="custom");
@@ -12403,7 +12491,7 @@ function say(msg,kind){
       String(msg||"").length>54?4600:3000);
   }catch(e){}
 }
-const APP_BUILD="1223.0319";
+const APP_BUILD="1223.0341";
 let BUILD=APP_BUILD;
 async function readBuild(){
   try{
@@ -12572,8 +12660,10 @@ function harvFind(cur,text){
     if(sc>bestScore){ bestScore=sc; best=f; }
   }
   if(!best)return null;
+  const age=daysOld(best.date);
   return {kind:"harvest",lo:best.lo,hi:best.hi,mid:Math.round((best.lo+best.hi)/2/5)*5,
           name:best.name,n:best.n,sold:best.sold||0,conf:best.conf,date:best.date,
+          stale:age>MP_STALE_DAYS,age,
           src:"https://www.ebay.com/sch/i.html?_nkw="+encodeURIComponent(best.name)+"&LH_Sold=1&LH_Complete=1"};
 }
 function curItemRef(){ return isCustom()?st.bookName:st.itemId; }
@@ -12736,11 +12826,16 @@ function step4Inner(x,bare){
        desk normally supplies from its own book or a lookup. When it cannot,
        it should say which of those failed rather than leave him to guess. */
     const blindWhy=(typeof ebayBlind==="function")?ebayBlind(x):"";
-    h+=`<div class="mkNo"><b>Not checked yet.</b> ${m&&m.stale?`The price list for ${esc(m.name)} is ${m.age} days old.`:`No measured price for <b>${esc(called)}</b>.`}</div>
+    if(m&&m.stale){
+      h+=`<div class="mkNo"><b>Older book range.</b> ${esc(m.name)} sold for ${money(m.lo)} to ${money(m.hi)} as of ${esc(fmtDay(m.date))}, ${m.age} days ago.</div>
+      <div class="cardHint" style="font-size:14px;color:var(--ink-2);margin-top:6px">That range is old. Refresh it, or type what one sold for. No loan and no buy until then.</div>`;
+    } else {
+    h+=`<div class="mkNo"><b>Not checked yet.</b> ${`No measured price for <b>${esc(called)}</b>.`}</div>
       <div class="cardHint" style="font-size:14px;color:var(--ink-2);margin-top:6px">${blindWhy
         ? esc(blindWhy)+" So this one is yours to look up."
-        : "The loan works from this number."}</div>
-      ${(function(){
+        : "The loan works from this number."}</div>`;
+    }
+    h+=`${(function(){
         /* IT POINTED AT BUTTONS THAT WERE NOT THERE.
            "Tap a sold-price button above" - and on a phone there is no such
            button anywhere on the screen. The sold-price links live in the
@@ -12819,7 +12914,7 @@ function step4Inner(x,bare){
             card. `bare` is true only from askWorth, so this adds the
             button where it was missing and nowhere else. */""}
       ${(bare&&typeof CAP!=="undefined"&&CAP.sample&&!lookBlind(x))
-        ? `<button class="brassBtn" id="pdFindGo">${findBusy?"Looking it up\u2026":(x.checked?"Look it up again":"Look it up \u2014 everywhere")}</button>`
+        ? `<button class="brassBtn" id="pdFindGo">${findBusy?"Looking it up\u2026":(m&&m.stale?"Refresh":(x.checked?"Look it up again":"Look it up \u2014 everywhere"))}</button>`
         : ``}
       <button class="${(bare&&typeof CAP!=="undefined"&&CAP.sample&&!ebayBlind(x))?"ghostBtn":"brassBtn"}" id="valEdit">Enter what one sold for</button>
       ${/* THE RUN HAD NO WAY OUT OF THIS QUESTION. Reported from the
@@ -13135,7 +13230,12 @@ function seenMedian(ns){ const a=ns.slice().sort((p,q)=>p-q), n=a.length;
    Without it "husqvarna 455 rancher chainsaw" scores three shared words
    against a 450 Rancher and quietly prices the wrong saw. */
 function pdQueryWords(x){
-  return omniWords([st.brandTyped,st.model,x?displayName(x):"",st.bookName].filter(Boolean).join(" "));
+  /* Same words compsAdd stores. displayName() adds the aisle - "Game
+     console — current gen" - and "gen" is a VARIANT token, so a Switch
+     lookup filed under "Nintendo Switch" never matched the card. */
+  const q=(typeof compQuery==="function"&&x)?compQuery(x):"";
+  if(q)return omniWords(q);
+  return omniWords([st.brandTyped,st.model,st.bookName].filter(Boolean).join(" "));
 }
 /* One matcher for both records - shelf tags and looked-up prices are matched
    on the same rules, so a 450 Rancher cannot answer for a 455 in either. */
@@ -13657,7 +13757,10 @@ async function priceFind(signal,all){
     return;
   }
   if(t)useComps(t); else if(retail)useEvidence("retail");
-  say(findSaid(uniq,added,t,runs));
+  /* Never claim the sales landed if the card still cannot see them.
+     findSaid counts what came back; compsMatch is what prices the item. */
+  if(added&&!t) say("Listings came back, but none matched this item. Try the sold pages."+failNote(runs));
+  else say(findSaid(uniq,added,t,runs));
 }
 /* WHAT THE LOOKUP FOUND, IN WORDS A COUNTER READS ONCE.
    What this used to print was the engine talking to itself:
@@ -13888,6 +13991,7 @@ document.addEventListener("change",e=>{
   const t=e.target;
   if(t&&t.id==="seenIn"&&t.files&&t.files[0]){ seenFromPhoto(t.files[0]); t.value=""; }
   if(t&&t.id==="seenImp"&&t.files&&t.files[0]){ seenImport(t.files[0]); t.value=""; }
+  if(t&&t.id==="shopImp"&&t.files&&t.files[0]){ shopImport(t.files[0]); t.value=""; }
   if(t&&t.id==="shFile"&&t.files&&t.files[0]){
     const f=t.files[0]; t.value="";
     const rd=new FileReader();
@@ -13899,7 +14003,7 @@ document.addEventListener("change",e=>{
   }
 },true);
 document.addEventListener("click",e=>{
-  const b=e.target&&e.target.closest?e.target.closest("#seenHand,#seenOut,#seenUse,#seenSync,#pdFindGo,#foundUse,#pdCopyConn,#harvStop,#harvDl,#harvClear,#harvCheck,#shPasteGo,#shPasteRead,#shApply,#shCancel,[data-use],[data-harv]"):null; if(!b)return;
+  const b=e.target&&e.target.closest?e.target.closest("#seenHand,#seenOut,#shopOut,#seenUse,#seenSync,#pdFindGo,#foundUse,#pdCopyConn,#harvStop,#harvDl,#harvClear,#harvCheck,#shPasteGo,#shPasteRead,#shApply,#shCancel,[data-use],[data-harv]"):null; if(!b)return;
   if(b.id==="pdFindGo"){ priceFind(null,true); return; }
   if(b.dataset.harv!=null){ harvRun("",Number(b.dataset.harv)); return; }
   if(b.id==="harvStop"){ harvStop=true; return; }
@@ -13918,6 +14022,7 @@ document.addEventListener("click",e=>{
   if(b.id==="foundUse"){ useComps(compStats(compsMatch(calcItem()))); return; }
   if(b.id==="seenSync"){ pdSync(); return; }
   if(b.id==="seenOut"){ seenExport(); return; }
+  if(b.id==="shopOut"){ shopExport(); return; }
   /* Typing a Railway address and a token on a phone keyboard is where this
      gets abandoned. Copy them here, send them to yourself, paste there. */
   if(b.id==="pdCopyConn"){
@@ -14217,7 +14322,7 @@ function wireNext(){
 /* ================= BUY OUTRIGHT — you own it, no loan =================
    Starting rates Jace approved 9/19: about 5 points over the lending rate,
    same as the loan for seasonal outdoor power. */
-var BUY_DEFAULT={guns:55,hunt:45,jewel:45,power:45,tools:40,music:40,rolling:40,elec:45,appl:35,fit:28,coll:40};
+var BUY_DEFAULT={guns:55,hunt:45,jewel:45,power:35,tools:40,music:40,rolling:40,elec:30,appl:35,fit:28,coll:40};
 /* WHEN THE CATEGORY RATE WAS WRITTEN FOR A DIFFERENT THING.
    elec is 30% because a phone "loses value fast and can come in locked" -
    a real risk that earns a hard rate. Neither half is true of a
@@ -14264,7 +14369,7 @@ var BUY_ITEM_WHY={
   e5:"a current-gen console holds its money, and an account lock is not the cliff a handset falls off"};
 var BUY_WHY={guns:"guns sell fast here and hold their value",jewel:"a proven one holds its price, but it sits until the right buyer walks in",hunt:"steady seller in season",tools:"steady seller",
   music:"they sell, just slower",rolling:"big dollars, needs a clean title, sells slower",
-  power:"seasonal and often needs a carb cleaned, but it sells and the shelves around here ask real money for it",elec:"it sells fast and it sells all year \u2014 the ones that lock or fall off a cliff carry their own lower rate by name"};
+  power:"seasonal, often needs a carb cleaned, and it sits — 35% of resale",elec:"most of this aisle moves fast, but a wrong buy sits — 30% unless the item has its own rate"};
 function buyRateHTML(x){
   const set=st.buys&&st.buys[st.catId]!=null;
   return `<div id="buyRate" style="margin-top:18px">

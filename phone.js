@@ -38,6 +38,8 @@ function phVerdictHTML(x){
      worth a share of the real one, it is worth nothing, and no amount of
      being in a hurry changes that. */
   const ask=phAskNow(); if(!ask)return "";
+  if(!x.checked)return `<div class="phVerdict pass"><div class="phWord">Look it up</div>
+    <div class="phLine">No verified price yet. Look it up or type what one sold for before you pay.</div></div>`;
   const resale=Math.round(x.resale), buy=x.buy, pct=Math.round(ask/resale*100), left=resale-ask;
   if(!(resale>0))return "";
   /* AN UNFINISHED RUN SOFTENS THIS THE SAME WAY AN UNCHECKED FIGURE DOES.
@@ -181,22 +183,21 @@ function phoneStepHTML(x){
      it leads to already marks itself an estimate and already refuses to
      say "Good buy" without a sale behind it, so the guard that matters is
      still there - it is just no longer a locked door. */
-  const haveFigure=x.checked||(Number(x.resale)>0);
-  const s1=started&&(x.checked||(!wantBrand&&!cands.length&&!wantModel)),
-        s2=started&&haveFigure,
-        s3=started&&haveFigure&&!!st.condSet, ask=phAskNow();
+  const needComplete=!!(x.cat&&x.cat.complete&&x.cat.complete.on&&typeof specCoversComplete==="function"&&!specCoversComplete(x.item&&x.item.id));
+  const s1=started&&(!wantBrand&&!cands.length&&!wantModel),
+        s2=s1&&!!st.condSet&&(!needComplete||!!st.completeSet),
+        s3=s2&&(!!x.checked||!!st.worthNone), ask=phAskNow();
   const cur=!s1?1:!s2?2:!s3?3:4;
   const cw=COND_WORDS[st.cond]||["Good",""];
   const row=(n,label,val,done,id)=>`<div class="nsStep${done?" done":""}${cur===n?" cur":""}"><span class="nsDot">${done?"&#10003;":n}</span><span class="nsL">${label}</span><span class="nsV"${id?` id="${id}"`:""}>${val}</span></div>`;
+  const priceVal=findBusy?"looking it up"
+    : x.checked?`${money(Math.round(x.resale))}<small>${esc(nsSrcShort(m))}</small>`
+    : (m&&m.stale?`old ${money(m.lo)}–${money(m.hi)}`:"not checked");
   const steps=`<div class="nsSteps">
     ${row(1,"What it is",started?esc(what):"not set",s1)}
-    ${row(2,"Resale value",x.checked
-        ? `${money(Math.round(x.resale))}<small>${esc(nsSrcShort(m))}${m&&Math.round(x.resale)!==m.mid?`, in ${cw[0].toLowerCase()} shape`:""}</small>`
-        : (Number(x.resale)>0
-            ? `${money(Math.round(x.resale))}<small>built in, nothing looked up</small>`
-            : "not checked"),s2)}
-    ${row(3,"Condition",s3?cw[0]:"not set",s3)}
-    ${row(4,"Asking price",ask?money(ask):"&mdash;",cur===4&&ask>0,"phAskV")}</div>`;
+    ${row(2,"Item details",s2?(st.condSet?cw[0]:"set"):"not set",s2)}
+    ${row(3,"Used market price",priceVal,s3)}
+    ${row(4,"The offer",x.checked?`Pay up to ${money(x.buy)}`:"—",cur===4&&!!ask,"phAskV")}</div>`;
   let h="",sub="",act="";
   if(cur===1&&!started){
     h=`What are you looking at?`;
@@ -232,9 +233,21 @@ function phoneStepHTML(x){
   } else if(cur===1){
     h=`Which ${esc(what)} is it?`;
     sub=`Pick one and the resale value fills in.`;
-    act=cands.map(r=>`<button class="nsBtn" data-mp="${esc(r[0])}"><span>${esc(r[2])}</span><b>${money(r[3])}&ndash;${money(r[4])}</b><i>resale</i></button>`).join("")
+    act=cands.map(r=>{
+      const age=typeof daysOld==="function"?daysOld(r[6]):0, old=age>(typeof MP_STALE_DAYS==="number"?MP_STALE_DAYS:45);
+      return `<button class="nsBtn" data-mp="${esc(r[0])}"><span>${esc(r[2])}</span><b>${money(r[3])}&ndash;${money(r[4])}</b><i>${old?"old · "+age+"d":"fresh"}</i></button>`;
+    }).join("")
        +`<button class="nsBtn ghost" id="nsNone"><span>Not one of these</span></button>`;
+  } else if(cur===2&&needComplete&&!st.completeSet){
+    h=`Is it all there?`;
+    sub=`${esc((x.cat.complete&&x.cat.complete.label)||"The bits that come with it")}. Missing pieces come off the price.`;
+    act=`<button class="nsBtn" data-phcomp="1"><span>All there</span></button>
+         <button class="nsBtn" data-phcomp="0"><span>Something missing</span></button>`;
   } else if(cur===2){
+    h=`What shape is it in?`;
+    sub=`Next to a typical used one. Nothing is marked until you tap it.`;
+    act=condList().map(c=>{ const w=COND_WORDS[c.id]||[c.label,""]; return `<button class="nsBtn" data-ncond="${c.id}"><span>${w[0]}</span><b>${w[1]}</b></button>`; }).join("");
+  } else if(cur===3){
     h=`What does it sell for, used?`;
     /* This screen was every way of finding a price at once: two sold links, a
        box, the listings on file, Google Shopping, the new-price lookup and a
@@ -249,7 +262,15 @@ function phoneStepHTML(x){
        +(CAP.sample?`<button class="nsBtn on" id="pdRetGo"><span>${retailBusy?"Looking it up&hellip;":"Look up the new price"}</span></button><div class="cardHint" id="pdRetMsg"></div>`:retailTargets(compQuery(x)).map(t=>`<a class="nsBtn nsRetail" data-label="${esc(t.name)}" href="${esc(t.url)}" target="_blank" rel="opener" referrerpolicy="no-referrer"><span>${esc(t.name)}</span><b>&#8599;</b></a>`).join(""))
        +`<div class="phIn"><span>$</span><input id="phRet" type="number" inputmode="decimal" placeholder="What it costs new"><button class="nsBtn" id="phRetGo"><span>Use it</span></button></div>`
        +`<div class="cardHint">In ${esc(x.cat.label.toLowerCase())}, a used one books at about <b>${retailPct(x)}%</b> of new here &mdash; $100 new lands at ${money(Math.round(retailPct(x)))}. A real sold price beats this every time &mdash; use it only when the sold pages come up empty.</div>`;
-    if(CAP.sample){
+    if(findBusy){
+      sub=`Looking it up. No offer until it lands.`;
+      act=`<div class="askBusy"><span class="pinSpin lg" aria-hidden="true"></span><div class="pinWorkT"><b>Looking it up&hellip;</b></div></div>`;
+    } else if(m&&m.stale){
+      h=`Older book range.`;
+      sub=`${esc(m.name)} ${money(m.lo)} to ${money(m.hi)}, as of ${esc(fmtDay(m.date))}, ${m.age} days old. Refresh before you pay.`;
+      act=`<button class="nsBtn on" id="pdFindGo"><span>Refresh</span></button>
+         <div class="cardHint" id="pdFindMsg">${esc(findMsg||"")}</div>`;
+    } else if(CAP.sample){
       sub=`One tap searches the sold pages, the used listings and what it costs new, all at once.`;
       act=`<button class="nsBtn${x.checked?" ghost":" on"}" id="pdFindGo"><span>${findBusy?"Looking it up&hellip;":x.checked?"Look it up again":"Look it up \u2014 everywhere"}</span></button>`
          +`<div class="cardHint" id="pdFindMsg">${esc(findMsg||"")}</div>`
@@ -260,15 +281,15 @@ function phoneStepHTML(x){
       sub=`Tap a button to see what these actually sold for. Then type the middle price here.`;
       act=manual;
     }
-  } else if(cur===3){
-    h=`What shape is it in?`;
-    sub=`Next to a typical used one. The resale value assumes <b>Good</b>, normal wear.`;
-    act=condList().map(c=>{ const w=COND_WORDS[c.id]||[c.label,""]; return `<button class="nsBtn" data-ncond="${c.id}"><span>${w[0]}</span><b>${w[1]}</b></button>`; }).join("");
   } else {
-    h=ask?"":`What are they asking?`;
-    act=`<div class="phIn big"><span>$</span><input id="phAsk" type="number" inputmode="decimal" placeholder="Their price" value="${ask||""}"></div>
+    h=x.checked?`Pay up to ${money(x.buy)}.`:`No offer yet.`;
+    sub=x.checked?`Then type what they are asking.`
+      :(m&&m.stale?`Older book range ${money(m.lo)} to ${money(m.hi)}, ${m.age} days old. Refresh before you pay.`
+                 :`Look it up or type what one sold for. No aisle guess.`);
+    act=`${x.checked?`<div class="cardHint">Pay up to <b>${money(x.buy)}</b>.</div>`:""}
+      <div class="phIn big"><span>$</span><input id="phAsk" type="number" inputmode="decimal" placeholder="What are they asking?" value="${ask||""}"></div>
       <div id="phVerdictBox">${phVerdictHTML(x)}</div>
-      <button class="nsBtn ghost" id="nsCond" data-ncond="${st.cond}"><span>Condition: ${cw[0]} &mdash; change</span></button>`;
+      <button class="nsBtn ghost" id="nsCond" data-ncond="${st.cond}"><span>Condition: ${st.condSet?cw[0]:"not set"} &mdash; change</span></button>`;
   }
   /* Once there is a price this card moves past step 2, and with it went the
      one button that does the searching. It belongs on every step after the
@@ -330,6 +351,9 @@ function wirePhone(){
   const useRetail=()=>{ const n=parseFloat(ri&&ri.value);
     if(n>0){ const p=retailPct(calcItem()); st.market={kind:"retail",key:mkKey(),retail:Math.round(n),pct:p,mid:Math.max(5,Math.round(n*p/100/5)*5)}; render(); } };
   if(rg)rg.onclick=useRetail; if(ri)ri.onkeydown=e=>{ if(e.key==="Enter")useRetail(); };
+  ns.querySelectorAll("[data-phcomp]").forEach(b=>b.onclick=()=>{
+    st.complete=b.dataset.phcomp==="1"; st.completeSet=true; render();
+  });
   ns.querySelectorAll("[data-ncond]").forEach(b=>b.onclick=()=>{
     if(b.id==="nsCond"){ st.condSet=false; render(); return; }
     st.cond=b.dataset.ncond; st.condSet=true; render();
@@ -562,7 +586,7 @@ function snapHTML(){
     const m=String(st.model||"").trim();
     return (m&&typed.toLowerCase().indexOf(m.toLowerCase())<0)?typed+" "+m:typed;
   })();
-  const bits=[st.detail,COND_WORDS[st.cond]&&COND_WORDS[st.cond][0]].filter(Boolean).join(" \u00b7 ");
+  const bits=[st.detail,st.condSet&&COND_WORDS[st.cond]&&COND_WORDS[st.cond][0]].filter(Boolean).join(" \u00b7 ");
 
   /* The camera, full width, before anything else. */
   /* This used to say: "Written out rather than reusing camButtonHTML: that
@@ -717,11 +741,11 @@ function snapHTML(){
     ${act("more","Detail",ICON.more,true)}
   </div>`;
 
-  const hero = busy&&ready
+  const hero = busy
     ? `<div class="hero"><div class="heroWho">Checking what it sells for\u2026</div>
         <div class="heroWhat">${esc(name)}${bits?" \u00b7 "+esc(bits):""}</div>
-        <div class="heroLab">Pay up to</div><div class="heroBig">${money(x.buy)}</div>
-        <div class="heroSub">${esc(findMsg||"Searching the sold pages\u2026")} The built-in number stands until it lands.</div>
+        <div class="heroLab">Looking it up</div><div class="heroBig">&mdash;</div>
+        <div class="heroSub">${esc(findMsg||"Searching the sold pages\u2026")} No offer until it lands.</div>
         ${actions}</div>`
     : !ready
     ? `<div class="hero"><div class="heroWho">On the counter</div>
@@ -729,6 +753,13 @@ function snapHTML(){
         <div class="heroLab">${q.length?done+" of "+q.length+" answered":"nothing answered yet"}</div>
         <div class="heroSub" style="margin-top:4px">No price until the run is finished.</div>
         <div class="heroBar"><i style="width:${q.length?Math.round(done/q.length*100):0}%"></i></div>
+        ${actions}</div>`
+    : !x.checked
+    ? `<div class="hero"><div class="heroWho">On the counter</div>
+        <div class="heroWhat">${esc(name)}${bits?" \u00b7 "+esc(bits):""}</div>
+        <div class="heroLab">${x.staleNamed&&x.market?"Older book range":"No verified price"}</div>
+        <div class="heroBig">&mdash;</div>
+        <div class="heroSub">${x.staleNamed&&x.market?`${money(x.market.lo)} to ${money(x.market.hi)}, ${x.market.age} days old. Refresh before you pay.`:"Look it up or type what one sold for."}</div>
         ${actions}</div>`
     : x.buyTooThin
     ? `<div class="hero"><div class="heroWho">On the counter</div>
@@ -899,7 +930,8 @@ function snapHTML(){
      goes, and it is one row. The verdict is not in the budget at all: it
      only exists once he has typed a price, and a screen that scrolls after
      he asks it a question is the deal phKillHTML already struck. */
-  const askRow=(Number(x.resale)>0)
+  const itemDone=!!st.condSet&&(!!st.completeSet||!(x.cat&&x.cat.complete&&x.cat.complete.on));
+  const askRow=(itemDone&&x.checked)
     ? `<div class="wAskPrice">
         <div class="phIn"><span>$</span><input id="phAsk" type="number" inputmode="decimal" placeholder="What are they asking?" value="${phAskNow()||""}"></div>
         <div id="phVerdictBox">${phVerdictHTML(x)}</div>

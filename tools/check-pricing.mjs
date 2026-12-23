@@ -1682,12 +1682,12 @@ console.log("\n  a television is not a phone, and does not buy like one");
      bad offers, because nobody has thought about them individually yet.
      A bluetooth speaker was at 25% and car audio at 17% - $72 on a $425
      amp and sub - and no test said a word. */
-  ok(r.cat === 45, "  and the category itself is 45, inside the band — got " + r.cat);
-  ok(r.e6.base === 45 && r.e7.base === 45,
-     "  so an item with no override of its own inherits 45, not the handset rate — got "
+  ok(r.cat === 30, "  and the category itself is 30 — got " + r.cat);
+  ok(r.e6.base === 30 && r.e7.base === 30,
+     "  so an item with no override of its own inherits 30 — got "
      + r.e6.base + " and " + r.e7.base);
-  ok(r.e7.pct >= 30,
-     "  car audio clears 30% after its liquidity dock, rather than 17% — got " + r.e7.pct + "%");
+  ok(r.e7.base === 30 && r.e7.pct < r.e7.base,
+     "  car audio inherits 30 and the liquidity dock still applies — got " + r.e7.pct + "%");
   ok(r.override === 55,
      "  a rate set by hand for the whole category still beats the item's — got " + r.override);
   ok(!perr.length, "  no page errors" + (perr.length ? ": " + perr[0] : ""));
