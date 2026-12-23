@@ -1646,6 +1646,96 @@ console.log("\n  what it looks like with the tool shut");
   else console.log("ok   and does not say 'looked up by hand'");
 }
 
+/* A PLACEHOLDER THAT RUNS OFF THE END OF THE BOX IS A SENTENCE THE
+   COUNTER CANNOT READ. Reported from a phone: the search bar said
+   "What's on the counter? Type a" and stopped. On a 360px screen that
+   field is 220px wide, and the old line was 58 characters at 17px.
+   Measured with the placeholder's own font against the field's inner
+   width, both surfaces, 360 and 390, start screen, Setup, every
+   extra-card hint, and the typed-price box. A canvas width within 4px
+   of the field is treated as a clip, because a fallback font can run
+   wider than the webfont this measurement sees. */
+{
+  const fitAll = () => {
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    return [...document.querySelectorAll("input,textarea")].flatMap(el => {
+      const ph = el.placeholder || "";
+      if (!ph) return [];
+      if (el.tagName === "TEXTAREA") return []; /* a textarea placeholder wraps */
+      if (!(el.getClientRects().length) || el.clientWidth < 8) return [];
+      const pcs = getComputedStyle(el, "::placeholder");
+      const cs = getComputedStyle(el);
+      ctx.font = `${pcs.fontStyle || "normal"} ${pcs.fontWeight || cs.fontWeight} ${pcs.fontSize || cs.fontSize} ${pcs.fontFamily || cs.fontFamily}`;
+      const textW = ctx.measureText(ph).width;
+      const avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+      if (textW > avail - 4) return [{id: el.id || el.dataset.hint || "input", ph, spare: Math.round((avail - textW) * 10) / 10}];
+      return [];
+    });
+  };
+  for (const [file, w, h, name] of [["index.html", 360, 800, "desk on a small phone"],
+                                    ["index.html", 390, 844, "desk on an iPhone"],
+                                    ["phone.html", 360, 800, "phone on a small Android"],
+                                    ["phone.html", 390, 844, "phone on an iPhone"]]) {
+    const pg = await browser.newPage({viewport: {width: w, height: h}}); await pinClock(pg);
+    const perrs = []; pg.on("pageerror", e => perrs.push(String(e)));
+    await pg.goto(BASE + "/" + file, {waitUntil: "networkidle"});
+    await pg.waitForTimeout(500);
+    const start = await pg.evaluate(fitAll);
+    const omni = await pg.evaluate(() => (document.getElementById("omniIn") || {}).placeholder || "");
+    if (!omni) { bad++; console.log(`FAIL ${name} — search box has no placeholder`); }
+    else if (start.some(x => x.id === "omniIn")) {
+      bad++; console.log(`FAIL ${name} — search placeholder clips: "${omni}"`);
+    } else console.log(`ok   ${name} search placeholder fits: "${omni}"`);
+    if (start.length) {
+      bad++; console.log(`FAIL ${name} start screen placeholders clip: ` + start.map(x => x.id + ' "' + x.ph + '" spare ' + x.spare).join("; "));
+    } else console.log(`ok   ${name} start screen placeholders fit`);
+
+    await pg.evaluate(() => { st.mode = "setup"; render(); });
+    const setup = await pg.evaluate(fitAll);
+    if (setup.length) {
+      bad++; console.log(`FAIL ${name} setup placeholders clip: ` + setup.map(x => x.id + ' "' + x.ph + '" spare ' + x.spare).join("; "));
+    } else console.log(`ok   ${name} setup placeholders fit`);
+
+    const extra = await pg.evaluate((fitSrc) => {
+      const fitAll = eval("(" + fitSrc + ")");
+      const clips = [];
+      CATALOG.forEach(c => c.items.forEach(it => {
+        st.mode = "item"; st.flow = "ask"; st.picked = true; st.catId = c.id; st.itemId = it.id;
+        st.model = "X"; st.detail = ""; st.brandTyped = "X"; st.brandSet = true;
+        let q = [];
+        try { q = askQueue(calcItem()); } catch (e) { return; }
+        const i = q.findIndex(z => z.id === "extra");
+        if (i < 0) return;
+        st.askAt = i; render();
+        fitAll().forEach(x => clips.push(it.id + " " + x.id + ' "' + x.ph + '" spare ' + x.spare));
+      }));
+      return clips;
+    }, fitAll.toString());
+    if (extra.length) {
+      bad++; console.log(`FAIL ${name} extra-card placeholders clip: ` + extra.slice(0, 6).join("; "));
+    } else console.log(`ok   ${name} every extra-card placeholder fits`);
+
+    const val = await pg.evaluate((fitSrc) => {
+      const fitAll = eval("(" + fitSrc + ")");
+      const c = CATALOG.find(y => y.items.some(i => i.id === "e5"));
+      st.mode = "item"; st.flow = "ask"; st.catId = c.id; st.itemId = "e5"; st.picked = true;
+      st.brandSet = true; st.brandTyped = "Microsoft"; st.model = "Xbox";
+      st.condSet = true; st.cond = "good"; st.editing = true;
+      st.askAt = askQueue(calcItem()).findIndex(z => z.id === "worth"); render();
+      const el = document.getElementById("valIn");
+      return {ph: el ? el.placeholder : "", clips: fitAll()};
+    }, fitAll.toString());
+    if (!val.ph) { bad++; console.log(`FAIL ${name} — typed-price box missing`); }
+    else if (val.clips.length) {
+      bad++; console.log(`FAIL ${name} typed-price placeholder clips: ` + val.clips.map(x => '"' + x.ph + '" spare ' + x.spare).join("; "));
+    } else console.log(`ok   ${name} typed-price placeholder fits: "${val.ph}"`);
+
+    if (perrs.length) { bad++; console.log(`FAIL ${name} — page errors: ${perrs.join(" | ")}`); }
+    await pg.close();
+  }
+}
+
 await browser.close();
 console.log(bad ? `FAILED (${bad})` : "all screens draw themselves, every id once");
 process.exit(bad ? 1 : 0);
