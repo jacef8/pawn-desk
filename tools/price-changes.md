@@ -1,29 +1,24 @@
 # Price changes — 2026-12-23
 
-519 rows → **560**. 41 added, 232 rewritten, 28 held back as wild, 71 held back as mixed searches, 663 too thin.
+519 rows → **560**. 41 added, 230 rewritten, 29 held back as wild, 69 held back as mixed searches, 666 too thin.
 
 > These are **asking** prices unless a row says otherwise — eBay has not
 > granted Marketplace Insights. Asks read high.
 
-## Worth a look — moved 25% or more (51)
+## Worth a look — moved 25% or more (46)
 
 | Item | Was | Now | Change | Listings |
 |---|---|---|---|---|
-| Lenovo Legion 5 15 | $450–600 | $1180–1386 | **+144%** | 7 |
-| Lenovo Legion 5 15 | $450–600 | $1180–1386 | **+144%** | 7 |
+| LG 27GL83A-B | $32–110 | $99–180 | **+96%** | 15 |
 | Nintendo Switch 2 Pro Controller | $25–60 | $55–110 | **+94%** | 9 |
-| PlayStation 5 (disc) | $370–460 | $600–829 | **+72%** | 15 |
 | Xbox One Wireless Controller | $15–26 | $20–50 | **+71%** | 31 |
-| Xbox Series S | $210–305 | $350–520 | **+69%** | 34 |
-| Xbox Series X Digital | $265–470 | $449–795 | **+69%** | 26 |
-| PlayStation 5 disc | $400–449 | $600–829 | **+68%** | 15 |
-| LG 27GL83A-B | $32–110 | $60–170 | **+62%** | 17 |
+| Meta Quest 2 | $55–200 | $135–285 | **+65%** | 26 |
 | Stealth Cam G42NG | $40–70 | $15–28 | **-61%** | 7 |
-| Meta Quest 2 | $55–200 | $135–275 | **+61%** | 19 |
+| Xbox Series S | $210–305 | $330–475 | **+56%** | 21 |
+| PlayStation 5 Slim | $360–462 | $600–650 | **+52%** | 15 |
 | NBA 2K24 | $4–10 | $6–15 | **+50%** | 7 |
 | NBA 2K24 | $4–10 | $6–15 | **+50%** | 7 |
-| Microsoft Surface Laptop 5 | $180–249 | $165–473 | **+49%** | 13 |
-| Samsung Galaxy Watch 5 | $56–135 | $28–70 | **-49%** | 16 |
+| Samsung Galaxy Watch 5 | $56–135 | $28–70 | **-49%** | 12 |
 | Turtle Beach Recon Controller | $7–16 | $14–20 | **+48%** | 23 |
 | Audio-Technica ATH-M20x | $28–40 | $35–65 | **+47%** | 27 |
 | JBL Flip 6 | $37–49 | $40–85 | **+45%** | 11 |
@@ -31,24 +26,24 @@
 | Abu Garcia Ambassadeur 6500 | $50–85 | $64–129 | **+43%** | 15 |
 | Spypoint Flex (base) | $28–45 | $16–26 | **-42%** | 4 |
 | Xbox One S | $80–100 | $115–139 | **+41%** | 27 |
-| PlayStation 5 Slim | $360–462 | $550–600 | **+40%** | 16 |
-| Xbox Series X | $470–560 | $628–799 | **+39%** | 27 |
-| PlayStation 5 digital | $329–430 | $449–600 | **+38%** | 21 |
 | Jabra Elite 85t | $30–79 | $65–85 | **+38%** | 20 |
 | Meta Quest 3S | $100–199 | $140–270 | **+37%** | 24 |
 | Bose QuietComfort Ultra | $143–209 | $96–130 | **-36%** | 8 |
 | Penn Battle III | $80–119 | $50–80 | **-35%** | 22 |
 | Wilson Profile complete set | $115–220 | $153–300 | **+35%** | 7 |
 | Hori Split Pad Pro | $12–19 | $14–28 | **+35%** | 26 |
+| PlayStation 5 (disc) | $370–460 | $515–600 | **+34%** | 7 |
 | Bose Sport Earbuds | $50–70 | $25–55 | **-33%** | 10 |
 | Xbox Elite Series 2 | $40–65 | $60–80 | **+33%** | 23 |
 | Samsung Odyssey G5 | $95–129 | $119–180 | **+33%** | 16 |
 | Apple AirPods Pro 2 | $60–80 | $40–55 | **-32%** | 6 |
 | Sony WH-1000XM5 | $109–128 | $115–199 | **+32%** | 24 |
+| PlayStation 5 disc | $400–449 | $515–600 | **+31%** | 7 |
 | PlayStation 3 | $70–290 | $70–180 | **-31%** | 14 |
 | Tactacam Reveal X | $50–75 | $43–120 | **+30%** | 6 |
 | Shimano Curado | $123–190 | $85–133 | **-30%** | 25 |
 | Anker Soundcore Life P3 | $29–40 | $42–48 | **+30%** | 8 |
+| Xbox Series X | $470–560 | $600–730 | **+29%** | 21 |
 | LG 27GN800 | $95–115 | $100–170 | **+29%** | 7 |
 | Apple Watch Series 7 | $70–140 | $51–99 | **-29%** | 10 |
 | Analogue Pocket | $281–420 | $200–295 | **-29%** | 6 |
@@ -64,7 +59,7 @@
 A big move on few listings is the usual shape of a bad search — the
 wrong model, a parts counter, a lot of five. Check those first.
 
-## One-off rows — the price book (37)
+## One-off rows — the price book (39)
 
 These carried a figure nobody had checked against anything. A measured
 price now stands in front of it for every device.
@@ -84,6 +79,7 @@ price now stands in front of it for every device.
 | Skateboard | $40 | $80 | **+100%** | 10 |
 | Blender | $30 | $48 | **+60%** | 14 |
 | Coffee maker | $25 | $40 | **+60%** | 23 |
+| Dishwasher | $75 | $35 | **-53%** | 15 |
 | DSLR / mirrorless camera | $200 | $300 | **+50%** | 7 |
 | Bayonet / military knife | $60 | $90 | **+50%** | 40 |
 | Tile saw | $120 | $65 | **-46%** | 13 |
@@ -93,6 +89,7 @@ price now stands in front of it for every device.
 | Wireless earbuds | $41 | $26 | **-37%** | 15 |
 | Ring / smart doorbell | $40 | $25 | **-37%** | 6 |
 | Climbing tree stand | $90 | $120 | **+33%** | 7 |
+| Gaming desktop PC | $550 | $720 | **+31%** | 16 |
 | Record player / turntable set | $70 | $50 | **-29%** | 16 |
 | Security camera system | $120 | $87 | **-28%** | 7 |
 | DJ controller | $120 | $151 | **+26%** | 23 |
@@ -180,6 +177,7 @@ price now stands in front of it for every device.
 - Anker Soundcore Flare 2 — $26–35 → $25–42 (+10%, 15 listings)
 - Leupold BX-2 Alpine — $155–200 → $150–170 (-10%, 5 listings)
 - Leupold RX-1400i — $130–150 → $110–141 (-10%, 20 listings)
+- Microsoft Surface Laptop 5 — $180–249 → $126–260 (-10%, 13 listings)
 - Beats Powerbeats Pro — $55–70 → $39–98 (+10%, 22 listings)
 - Samsung Galaxy Buds2 Pro — $40–50 → $30–51 (-10%, 15 listings)
 - Beats Solo 4 — $60–76 → $55–67 (-10%, 9 listings)
@@ -220,7 +218,6 @@ price now stands in front of it for every device.
 - Samsung Galaxy Tab A8 — $61–116 → $55–130 (+5%, 12 listings)
 - Nintendo Switch Lite — $91–105 → $85–120 (+5%, 30 listings)
 - Daiwa BG 3000 — $80–90 → $51–110 (-5%, 23 listings)
-- Nintendo Switch 2 — $169–449 → $170–420 (-5%, 16 listings)
 - Bose SoundLink Micro — $34–50 → $30–58 (+5%, 21 listings)
 - JBL Live 660NC — $20–36 → $20–39 (+5%, 28 listings)
 - HP 24mh — $44–75 → $50–75 (+5%, 15 listings)
@@ -258,8 +255,8 @@ price now stands in front of it for every device.
 
 ## New rows (41)
 
-- Amazon Fire HD 10 — $33–55 (19 listings, sold)
-- Animal Crossing New Horizons — $13–35 (9 listings, sold)
+- Amazon Fire HD 10 — $35–60 (15 listings, sold)
+- Animal Crossing New Horizons — $30–35 (8 listings, sold)
 - Apple AirPods Max — $130–195 (15 listings, sold)
 - Apple Watch SE 2nd generation — $52–69 (9 listings, sold)
 - Apple Watch Series 9 — $61–100 (7 listings, sold)
@@ -271,10 +268,11 @@ price now stands in front of it for every device.
 - DeWalt DWE4011 — $30–53 (10 listings, sold)
 - Earthquake XT impact wrench — $120–125 (4 listings, sold)
 - Halo XL450 — $29–40 (17 listings, sold)
-- iPad 7th generation — $32–66 (6 listings, sold)
+- iPad 7th generation — $45–63 (9 listings, sold)
 - iPad 8th generation — $66–100 (8 listings, sold)
+- iPad mini 6 — $50–139 (6 listings, sold)
 - Lenovo Legion Go — $380–550 (8 listings, sold)
-- Lenovo Tab P11 — $79–171 (16 listings, sold)
+- Lenovo Tab P11 — $46–130 (6 listings, sold)
 - Makita XAG04Z — $60–64 (4 listings, sold)
 - Makita XFD13 — $71–92 (5 listings, sold)
 - Marshall Emberton II — $65–81 (13 listings, sold)
@@ -285,7 +283,6 @@ price now stands in front of it for every device.
 - Ping G410 iron set — $381–495 (10 listings, sold)
 - Ridgid R350RHF — $81–100 (15 listings, sold)
 - Samsung Galaxy Tab S9 Ultra — $510–600 (9 listings, sold)
-- Samsung Galaxy Watch 4 — $26–70 (21 listings, sold)
 - Scuf Reflex — $75–139 (29 listings, sold)
 - Senco FramePro 702XP — $90–120 (5 listings, sold)
 - Shimano Calcutta 400 — $142–250 (18 listings, sold)
@@ -300,7 +297,7 @@ price now stands in front of it for every device.
 - Vortex Razor HD 4000 — $300–355 (12 listings, sold)
 - Vortex Venom 5-25x56 — $316–400 (18 listings, sold)
 
-## Held back as wild (28)
+## Held back as wild (29)
 
 Too far from what the catalog says this kind of thing is worth. Not merged.
 
@@ -328,6 +325,7 @@ Too far from what the catalog says this kind of thing is worth. Not merged.
 - Boat trailer — $13–25 against a book value of $800 (0.02x, 8 listings)
 - Lawn / dump trailer cart — $12–30 against a book value of $120 (0.18x, 6 listings)
 - Jet ski with trailer — $12–40 against a book value of $3500 (0.01x, 9 listings)
+- Portable air conditioner — $749–1006 against a book value of $120 (7.32x, 4 listings)
 - Recliner — $54–1526 against a book value of $80 (9.88x, 6 listings)
 - Sofa / couch — $100–1700 against a book value of $120 (7.5x, 7 listings)
 - Dresser / chest of drawers — $78–1000 against a book value of $70 (7.7x, 6 listings)

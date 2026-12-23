@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-23T15:23:16.494Z",
+ "updated": "2026-12-23T22:04:09.707Z",
  "spend": {
-  "2026-12": 589
+  "2026-12": 627
  },
  "found": {
   "p1|Stihl MS 170": {
@@ -1069,6 +1069,28 @@
    "hi": 28,
    "med": 20,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Stealth Cam STC-G42NG Trail Camera Wi-Fi GPS Night Vision 70ft 4.3in 1080p",
+     "price": 1
+    },
+    {
+     "title": "Stealth Cam STC-G42NG Trail Camera Gray for Hunting USB SD Card Slot",
+     "price": 14
+    },
+    {
+     "title": "Stealth Cam G42NG 32MP No Glow Trail Camera",
+     "price": 20
+    },
+    {
+     "title": "Stealth Cam G42NG Trail Camera Battery Powered Gray Infrared Game Camera",
+     "price": 28
+    },
+    {
+     "title": "Stealth Cam G42NG 12MP No Glow Trail Camera (Kryptek Camouflage)",
+     "price": 39
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Stealth%20Cam%20G42NG&LH_Sold=1&LH_Complete=1",
    "note": "7 eBay sales in the last 90 days"
@@ -1171,6 +1193,24 @@
    "hi": 26,
    "med": 26,
    "conf": "m",
+   "samples": [
+    {
+     "title": "SPYPOINT FLEX Green Trail Camera for Hunting, Plastic Trail/Game Camera",
+     "price": 13
+    },
+    {
+     "title": "SPYPOINT FLEX Green Trail/Game Camera for Hunting, Plastic Trail Camera",
+     "price": 16
+    },
+    {
+     "title": "SPYPOINT FLEX 1080p Cellular Trail Camera - Gray (01885)",
+     "price": 26
+    },
+    {
+     "title": "USED Spypoint Force-48 Megapixel Trail Camera",
+     "price": 35
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Spypoint%20Flex&LH_Sold=1&LH_Complete=1",
    "note": "4 eBay sales in the last 90 days"
@@ -2136,26 +2176,48 @@
   },
   "e2|Acer Aspire 5": {
    "wild": false,
-   "ratio": 1.06,
+   "ratio": 0.69,
    "book": 311,
    "ref": "e2",
    "name": "Acer Aspire 5",
    "alias": "",
-   "n": 14,
-   "seen": 14,
-   "sold": 14,
+   "n": 9,
+   "seen": 9,
+   "sold": 9,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 150,
-   "hi": 585,
-   "med": 330,
+   "lo": 99,
+   "hi": 294,
+   "med": 215,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Acer Aspire E5-774G-52W1 17.3\" FHD Laptop Intel Core i5-7200U 8GB RAM 256GB SSD",
+     "price": 50
+    },
+    {
+     "title": "Acer Aspire 3 15\" Silver Laptop Ryzen 5 FHD Radeon Wi-Fi BT HDMI USB 3.2",
+     "price": 95
+    },
+    {
+     "title": "Acer Aspire A317-55-Conx 17.3\"FHD laptop Intel N100 0.8Ghz 8GB 128GB SSD 98%Batt",
+     "price": 215
+    },
+    {
+     "title": "Acer Aspire 5 17.3\" Laptop Intel i7-1165G7 20GB RAM 1.5TB (500GB SSD + 1TB HDD)",
+     "price": 330
+    },
+    {
+     "title": "Acer Aspire 3-15.6\" Laptop AMD Ryzen 5 7520 2.8GHz 16GB RAM 1TB SSD Refurbished",
+     "price": 493
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Acer%20Aspire%205&LH_Sold=1&LH_Complete=1",
-   "note": "14 eBay sales in the last 90 days"
+   "note": "9 eBay sales in the last 90 days"
   },
   "e2|Acer Nitro 5": {
    "ref": "e2",
@@ -2277,26 +2339,48 @@
   },
   "e3|Amazon Fire HD 10": {
    "wild": false,
-   "ratio": 0.29,
+   "ratio": 0.3,
    "book": 150,
    "ref": "e3",
    "name": "Amazon Fire HD 10",
    "alias": "hd-10 hd10",
-   "n": 19,
-   "seen": 19,
-   "sold": 19,
+   "n": 15,
+   "seen": 15,
+   "sold": 15,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 33,
-   "hi": 55,
-   "med": 43,
+   "lo": 35,
+   "hi": 60,
+   "med": 45,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Amazon Fire 10.1in Tablet 32GB Wi-Fi Bundlew/Case, 10.1\" Screen",
+     "price": 26
+    },
+    {
+     "title": "Amazon Fire HD 8 10th Gen 2020 8\" Tablet Black Wi-Fi K72LL3",
+     "price": 27
+    },
+    {
+     "title": "Amazon Fire HD 10 (13th Gen) 10\" Tablet 32GB Wi-Fi Black Fire OS",
+     "price": 45
+    },
+    {
+     "title": "Amazon Fire 10\" Tablet 32GB Wi‑Fi Black Touchscreen Color Screen Fire OS",
+     "price": 70
+    },
+    {
+     "title": "Amazon Kindle Scribe 64GB Tablet Only Jade Green 10.2 inch display No Pen",
+     "price": 199
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Amazon%20Fire%20HD%2010&LH_Sold=1&LH_Complete=1",
-   "note": "19 eBay sales in the last 90 days"
+   "note": "15 eBay sales in the last 90 days"
   },
   "e3|Amazon Fire HD 8": {
    "wild": true,
@@ -2533,10 +2617,63 @@
   },
   "e5|PlayStation 5 disc": {
    "wild": false,
-   "ratio": 2.83,
+   "ratio": 2.44,
    "book": 225,
    "ref": "e5",
    "name": "PlayStation 5 disc",
+   "alias": "",
+   "n": 7,
+   "seen": 7,
+   "sold": 7,
+   "basis": "sold",
+   "via": "ebay",
+   "band": "all",
+   "kit": null,
+   "bare": null,
+   "lo": 515,
+   "hi": 600,
+   "med": 550,
+   "conf": "h",
+   "samples": [
+    {
+     "title": "Sony PlayStation 5 PS5 Disc Edition Console 1TB",
+     "price": 450
+    },
+    {
+     "title": "Sony PlayStation 5 Disc Edition 825GB Home Console - White",
+     "price": 485
+    },
+    {
+     "title": "Sony Playstation 5 console disc version 1tb",
+     "price": 550
+    },
+    {
+     "title": "Sony PlayStation 5 Disc Edition 825GB Console CFI-1115A with 3 Games",
+     "price": 600
+    },
+    {
+     "title": "Sony PlayStation 5 Disc Edition CFI-1215A 825GB CONSOLE ONLY Used",
+     "price": 650
+    }
+   ],
+   "date": "2026-12-23",
+   "src": "https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20disc&LH_Sold=1&LH_Complete=1",
+   "note": "7 eBay sales in the last 90 days"
+  },
+  "e5|PlayStation 5 digital": {
+   "ref": "e5",
+   "name": "PlayStation 5 digital",
+   "n": 0,
+   "date": "2026-12-23",
+   "local": true,
+   "note": "eBay can't price this - only 5 of 31 listings were the machine, the rest were spare parts. Nothing wrong with the item; it sells locally, so the shelf record and your own sales are what price it."
+  },
+  "e5|PlayStation 5 Slim": {
+   "wild": false,
+   "ratio": 2.8,
+   "book": 225,
+   "ref": "e5",
+   "name": "PlayStation 5 Slim",
    "alias": "",
    "n": 15,
    "seen": 15,
@@ -2547,58 +2684,34 @@
    "kit": null,
    "bare": null,
    "lo": 600,
-   "hi": 829,
-   "med": 637,
+   "hi": 650,
+   "med": 630,
    "conf": "h",
-   "date": "2026-12-23",
-   "src": "https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20disc&LH_Sold=1&LH_Complete=1",
-   "note": "15 eBay sales in the last 90 days"
-  },
-  "e5|PlayStation 5 digital": {
-   "wild": false,
-   "ratio": 2.44,
-   "book": 225,
-   "ref": "e5",
-   "name": "PlayStation 5 digital",
-   "alias": "",
-   "n": 21,
-   "seen": 21,
-   "sold": 21,
-   "basis": "sold",
-   "via": "ebay",
-   "band": "all",
-   "kit": null,
-   "bare": null,
-   "lo": 449,
-   "hi": 600,
-   "med": 550,
-   "conf": "h",
-   "date": "2026-12-23",
-   "src": "https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20digital&LH_Sold=1&LH_Complete=1",
-   "note": "21 eBay sales in the last 90 days"
-  },
-  "e5|PlayStation 5 Slim": {
-   "wild": false,
-   "ratio": 2.62,
-   "book": 225,
-   "ref": "e5",
-   "name": "PlayStation 5 Slim",
-   "alias": "",
-   "n": 16,
-   "seen": 16,
-   "sold": 16,
-   "basis": "sold",
-   "via": "ebay",
-   "band": "all",
-   "kit": null,
-   "bare": null,
-   "lo": 550,
-   "hi": 600,
-   "med": 590,
-   "conf": "h",
+   "samples": [
+    {
+     "title": "Sony PS5 slim CFI-2015 Console White DiscDrive w/ Controller. 1tb Storage",
+     "price": 400
+    },
+    {
+     "title": "Sony PlayStation 5 Slim Disc CFI-2015 1TB Console Only",
+     "price": 450
+    },
+    {
+     "title": "Sony Playstation 5 - PS5 Slim Disc Edition 1TB Console SHIPS NEXT BUSINESS DAY",
+     "price": 630
+    },
+    {
+     "title": "Sony PlayStation 5 Slim Disc PS5 1TB White Console Gaming System-FREE SHIP",
+     "price": 695
+    },
+    {
+     "title": "Sony Playstation 5 Slim Disc Edition 1TB Game Console - White w/ Controller",
+     "price": 695
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20Slim&LH_Sold=1&LH_Complete=1",
-   "note": "16 eBay sales in the last 90 days"
+   "note": "15 eBay sales in the last 90 days"
   },
   "e5|PlayStation 4 Pro": {
    "wild": false,
@@ -2648,54 +2761,93 @@
   },
   "e5|Xbox Series X": {
    "wild": false,
-   "ratio": 3.11,
+   "ratio": 2.89,
    "book": 225,
    "ref": "e5",
    "name": "Xbox Series X",
    "alias": "",
-   "n": 27,
-   "seen": 27,
-   "sold": 27,
-   "basis": "sold",
-   "via": "ebay",
-   "band": "all",
-   "kit": {
-    "n": 1,
-    "lo": 695,
-    "med": 695,
-    "hi": 695
-   },
-   "bare": null,
-   "lo": 628,
-   "hi": 799,
-   "med": 700,
-   "conf": "h",
-   "date": "2026-12-23",
-   "src": "https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20X&LH_Sold=1&LH_Complete=1",
-   "note": "27 eBay sales in the last 90 days"
-  },
-  "e5|Xbox Series S": {
-   "wild": false,
-   "ratio": 2,
-   "book": 225,
-   "ref": "e5",
-   "name": "Xbox Series S",
-   "alias": "",
-   "n": 34,
-   "seen": 34,
-   "sold": 34,
+   "n": 21,
+   "seen": 21,
+   "sold": 21,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 350,
-   "hi": 520,
-   "med": 450,
+   "lo": 600,
+   "hi": 730,
+   "med": 650,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Microsoft Xbox Series X 1TB Home Console Black with Controller",
+     "price": 200
+    },
+    {
+     "title": "Microsoft Xbox Series X Black Console w/ Controller & Original Cables Check Desc",
+     "price": 545
+    },
+    {
+     "title": "Microsoft Xbox Series X 1TB Console - Black with red and white contollers",
+     "price": 650
+    },
+    {
+     "title": "Microsoft Xbox Series X 1TB Black Console w/ Controller Works Perfect",
+     "price": 770
+    },
+    {
+     "title": "Microsoft Xbox Series X 1TB Video Game Console - Black***FREE SHIPPING***",
+     "price": 795
+    }
+   ],
+   "date": "2026-12-23",
+   "src": "https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20X&LH_Sold=1&LH_Complete=1",
+   "note": "21 eBay sales in the last 90 days"
+  },
+  "e5|Xbox Series S": {
+   "wild": false,
+   "ratio": 1.78,
+   "book": 225,
+   "ref": "e5",
+   "name": "Xbox Series S",
+   "alias": "",
+   "n": 21,
+   "seen": 21,
+   "sold": 21,
+   "basis": "sold",
+   "via": "ebay",
+   "band": "all",
+   "kit": null,
+   "bare": null,
+   "lo": 330,
+   "hi": 475,
+   "med": 400,
+   "conf": "h",
+   "samples": [
+    {
+     "title": "Microsoft Xbox Series S Console 500gb)",
+     "price": 150
+    },
+    {
+     "title": "Microsoft Xbox Series S White Home Console for Xbox Series S Platform HDMI USB-A",
+     "price": 230
+    },
+    {
+     "title": "Microsoft Xbox Series S 512GB White Console w/ Controller & Original Box",
+     "price": 400
+    },
+    {
+     "title": "Microsoft Xbox Series X 1TB Console - Black with red and white contollers",
+     "price": 650
+    },
+    {
+     "title": "Microsoft Xbox Series X 1TB Video Game Console - Black***FREE SHIPPING***",
+     "price": 795
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20S&LH_Sold=1&LH_Complete=1",
-   "note": "34 eBay sales in the last 90 days"
+   "note": "21 eBay sales in the last 90 days"
   },
   "e5|Xbox One X": {
    "wild": false,
@@ -2906,26 +3058,52 @@
   },
   "e6|JBL Charge 5": {
    "wild": false,
-   "ratio": 2,
+   "ratio": 1.7,
    "book": 50,
    "ref": "e6",
    "name": "JBL Charge 5",
    "alias": "",
-   "n": 14,
-   "seen": 14,
-   "sold": 14,
+   "n": 12,
+   "seen": 12,
+   "sold": 12,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 60,
-   "hi": 300,
-   "med": 100,
+   "lo": 53,
+   "hi": 269,
+   "med": 85,
    "conf": "h",
+   "samples": [
+    {
+     "title": "JBL Charge 3 Bluetooth Speaker IPX7 Waterproof Portable Confirmed Operation F/S",
+     "price": 20
+    },
+    {
+     "title": "JBL Clip 4 Bluetooth Clip-On Portable Speaker, Pink Fabric Oval",
+     "price": 24
+    },
+    {
+     "title": "JBL Charge 5 Portable Bluetooth Speaker System Black",
+     "price": 65
+    },
+    {
+     "title": "JBL Charge 6 Portable Waterproof Bluetooth Speaker (RED)",
+     "price": 85
+    },
+    {
+     "title": "JBL Boombox 4 Portable Waterproof Bluetooth Speaker - Blue",
+     "price": 351
+    },
+    {
+     "title": "JBL PartyBox 330 IPX4 Wireless Bluetooth Illuminated Party Speaker (Black)",
+     "price": 404
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=JBL%20Charge%205&LH_Sold=1&LH_Complete=1",
-   "note": "14 eBay sales in the last 90 days"
+   "note": "12 eBay sales in the last 90 days"
   },
   "e6|JBL Xtreme 3": {
    "wild": false,
@@ -3095,26 +3273,52 @@
   },
   "e6|Sony SRS-XB13": {
    "wild": false,
-   "ratio": 0.8,
+   "ratio": 0.9,
    "book": 50,
    "ref": "e6",
    "name": "Sony SRS-XB13",
    "alias": "xb-13 xb13",
-   "n": 25,
-   "seen": 25,
-   "sold": 25,
+   "n": 24,
+   "seen": 24,
+   "sold": 24,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 20,
+   "lo": 22,
    "hi": 72,
-   "med": 40,
+   "med": 45,
    "conf": "h",
+   "samples": [
+    {
+     "title": "SONY SRS-XB12 Wireless Bluetooth Speaker EXTRA BASS Tested Working!",
+     "price": 13
+    },
+    {
+     "title": "Sony SRS-XB100 Portable Bluetooth Speaker USB-C Carrying Strap White",
+     "price": 15
+    },
+    {
+     "title": "LIVE-61 Sony ULT FIELD 5 Wireless Portable Waterproof 25H Battery Speaker White",
+     "price": 40
+    },
+    {
+     "title": "Sony ULT FIELD 1 Wireless Bluetooth Portable Speaker - Black (YY7862E) used",
+     "price": 45
+    },
+    {
+     "title": "Sony ULT Field 5 Wireless Bluetooth Waterproof Speaker Black SRSULT50B.UC",
+     "price": 119
+    },
+    {
+     "title": "Sony ULT FIELD 5 Wireless Portable Speaker IP67 Waterproof 25H Battery Off White",
+     "price": 298
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Sony%20SRS-XB13&LH_Sold=1&LH_Complete=1",
-   "note": "25 eBay sales in the last 90 days"
+   "note": "24 eBay sales in the last 90 days"
   },
   "e6|Sony SRS-XB43": {
    "wild": false,
@@ -6592,26 +6796,52 @@
   },
   "e3|iPad mini 6": {
    "wild": false,
-   "ratio": 0.45,
+   "ratio": 0.37,
    "book": 150,
    "ref": "e3",
    "name": "iPad mini 6",
    "alias": "",
-   "n": 9,
-   "seen": 9,
-   "sold": 9,
+   "n": 6,
+   "seen": 6,
+   "sold": 6,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 32,
-   "hi": 140,
-   "med": 68,
+   "lo": 50,
+   "hi": 139,
+   "med": 55,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Amazon Fire 7 9th Gen M8S26G 7\" Wi-Fi Tablet Black - #20261215950",
+     "price": 15
+    },
+    {
+     "title": "Apple iPad 6th Generation A1893 32GB Black/Space Gray 9.7\" Touchscreen Tablet",
+     "price": 50
+    },
+    {
+     "title": "Amazon Fire HD 10 11th Gen 32GB 10.1\" Wi-Fi Tablet T76N2B",
+     "price": 50
+    },
+    {
+     "title": "Apple iPad 6th Generation A1893 32GB Black/Space Gray 9.7\" Touchscreen Tablet",
+     "price": 55
+    },
+    {
+     "title": "AppleiPad  10.2'' 9THGEN 64GB A2603 UnlockedWi-Fi+Cell SPACEGRAY Tablet Fair/DNT",
+     "price": 139
+    },
+    {
+     "title": "Apple iPad mini 6th Gen 64GB Wi-Fi Gray Tablet 8.3\" Bluetooth MK7R3LL/A",
+     "price": 210
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=iPad%20mini%206&LH_Sold=1&LH_Complete=1",
-   "note": "9 eBay sales in the last 90 days"
+   "note": "6 eBay sales in the last 90 days"
   },
   "e4|iPhone 13": {
    "ref": "e4",
@@ -7187,6 +7417,28 @@
    "hi": 40,
    "med": 36,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Halo XL450 450yd Laser Rangefinder 6x, Angle Comp, Scan Mode, Black",
+     "price": 26
+    },
+    {
+     "title": "Halo XL450 Laser Range Finder",
+     "price": 27
+    },
+    {
+     "title": "HALO XL450 - Hunting Laser - Rangefinder - Black - battery included",
+     "price": 36
+    },
+    {
+     "title": "HALO XL450 Laser Rangefinder for Hunting, Black Plastic",
+     "price": 45
+    },
+    {
+     "title": "Halo Optics XL450 Laser Rangefinder",
+     "price": 50
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Halo%20XL450&LH_Sold=1&LH_Complete=1",
    "note": "17 eBay sales in the last 90 days"
@@ -7369,14 +7621,14 @@
    "ref": "h7",
    "name": "Zebco 33 combo",
    "alias": "",
-   "n": 10,
-   "seen": 10,
-   "sold": 10,
+   "n": 9,
+   "seen": 9,
+   "sold": 9,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": {
-    "n": 10,
+    "n": 9,
     "lo": 20,
     "med": 38,
     "hi": 60
@@ -7386,9 +7638,31 @@
    "hi": 60,
    "med": 38,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Zebco 33 Spincast Rod & Reel Combo 5BB EVA Handle Metal w/ Case",
+     "price": 15
+    },
+    {
+     "title": "Zebco 33 Spincast Reel and Fishing Rod Combo, 6 ft 2-Piece Fiberglass Rod",
+     "price": 20
+    },
+    {
+     "title": "Zebco 33 Gold Spincast Combo",
+     "price": 38
+    },
+    {
+     "title": "Zebco Folds Of Honor Special Edition Spincast Combo. 6' Medium 2 Piece. Zebco 33",
+     "price": 60
+    },
+    {
+     "title": "Rare Swede Zebco 33T TurboCast Spincast Combo Rod & Spincast Reel 1BB Red/Black",
+     "price": 125
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Zebco%2033%20combo&LH_Sold=1&LH_Complete=1",
-   "note": "10 eBay sales in the last 90 days"
+   "note": "9 eBay sales in the last 90 days"
   },
   "h8|Garmin Force Kraken": {
    "ref": "h8",
@@ -7449,7 +7723,7 @@
   },
   "e2|Microsoft Surface Laptop 5": {
    "wild": false,
-   "ratio": 0.72,
+   "ratio": 0.63,
    "book": 311,
    "ref": "e2",
    "name": "Microsoft Surface Laptop 5",
@@ -7462,10 +7736,32 @@
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 165,
-   "hi": 473,
-   "med": 225,
+   "lo": 126,
+   "hi": 260,
+   "med": 195,
    "conf": "h",
+   "samples": [
+    {
+     "title": "MICROSOFT SURFACE LAPTOP 3 | CORE I5-1035G7 1.20 GHZ | 128GB | 4GB | NO OS",
+     "price": 76
+    },
+    {
+     "title": "Microsoft Surface Laptop2 13.5\" Core i5 8GB/256GB Cobalt Blue Discounted zW5559",
+     "price": 90
+    },
+    {
+     "title": "Excellent Microsoft Surface Book 2 Laptop Touch i5-8350U 8GB   .. XMAS !!!",
+     "price": 195
+    },
+    {
+     "title": "Surface Laptop 5, 13.5\" Touch, i5-1235U@2.5GHz, 16GB RAM, 512GB NVMe, Windows 11",
+     "price": 290
+    },
+    {
+     "title": "Microsoft Surface Laptop 5 13\" 2256 x 1504 Touch W11P I7-1265U 512GB SSD 16GB",
+     "price": 355
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Microsoft%20Surface%20Laptop%205&LH_Sold=1&LH_Complete=1",
    "note": "13 eBay sales in the last 90 days"
@@ -7503,26 +7799,48 @@
   },
   "e3|iPad 7th generation": {
    "wild": false,
-   "ratio": 0.43,
+   "ratio": 0.37,
    "book": 150,
    "ref": "e3",
    "name": "iPad 7th generation",
    "alias": "",
-   "n": 6,
-   "seen": 6,
-   "sold": 6,
+   "n": 9,
+   "seen": 9,
+   "sold": 9,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 32,
-   "hi": 66,
-   "med": 65,
+   "lo": 45,
+   "hi": 63,
+   "med": 55,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Samsung Galaxy Tab A 8\" (SM-T387V) 32GB WiFi Verizon Tablet- battery screen",
+     "price": 20
+    },
+    {
+     "title": "Apple iPad 4th Gen A1458 32GB Wi-Fi 9.7\" Retina Tablet Black Silver Tested",
+     "price": 32
+    },
+    {
+     "title": "Apple iPad (7th Gen) 10.2in 32GB Silver Wi-Fi Bluetooth Tablet",
+     "price": 55
+    },
+    {
+     "title": "Apple iPad 7th Gen 10.2\" 32GB WiFi A2197 Gray Tablet Grade B",
+     "price": 69
+    },
+    {
+     "title": "Apple 7th Gen iPad 10.2 in 32GB Wi-Fi Tablet, Gray",
+     "price": 70
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=iPad%207th%20generation&LH_Sold=1&LH_Complete=1",
-   "note": "6 eBay sales in the last 90 days"
+   "note": "9 eBay sales in the last 90 days"
   },
   "e3|iPad 8th generation": {
    "wild": false,
@@ -7563,26 +7881,52 @@
   },
   "e3|Lenovo Tab P11": {
    "wild": false,
-   "ratio": 0.96,
+   "ratio": 0.83,
    "book": 150,
    "ref": "e3",
    "name": "Lenovo Tab P11",
    "alias": "",
-   "n": 16,
-   "seen": 16,
-   "sold": 16,
+   "n": 6,
+   "seen": 6,
+   "sold": 6,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 79,
-   "hi": 171,
-   "med": 144,
+   "lo": 46,
+   "hi": 130,
+   "med": 125,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Lenovo 8 in Android Tablet 128 GB Gray Wi-Fi Touchscreen Rear Camera",
+     "price": 30
+    },
+    {
+     "title": "Lenovo IdeaPad Duet 5 12.4\" - i3-1215U - 8GB - 128GB (WEAR & TEAR) Tablet Only",
+     "price": 46
+    },
+    {
+     "title": "Lenovo Tab P11 2nd Gen Android Tablet 11.5\" 128GB Storm Grey Great Shape Updated",
+     "price": 123
+    },
+    {
+     "title": "Lenovo Tab 11\" M11 128GB Luna Gray WiFi Android Tablet TB330FU",
+     "price": 125
+    },
+    {
+     "title": "Lenovo Tab K11 TB330XU 11\" 128GB 8GB RAM LTE Unlocked Android Tablet Grey",
+     "price": 130
+    },
+    {
+     "title": "Lenovo Idea Tab 11\" 2.5K 128GB Wi-Fi Luna Grey Tablet ZAFR0924US Excellent",
+     "price": 144
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Lenovo%20Tab%20P11&LH_Sold=1&LH_Complete=1",
-   "note": "16 eBay sales in the last 90 days"
+   "note": "6 eBay sales in the last 90 days"
   },
   "e3|Microsoft Surface Pro 9": {
    "ref": "e3",
@@ -7622,27 +7966,12 @@
    "note": "10 eBay sales in the last 90 days"
   },
   "e3|Samsung Galaxy Tab S8 Ultra": {
-   "wild": false,
-   "ratio": 2.4,
-   "book": 150,
    "ref": "e3",
    "name": "Samsung Galaxy Tab S8 Ultra",
-   "alias": "",
-   "n": 6,
-   "seen": 6,
-   "sold": 6,
-   "basis": "sold",
-   "via": "ebay",
-   "band": "all",
-   "kit": null,
-   "bare": null,
-   "lo": 120,
-   "hi": 440,
-   "med": 360,
-   "conf": "h",
+   "n": 0,
    "date": "2026-12-23",
-   "src": "https://www.ebay.com/sch/i.html?_nkw=Samsung%20Galaxy%20Tab%20S8%20Ultra&LH_Sold=1&LH_Complete=1",
-   "note": "6 eBay sales in the last 90 days"
+   "local": true,
+   "note": "eBay can't price this - only 5 of 26 listings were the machine, the rest were spare parts. Nothing wrong with the item; it sells locally, so the shelf record and your own sales are what price it."
   },
   "e3|Samsung Galaxy Tab S9": {
    "ref": "e3",
@@ -7684,26 +8013,48 @@
   },
   "e5|Nintendo Switch 2": {
    "wild": false,
-   "ratio": 1.76,
+   "ratio": 0.69,
    "book": 225,
    "ref": "e5",
    "name": "Nintendo Switch 2",
    "alias": "",
-   "n": 16,
-   "seen": 16,
-   "sold": 16,
+   "n": 19,
+   "seen": 19,
+   "sold": 19,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 170,
-   "hi": 420,
-   "med": 395,
+   "lo": 128,
+   "hi": 395,
+   "med": 155,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Nintendo Switch v2 Console Gaming System Only HAC-001(-01) Black",
+     "price": 65
+    },
+    {
+     "title": "Nintendo Switch v2 Console Gaming System Only HAC-001(-01) Black",
+     "price": 80
+    },
+    {
+     "title": "Nintendo Switch Home Console Black w/ 2 Controllers HDMI Connectivity",
+     "price": 155
+    },
+    {
+     "title": "Nintendo Switch 2 Console Gaming System BEE‑001 Black",
+     "price": 405
+    },
+    {
+     "title": "Nintendo Switch 2 Console Gaming System BEE‑001 Black",
+     "price": 410
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Nintendo%20Switch%202&LH_Sold=1&LH_Complete=1",
-   "note": "16 eBay sales in the last 90 days"
+   "note": "19 eBay sales in the last 90 days"
   },
   "e5|Nintendo Wii": {
    "wild": false,
@@ -7807,26 +8158,48 @@
   },
   "e5|Xbox Series X Digital": {
    "wild": false,
-   "ratio": 2.44,
+   "ratio": 2.53,
    "book": 225,
    "ref": "e5",
    "name": "Xbox Series X Digital",
    "alias": "",
-   "n": 26,
-   "seen": 26,
-   "sold": 26,
+   "n": 31,
+   "seen": 31,
+   "sold": 31,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 449,
-   "hi": 795,
-   "med": 550,
+   "lo": 225,
+   "hi": 730,
+   "med": 570,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Microsoft Xbox One S 1TB Console White 4K UHD Model 1681 NTSC-U/C (US/CA)",
+     "price": 85
+    },
+    {
+     "title": "Microsoft Xbox One White Console 1TB",
+     "price": 110
+    },
+    {
+     "title": "Microsoft Xbox Series X Console Black 1TB",
+     "price": 570
+    },
+    {
+     "title": "Microsoft Xbox Series X 1TB Video Game Console Black w/ All Accessories - Great",
+     "price": 890
+    },
+    {
+     "title": "Microsoft Xbox Series X 1TB Video Game Console White Digital w All Gears - Great",
+     "price": 925
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20X%20Digital&LH_Sold=1&LH_Complete=1",
-   "note": "26 eBay sales in the last 90 days"
+   "note": "31 eBay sales in the last 90 days"
   },
   "e6|Anker Soundcore 3": {
    "wild": false,
@@ -8001,21 +8374,43 @@
    "ref": "e6",
    "name": "Sony SRS-XG300",
    "alias": "",
-   "n": 22,
-   "seen": 22,
-   "sold": 22,
+   "n": 21,
+   "seen": 21,
+   "sold": 21,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 20,
+   "lo": 22,
    "hi": 70,
    "med": 35,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Sony SRS-XB13 Bluetooth Portable Speaker w/ Carrying Strap, Blue",
+     "price": 12
+    },
+    {
+     "title": "Used  Sony XB100 Bluetooth Speaker Grey",
+     "price": 14
+    },
+    {
+     "title": "Sony SRS-XE300 X Series Wireless Portable Bluetooth Speaker Blue Used Good Cond",
+     "price": 35
+    },
+    {
+     "title": "Sony SRS-XG300 Portable Bluetooth Wireless Speaker Light Gray",
+     "price": 103
+    },
+    {
+     "title": "Sony SRS-XG300 Portable Bluetooth Wireless Speaker - Black",
+     "price": 105
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Sony%20SRS-XG300&LH_Sold=1&LH_Complete=1",
-   "note": "22 eBay sales in the last 90 days"
+   "note": "21 eBay sales in the last 90 days"
   },
   "e7|JL Audio 10W6v3": {
    "wild": true,
@@ -10018,26 +10413,52 @@
   },
   "Reloading press|Reloading press": {
    "wild": false,
-   "ratio": 1,
+   "ratio": 1.04,
    "book": 100,
    "ref": "Reloading press",
    "name": "Reloading press",
    "alias": "",
-   "n": 10,
-   "seen": 10,
-   "sold": 10,
+   "n": 12,
+   "seen": 12,
+   "sold": 12,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 55,
+   "lo": 58,
    "hi": 236,
-   "med": 100,
+   "med": 104,
    "conf": "h",
+   "samples": [
+    {
+     "title": "RCBS RS Reloading Press - See Description",
+     "price": 50
+    },
+    {
+     "title": "Lee Challenger O Frame Single Stage Reloading Press Red Wood Ball Handle Used",
+     "price": 50
+    },
+    {
+     "title": "UNIVERSAL CHARGE BAR MODEL C MEC SHOTGUN PRESS RELOADING SHOT POWDER CHARGE BAR",
+     "price": 85
+    },
+    {
+     "title": "Vintage WINCHESTER 38 WCF Hand Reloading Tool Bullet Mold",
+     "price": 104
+    },
+    {
+     "title": "DILLON SQUARE DEAL RELOADING PRESS. You get everything.",
+     "price": 425
+    },
+    {
+     "title": "Ponsness-Warren Size-O-Matic 800B Progressive 8-Station 12 Gauge Press",
+     "price": 680
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Reloading%20press&LH_Sold=1&LH_Complete=1",
-   "note": "10 eBay sales in the last 90 days"
+   "note": "12 eBay sales in the last 90 days"
   },
   "Black-powder revolver|Black-powder revolver": {
    "ref": "Black-powder revolver",
@@ -10851,31 +11272,52 @@
   },
   "Offshore rod & reel|Offshore rod & reel": {
    "wild": false,
-   "ratio": 3.28,
+   "ratio": 3.61,
    "book": 90,
    "ref": "Offshore rod & reel",
    "name": "Offshore rod & reel",
    "alias": "",
-   "n": 19,
-   "seen": 19,
-   "sold": 19,
+   "n": 14,
+   "seen": 14,
+   "sold": 14,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
-   "kit": {
-    "n": 5,
-    "lo": 154,
-    "med": 182,
-    "hi": 849
-   },
+   "kit": null,
    "bare": null,
-   "lo": 120,
-   "hi": 575,
-   "med": 295,
+   "lo": 100,
+   "hi": 405,
+   "med": 325,
    "conf": "h",
+   "samples": [
+    {
+     "title": "PENN SPECIAL SENATOR 3/0 H 112-H HI-SPEED WITH ROD CLAMP",
+     "price": 55
+    },
+    {
+     "title": "Shimano Triton TLD20 Saltwater Reel Lever Drag w/Rod Mounting Bracket & Tool",
+     "price": 55
+    },
+    {
+     "title": "REDINGTON GRANDE 7/8/9 Large Arbor FLY REEL: For 7-9 WT Rod; Marine Blue",
+     "price": 295
+    },
+    {
+     "title": "Shimano TLD 50 LRS 2-Speed Lever Drag Trolling Reel –Mint /Near-New w/Rod Clamp",
+     "price": 325
+    },
+    {
+     "title": "Matched Pair Penn International GOLD 30 Offshore reels w/  Sam Scott Custom rods",
+     "price": 799
+    },
+    {
+     "title": "Daiwa Tanacom 1000 Power Assist Electric Dendoh Reel With Rod",
+     "price": 800
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Offshore%20rod%20%26%20reel&LH_Sold=1&LH_Complete=1",
-   "note": "19 eBay sales in the last 90 days"
+   "note": "14 eBay sales in the last 90 days"
   },
   "Fly rod & reel|Fly rod & reel": {
    "wild": false,
@@ -11011,26 +11453,57 @@
   },
   "Soundbar|Soundbar": {
    "wild": false,
-   "ratio": 1.58,
+   "ratio": 1.67,
    "book": 60,
    "ref": "Soundbar",
    "name": "Soundbar",
    "alias": "",
-   "n": 24,
-   "seen": 24,
-   "sold": 24,
+   "n": 16,
+   "seen": 16,
+   "sold": 16,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
-   "kit": null,
+   "kit": {
+    "n": 2,
+    "lo": 35,
+    "med": 129,
+    "hi": 129
+   },
    "bare": null,
-   "lo": 55,
+   "lo": 63,
    "hi": 250,
-   "med": 95,
+   "med": 100,
    "conf": "h",
+   "samples": [
+    {
+     "title": "LG SHS36-D Wireless Bluetooth Active Subwoofer ONLY for LG Sound bar SP7R",
+     "price": 24
+    },
+    {
+     "title": "Samsung HW-T450 Dolby Audio Soundbar",
+     "price": 25
+    },
+    {
+     "title": "Bose TV Speaker Soundbar 431974 Bluetooth HDMI ARC Optical AUX Black",
+     "price": 80
+    },
+    {
+     "title": "Yamaha SR-C20A 2.1 Channel Soundbar - Black",
+     "price": 100
+    },
+    {
+     "title": "Sony BRAVIA Theatre Bar 8 Soundbar - Free Shipping",
+     "price": 350
+    },
+    {
+     "title": "Sony HT-A9000 BRAVIA Theater Bar 9 Dolby Atmos/DTS: X Soundbar With Remote",
+     "price": 383
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Soundbar&LH_Sold=1&LH_Complete=1",
-   "note": "24 eBay sales in the last 90 days"
+   "note": "16 eBay sales in the last 90 days"
   },
   "AV receiver|AV receiver": {
    "wild": false,
@@ -11057,49 +11530,97 @@
   },
   "Turntable|Turntable": {
    "wild": false,
-   "ratio": 0.43,
+   "ratio": 1.5,
    "book": 70,
    "ref": "Turntable",
    "name": "Turntable",
    "alias": "",
-   "n": 24,
-   "seen": 24,
-   "sold": 24,
+   "n": 21,
+   "seen": 21,
+   "sold": 21,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 19,
-   "hi": 79,
-   "med": 30,
+   "lo": 40,
+   "hi": 475,
+   "med": 105,
    "conf": "h",
+   "samples": [
+    {
+     "title": "GE Microwave WB26X10233 Motor Turntable Used",
+     "price": 8
+    },
+    {
+     "title": "Sunbeam Mixmaster Heritage Series Mixer Bowl Base Turntable",
+     "price": 12
+    },
+    {
+     "title": "Vintage Realistic LAB 2000 Linear Tracking Automatic Stereo Turntable Record",
+     "price": 105
+    },
+    {
+     "title": "Thorens TD 125 MK II Belt-Drive Turntable Pitch Control 16/33/45 Silver",
+     "price": 855
+    },
+    {
+     "title": "Basis Debut Gold Turntable with Graham 1.5 Tonearm, Price Dropped.",
+     "price": 5000
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Turntable&LH_Sold=1&LH_Complete=1",
-   "note": "24 eBay sales in the last 90 days"
+   "note": "21 eBay sales in the last 90 days"
   },
   "Gaming desktop PC|Gaming desktop PC": {
    "wild": false,
-   "ratio": 1.18,
+   "ratio": 1.31,
    "book": 550,
    "ref": "Gaming desktop PC",
    "name": "Gaming desktop PC",
    "alias": "",
-   "n": 26,
-   "seen": 26,
-   "sold": 26,
+   "n": 16,
+   "seen": 16,
+   "sold": 16,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 325,
-   "hi": 1499,
-   "med": 649,
+   "lo": 488,
+   "hi": 1200,
+   "med": 720,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Basic Gaming PC - Dell Opitplex 5050 - Intel i5 7500 - 8GB - 500GB - AMD 7570",
+     "price": 125
+    },
+    {
+     "title": "Vintage ACUTE Baby AT 386 486 Pentium Retro Gaming PC Tower Case w/ PSU & Drives",
+     "price": 125
+    },
+    {
+     "title": "Gaming Pc",
+     "price": 650
+    },
+    {
+     "title": "Alienware Gaming PC (1TB, Intel Core i7 11th Gen., 4.7 GHz, 32GB)",
+     "price": 720
+    },
+    {
+     "title": "White Workstation Gaming PC - I9 - 11900k - RTX 4070TI - 64gb DDR",
+     "price": 1800
+    },
+    {
+     "title": "Corsair Vengeance I8200 PC I9-14900KF RTX 5080 64GB 4TB Certified Refurbished",
+     "price": 3700
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Gaming%20desktop%20PC&LH_Sold=1&LH_Complete=1",
-   "note": "26 eBay sales in the last 90 days"
+   "note": "16 eBay sales in the last 90 days"
   },
   "Monitor — 27in|Acer Nitro VG271": {
    "ref": "Monitor — 27in",
@@ -11248,26 +11769,48 @@
   },
   "Monitor — 27in|LG 27GL83A-B": {
    "wild": false,
-   "ratio": 1.25,
+   "ratio": 1.31,
    "book": 80,
    "ref": "Monitor — 27in",
    "name": "LG 27GL83A-B",
    "alias": "",
-   "n": 17,
-   "seen": 17,
-   "sold": 17,
+   "n": 15,
+   "seen": 15,
+   "sold": 15,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 60,
-   "hi": 170,
-   "med": 100,
+   "lo": 99,
+   "hi": 180,
+   "med": 105,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Monitor Stand for LG 27\" 27gr93u UltraGear 4K UHD Gaming Monitor #4929 z45/18",
+     "price": 25
+    },
+    {
+     "title": "LG 27 inch Widescreen QHD IPS Monitor 27GL83A-B SCRATCHED (#428) C GRADE",
+     "price": 52
+    },
+    {
+     "title": "LG UltraGear 27GL83A-B 27\" QHD IPS Gaming Monitor - EUC - READ",
+     "price": 105
+    },
+    {
+     "title": "LG UltraGear 27GR93U-B 27\" 4K UHD IPS LED Gaming Monitor",
+     "price": 300
+    },
+    {
+     "title": "LG 27GL83A-B | 27-Inch Ultragear | QHD 2560 x 1440 | IPS Gaming Monitor | 144Hz",
+     "price": 3000
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=LG%2027GL83A-B&LH_Sold=1&LH_Complete=1",
-   "note": "17 eBay sales in the last 90 days"
+   "note": "15 eBay sales in the last 90 days"
   },
   "Monitor — 27in|LG 27GN800": {
    "wild": false,
@@ -11451,27 +11994,12 @@
    "note": "14 eBay sales in the last 90 days"
   },
   "Gaming laptop|Lenovo Legion 5 15": {
-   "wild": false,
-   "ratio": 1.54,
-   "book": 844,
    "ref": "Gaming laptop",
    "name": "Lenovo Legion 5 15",
-   "alias": "",
-   "n": 7,
-   "seen": 7,
-   "sold": 7,
-   "basis": "sold",
-   "via": "ebay",
-   "band": "all",
-   "kit": null,
-   "bare": null,
-   "lo": 1180,
-   "hi": 1386,
-   "med": 1300,
-   "conf": "h",
+   "n": 0,
    "date": "2026-12-23",
-   "src": "https://www.ebay.com/sch/i.html?_nkw=Lenovo%20Legion%205%2015&LH_Sold=1&LH_Complete=1",
-   "note": "7 eBay sales in the last 90 days"
+   "local": true,
+   "note": "eBay can't price this - only 5 of 37 listings were the machine, the rest were spare parts. Nothing wrong with the item; it sells locally, so the shelf record and your own sales are what price it."
   },
   "Gaming laptop|MSI Katana 15": {
    "wild": false,
@@ -11549,21 +12077,47 @@
    "ref": "Video game — sports title",
    "name": "Madden NFL 24",
    "alias": "",
-   "n": 7,
-   "seen": 7,
-   "sold": 7,
+   "n": 6,
+   "seen": 6,
+   "sold": 6,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 4,
-   "hi": 20,
+   "lo": 1,
+   "hi": 18,
    "med": 5,
    "conf": "h",
+   "samples": [
+    {
+     "title": "PS4-Playstation 4 video games, new and used tested",
+     "price": 1
+    },
+    {
+     "title": "Xbox One Games NEW and Used have been tested",
+     "price": 1
+    },
+    {
+     "title": "Sony Playstation 4 PS4 Sports Games : You Choose from Large Selection! Disc Only",
+     "price": 4
+    },
+    {
+     "title": "Sony PlayStation 5 - PS5 Games - Many to Choose From",
+     "price": 5
+    },
+    {
+     "title": "Madden NFL 23 for Sony Playstation 4 (2022) Game & Case",
+     "price": 18
+    },
+    {
+     "title": "Madden NFL 24 for Sony Playstation 4 (2023) Game & Case",
+     "price": 35
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Madden%20NFL%2024&LH_Sold=1&LH_Complete=1",
-   "note": "7 eBay sales in the last 90 days"
+   "note": "6 eBay sales in the last 90 days"
   },
   "Video game — sports title|Madden NFL 25": {
    "wild": false,
@@ -11620,26 +12174,52 @@
   },
   "Video game — Nintendo title|Animal Crossing New Horizons": {
    "wild": false,
-   "ratio": 0.6,
+   "ratio": 0.7,
    "book": 50,
    "ref": "Video game — Nintendo title",
    "name": "Animal Crossing New Horizons",
    "alias": "",
-   "n": 9,
-   "seen": 9,
-   "sold": 9,
+   "n": 8,
+   "seen": 8,
+   "sold": 8,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 13,
+   "lo": 30,
    "hi": 35,
-   "med": 30,
+   "med": 35,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Nintendo Switch Video Games Cartridge Only Pick Choose Game Combined Postage PAL",
+     "price": 7
+    },
+    {
+     "title": "🎮Nintendo Switch Games with and without Cases 4️⃣ Get 1️⃣ FREE ✅ TESTED 🎮",
+     "price": 13
+    },
+    {
+     "title": "Animal Crossing: New Horizons Nintendo Switch Simulation Game w/ Case",
+     "price": 34
+    },
+    {
+     "title": "Nintendo Animal Crossing: New Horizons Nintendo Switch Game Cartridge E NTSC-U/C",
+     "price": 35
+    },
+    {
+     "title": "Animal Crossing New Horizons Nintendo Switch Game Tested",
+     "price": 36
+    },
+    {
+     "title": "Animal Crossing New Horizons Nintendo Switch Game Tested",
+     "price": 40
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Animal%20Crossing%20New%20Horizons&LH_Sold=1&LH_Complete=1",
-   "note": "9 eBay sales in the last 90 days"
+   "note": "8 eBay sales in the last 90 days"
   },
   "Video game — Nintendo title|Mario Kart 8 Deluxe": {
    "wild": false,
@@ -11982,37 +12562,63 @@
   },
   "Smartwatch — Apple / Galaxy|Samsung Galaxy Watch 4": {
    "wild": false,
-   "ratio": 0.33,
+   "ratio": 0.29,
    "book": 120,
    "ref": "Smartwatch — Apple / Galaxy",
    "name": "Samsung Galaxy Watch 4",
    "alias": "",
-   "n": 21,
-   "seen": 21,
-   "sold": 21,
+   "n": 14,
+   "seen": 14,
+   "sold": 14,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 26,
-   "hi": 70,
-   "med": 40,
+   "lo": 24,
+   "hi": 75,
+   "med": 35,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Samsung Galaxy Watch4 40mm (SM-R860) Smartwatch",
+     "price": 19
+    },
+    {
+     "title": "Samsung Galaxy Watch4 Classic 46mm Bluetooth Smartwatch SM-R890",
+     "price": 22
+    },
+    {
+     "title": "Samsung Galaxy Watch Active2 44mm SM-R820 Aqua Black Aluminum WiFi Smartwatch",
+     "price": 32
+    },
+    {
+     "title": "WiFi Only Samsung Galaxy Watch5 Aluminum Smartwatch SM-R900 Face Only",
+     "price": 35
+    },
+    {
+     "title": "GPS Only Samsung Galaxy Watch8 Classic Stainless Steel Smartwatch SM-L505U",
+     "price": 170
+    },
+    {
+     "title": "Samsung Galaxy Watch9 44mm LTE smartwatch Unlocked  - Sliver - SM-L355U - Used",
+     "price": 200
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Samsung%20Galaxy%20Watch%204&LH_Sold=1&LH_Complete=1",
-   "note": "21 eBay sales in the last 90 days"
+   "note": "14 eBay sales in the last 90 days"
   },
   "Smartwatch — Apple / Galaxy|Samsung Galaxy Watch 5": {
    "wild": false,
-   "ratio": 0.49,
+   "ratio": 0.51,
    "book": 120,
    "ref": "Smartwatch — Apple / Galaxy",
    "name": "Samsung Galaxy Watch 5",
    "alias": "",
-   "n": 16,
-   "seen": 16,
-   "sold": 16,
+   "n": 12,
+   "seen": 12,
+   "sold": 12,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
@@ -12020,11 +12626,37 @@
    "bare": null,
    "lo": 28,
    "hi": 70,
-   "med": 59,
+   "med": 61,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Samsung Galaxy Watch4 40mm (SM-R860) Smartwatch",
+     "price": 19
+    },
+    {
+     "title": "Samsung Galaxy Watch4 Classic 46mm Bluetooth Smartwatch SM-R890",
+     "price": 22
+    },
+    {
+     "title": "WiFi Only Samsung Galaxy Watch5 Aluminum Smartwatch SM-R900 Face Only",
+     "price": 35
+    },
+    {
+     "title": "Samsung Galaxy Watch6 Classic Stainless Steel Smartwatch 47mm LTE - Black - READ",
+     "price": 61
+    },
+    {
+     "title": "WiFi Only Samsung Galaxy Watch7 Aluminum Smartwatch SM-L300",
+     "price": 80
+    },
+    {
+     "title": "Samsung Galaxy Watch9 44mm LTE smartwatch Unlocked  - Sliver - SM-L355U - Used",
+     "price": 200
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Samsung%20Galaxy%20Watch%205&LH_Sold=1&LH_Complete=1",
-   "note": "16 eBay sales in the last 90 days"
+   "note": "12 eBay sales in the last 90 days"
   },
   "Smartwatch — Apple / Galaxy|Samsung Galaxy Watch 6": {
    "wild": false,
@@ -12074,10 +12706,60 @@
   },
   "VR headset|HTC Vive Pro 2": {
    "wild": false,
-   "ratio": 0.55,
+   "ratio": 0.89,
    "book": 180,
    "ref": "VR headset",
    "name": "HTC Vive Pro 2",
+   "alias": "",
+   "n": 21,
+   "seen": 21,
+   "sold": 21,
+   "basis": "sold",
+   "via": "ebay",
+   "band": "all",
+   "kit": {
+    "n": 4,
+    "lo": 400,
+    "med": 575,
+    "hi": 575
+   },
+   "bare": null,
+   "lo": 75,
+   "hi": 350,
+   "med": 160,
+   "conf": "h",
+   "samples": [
+    {
+     "title": "HTC Vive 2PR7100 Virtual Reality VR Wand Controllers Pair (Black) + Mag Dock",
+     "price": 45
+    },
+    {
+     "title": "HTC Vive 2PR7100 Virtual Reality VR Wand Controllers Pair (Black) 1.0",
+     "price": 57
+    },
+    {
+     "title": "SteamVR Base Station 20 Lighthouse for HTC VIVE PRO VALVE INDEX VR  G2U",
+     "price": 160
+    },
+    {
+     "title": "HTC Vive Focus Vision Mixed Reality PC VR Headset w/ Controllers USB-C Black",
+     "price": 650
+    },
+    {
+     "title": "HTC VIVE Pro 2 Full Kit VR with 1.0 Base Stations, Vive Wands Complete Nice",
+     "price": 700
+    }
+   ],
+   "date": "2026-12-23",
+   "src": "https://www.ebay.com/sch/i.html?_nkw=HTC%20Vive%20Pro%202&LH_Sold=1&LH_Complete=1",
+   "note": "21 eBay sales in the last 90 days"
+  },
+  "VR headset|Meta Quest 2": {
+   "wild": false,
+   "ratio": 0.88,
+   "book": 180,
+   "ref": "VR headset",
+   "name": "Meta Quest 2",
    "alias": "",
    "n": 26,
    "seen": 26,
@@ -12086,47 +12768,45 @@
    "via": "ebay",
    "band": "all",
    "kit": {
-    "n": 3,
-    "lo": 575,
-    "med": 575,
-    "hi": 700
-   },
-   "bare": null,
-   "lo": 60,
-   "hi": 238,
-   "med": 99,
-   "conf": "h",
-   "date": "2026-12-23",
-   "src": "https://www.ebay.com/sch/i.html?_nkw=HTC%20Vive%20Pro%202&LH_Sold=1&LH_Complete=1",
-   "note": "26 eBay sales in the last 90 days"
-  },
-  "VR headset|Meta Quest 2": {
-   "wild": false,
-   "ratio": 1.11,
-   "book": 180,
-   "ref": "VR headset",
-   "name": "Meta Quest 2",
-   "alias": "",
-   "n": 19,
-   "seen": 19,
-   "sold": 19,
-   "basis": "sold",
-   "via": "ebay",
-   "band": "all",
-   "kit": {
     "n": 1,
-    "lo": 250,
-    "med": 250,
-    "hi": 250
+    "lo": 350,
+    "med": 350,
+    "hi": 350
    },
    "bare": null,
    "lo": 135,
-   "hi": 275,
-   "med": 200,
+   "hi": 285,
+   "med": 158,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Meta Quest 2 64GB Standalone All-in-One VR Headset Only  KW49CM",
+     "price": 65
+    },
+    {
+     "title": "Excellent Working 256GB Meta Oculus Quest 2 Headset Only w/Box Plug @ Play",
+     "price": 80
+    },
+    {
+     "title": "Meta Quest 2 Standalone VR Set Controllers May Need To Be Paired Tested Working",
+     "price": 150
+    },
+    {
+     "title": "Meta Oculus Quest 2 128GB Standalone VR Headset - White",
+     "price": 158
+    },
+    {
+     "title": "Meta Quest 3 128GB Standalone All-in-One VR Headset S3A",
+     "price": 370
+    },
+    {
+     "title": "Meta Quest 3 128GB VR Headset Excellent BOBOVR Battery Strap C2 Case Controllers",
+     "price": 500
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Meta%20Quest%202&LH_Sold=1&LH_Complete=1",
-   "note": "19 eBay sales in the last 90 days"
+   "note": "26 eBay sales in the last 90 days"
   },
   "VR headset|Meta Quest 3": {
    "wild": false,
@@ -12186,26 +12866,52 @@
   },
   "VR headset|Meta Quest Pro": {
    "wild": false,
-   "ratio": 2.17,
+   "ratio": 2.69,
    "book": 180,
    "ref": "VR headset",
    "name": "Meta Quest Pro",
    "alias": "",
-   "n": 12,
-   "seen": 12,
-   "sold": 12,
+   "n": 10,
+   "seen": 10,
+   "sold": 10,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 139,
-   "hi": 595,
-   "med": 390,
+   "lo": 160,
+   "hi": 600,
+   "med": 485,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Meta Quest Pro OEM Charging Dock Station for VR Headset and Controllers",
+     "price": 19
+    },
+    {
+     "title": "Meta Quest Pro Right Controller VR Handheld Remote Black",
+     "price": 139
+    },
+    {
+     "title": "Meta Quest Pro 256GB Headset & Charging Dock Only VR - Tested",
+     "price": 390
+    },
+    {
+     "title": "Meta Quest 3 512GB VR Headset + BOBOVR M3 Pro Battery Pack Headset AMVR Face Pad",
+     "price": 485
+    },
+    {
+     "title": "Meta Quest Pro 256GB VR Headset In Box excellent Condition ￼",
+     "price": 600
+    },
+    {
+     "title": "META Quest Pro 256GB VR Headset with Controllers and Charging Dock",
+     "price": 630
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Meta%20Quest%20Pro&LH_Sold=1&LH_Complete=1",
-   "note": "12 eBay sales in the last 90 days"
+   "note": "10 eBay sales in the last 90 days"
   },
   "VR headset|Pico 4": {
    "wild": false,
@@ -13572,50 +14278,90 @@
    "note": "4 eBay sales in the last 90 days"
   },
   "Portable air conditioner|Portable air conditioner": {
-   "wild": false,
-   "ratio": 1.87,
+   "wild": true,
+   "ratio": 8.38,
    "book": 120,
    "ref": "Portable air conditioner",
    "name": "Portable air conditioner",
    "alias": "",
-   "n": 5,
-   "seen": 5,
-   "sold": 5,
+   "n": 4,
+   "seen": 4,
+   "sold": 4,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 200,
-   "hi": 749,
-   "med": 224,
+   "lo": 749,
+   "hi": 1006,
+   "med": 1006,
    "conf": "m",
+   "samples": [
+    {
+     "title": "4500 BTU Portable Air Conditioner 3-in-1 Dehumidifier Fan Remote 3-Speed",
+     "price": 200
+    },
+    {
+     "title": "EcoFlow Portable Air Conditioner Wave 3 with Heater for Outdoor Tent Camping RVs",
+     "price": 749
+    },
+    {
+     "title": "EcoFlow Wave 3 Portable Air Conditioner with Wave 3 Add-On Battery Used",
+     "price": 1006
+    },
+    {
+     "title": "EcoFlow Wave 3 Portable Air Conditioner & Wave 3 Add-On Battery for Camping/RV",
+     "price": 1274
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Portable%20air%20conditioner&LH_Sold=1&LH_Complete=1",
-   "note": "5 eBay sales in the last 90 days"
+   "note": "4 eBay sales in the last 90 days"
   },
   "Dishwasher|Dishwasher": {
    "wild": false,
-   "ratio": 0.39,
+   "ratio": 0.47,
    "book": 75,
    "ref": "Dishwasher",
    "name": "Dishwasher",
    "alias": "",
-   "n": 11,
-   "seen": 11,
-   "sold": 11,
+   "n": 15,
+   "seen": 15,
+   "sold": 15,
    "basis": "sold",
    "via": "ebay",
    "band": "all",
    "kit": null,
    "bare": null,
-   "lo": 16,
-   "hi": 76,
-   "med": 29,
+   "lo": 19,
+   "hi": 54,
+   "med": 35,
    "conf": "h",
+   "samples": [
+    {
+     "title": "Dishwasher Water Inlet Valve W10327250 + Fill Hose - USED -  KitchenAid / Maytag",
+     "price": 13
+    },
+    {
+     "title": "Samsung Dishwasher Inner Drain Hose DD81-01502A",
+     "price": 13
+    },
+    {
+     "title": "WD21X32938  GE DISHWASHER CONTROL BOARD",
+     "price": 35
+    },
+    {
+     "title": "LG Dishwasher AHB73249104 AHB73249103 Rack Assembly Lower LDFC2423V 20 EXCELLENT",
+     "price": 95
+    },
+    {
+     "title": "Miele Dishwasher Main Control Board 09795922 ELPW5612-K-USA Futura G6305 SCU",
+     "price": 154
+    }
+   ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Dishwasher&LH_Sold=1&LH_Complete=1",
-   "note": "11 eBay sales in the last 90 days"
+   "note": "15 eBay sales in the last 90 days"
   },
   "Garbage disposal|Garbage disposal": {
    "wild": false,
