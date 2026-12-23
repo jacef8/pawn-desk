@@ -38,6 +38,8 @@
  *   --stale N    reprice findings older than N days (default 28; 0 = never)
  *   --ref ID     only targets for one catalog item (p1, t1, e4 ...)
  *   --only WORD  only targets whose name contains WORD
+ *   --match LIST exact item names, separated by | or comma; those rows
+ *                are re-priced even if today's finding is still fresh
  *   --seed FILE  a different target list
  *   --out FILE   where findings are kept (default tools/harvest.json)
  *   --merge      merge findings into prices.json (no searching, no spending)
@@ -57,7 +59,7 @@
  */
 import { readFileSync, writeFileSync, existsSync, copyFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { ELEC_PART } from "../server/ebay.js";
+import { ELEC_PART, soldTitleNoise } from "../server/ebay.js";
 import { fileURLToPath } from "node:url";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -139,14 +141,15 @@ try {
  * sanity band to wave it through. The band watches the middle; this
  * watches the width.
  *
- * Deliberately loose at 5x, well past the spread real condition produces,
- * so it catches mixed products and not a wide market. */
-const MIX_SPREAD = 5;
+ * 23 Dec: 5x let JBL Charge 5 through at $60-$300 and Madden 24 at $4-$20,
+ * both exactly 5.0, and a 3.5-4.5 band is already two products. 3.0 is the
+ * line: at or past it the search is mixed and the row stays out. */
+const MIX_SPREAD = 3;
 const mixedness = (lo, hi) => {
   const a = Number(lo), b = Number(hi);
   if (!(a > 0) || !(b > 0)) return null;
   const spread = Math.round((b / a) * 10) / 10;
-  return { spread, mixed: spread > MIX_SPREAD };
+  return { spread, mixed: spread >= MIX_SPREAD };
 };
 /* WHAT EBAY CANNOT SELL, IT CANNOT PRICE - AND A HARVEST WOULD WRITE THE
  * WRONG ANSWER DOWN PERMANENTLY.
@@ -233,6 +236,26 @@ function bandOf(comps){
 }
 
 const money = (n) => "$" + Math.round(n).toLocaleString();
+/* Up to six kept listings, spread across the sorted sample, so a later
+   audit can see the titles the band was built from. The harvest used to
+   throw the titles away, and a bad row then had nothing to inspect. */
+function sampleList(comps) {
+  const rows = (comps || []).map(c => ({
+    title: String(c.what || "").slice(0, 140),
+    price: Math.round(Number(c.price) || 0),
+  })).filter(c => c.price > 0 && c.title);
+  rows.sort((a, b) => a.price - b.price);
+  if (rows.length <= 6) return rows;
+  const pick = [0, 1, Math.floor((rows.length - 1) / 2), Math.ceil((rows.length - 1) / 2), rows.length - 2, rows.length - 1];
+  const seen = new Set();
+  const out = [];
+  for (const i of pick) {
+    if (seen.has(i)) continue;
+    seen.add(i);
+    out.push(rows[i]);
+  }
+  return out;
+}
 const today = () => new Date().toISOString().slice(0, 10);
 const pct = (a, f) => a[Math.min(a.length - 1, Math.max(0, Math.round(f * (a.length - 1))))];
 
@@ -308,18 +331,23 @@ if (has("merge")) {
   /* Folded book rows carry every aisle they sit under, joined with | .
      A finding keyed on the first of those used to miss, add a second row,
      and leave the old date in the book - so a fresh sale still read stale. */
-  const rowAt = (f) => {
+  /* Parentheses and a trailing "(base)" made one machine into two rows.
+     "PlayStation 5 (disc)" and "PlayStation 5 disc" folded on the desk into
+     $370-$829; "Spypoint Flex" was added beside "Spypoint Flex (base)".
+     Same folded name is the same item, whichever aisle it was filed under. */
+  const foldName = (name) => String(name || "").toLowerCase()
+    .replace(/[()]/g, " ").replace(/\bbase\b/g, " ").replace(/\s+/g, " ").trim();
+  const rowAts = (f) => {
     const name = String(f.name || "").toLowerCase();
+    const folded = foldName(f.name);
+    const hits = [];
+    for (let i = 0; i < rows.length; i++) {
+      const rowName = String(rows[i][2] || "");
+      if (rowName.toLowerCase() === name || foldName(rowName) === folded) hits.push(i);
+    }
+    if (hits.length) return hits;
     const exact = byName.get(f.ref + "|" + name);
-    if (exact != null) return exact;
-    const named = [];
-    for (let i = 0; i < rows.length; i++)
-      if (String(rows[i][2]).toLowerCase() === name) named.push(i);
-    if (named.length === 1) return named[0];
-    for (let i = 0; i < rows.length; i++)
-      if (String(rows[i][1]).split("|").indexOf(String(f.ref)) >= 0
-          && String(rows[i][2]).toLowerCase() === name) return i;
-    return null;
+    return exact != null ? [exact] : [];
   };
   let added = 0, updated = 0, skipped = 0, wild = 0, asks = 0, mixed = 0;
   const heldAsk = [];
@@ -329,6 +357,11 @@ if (has("merge")) {
   for (const [key, f] of Object.entries(found)) {
     if (!f || !f.n || f.n < MIN || !(f.lo > 0) || !(f.hi >= f.lo)) { skipped++;
       if (f && f.name && f.n) heldThin.push({ name: f.name, n: f.n }); continue; }
+    /* A finding from an aisle the desk will not search is not a price.
+       Exercise bikes and dumbbells were harvested before they went on the
+       blind list; merging those bands would put the parts counter back
+       on the ticket. */
+    if (ebayBlind(f.ref, f.name)) { skipped++; continue; }
     /* RECOMPUTED, NOT TRUSTED. The book-row lane below has said for weeks
        that f.wild is written at lookup time and a merge may be running
        against a findings file from another day - and then this lane, two
@@ -361,9 +394,11 @@ if (has("merge")) {
                       n: f.n, book: w0.book, ratio: w0.ratio }); continue; }
     if (SOLD_ONLY && f.basis !== "sold") { asks++; continue; }
     if (isBookRow(f)) {
-      /* The book wants one resale figure, not a range; the mid is what
-         marketNow() would have shown for the same row anyway. */
-      const mid = Math.round((f.lo + f.hi) / 2);
+      /* The book wants one resale figure. The midpoint of a skewed band
+         is not that figure: Portable AC came back $200-$749 with a median
+         of $224, and (lo+hi)/2 wrote $475. The median is the sale in the
+         middle. Old findings with no median still use the midpoint. */
+      const mid = Number(f.med) > 0 ? Math.round(Number(f.med)) : Math.round((f.lo + f.hi) / 2);
       const was = bookMap[f.name] != null ? bookMap[f.name] : BOOK[f.name];
       /* The band is recomputed HERE rather than trusting f.wild. That flag
          is written during the lookup, and a merge can be run against a
@@ -401,8 +436,8 @@ if (has("merge")) {
     }
     const row = [f.id || nextId(), f.ref, f.name, Math.round(f.lo), Math.round(f.hi),
                  f.conf, f.date || today(), f.src || "https://www.ebay.com", f.note, f.alias || ""];
-    const at = rowAt(f);
-    if (at == null) { row[0] = nextId(); rows.push(row); byName.set(f.ref + "|" + f.name.toLowerCase(), rows.length - 1); added++;
+    const ats = rowAts(f);
+    if (!ats.length) { row[0] = nextId(); rows.push(row); byName.set(f.ref + "|" + f.name.toLowerCase(), rows.length - 1); added++;
       newRows.push({ name: f.name, ref: f.ref, lo: row[3], hi: row[4], n: f.n, basis: f.basis || "asking" }); }
     else {
       /* Keep the id: the hand-written patterns in app.js point at it, and a
@@ -421,20 +456,26 @@ if (has("merge")) {
          say it happens on the runs that most look like they worked.
          The sold row stays. It ages instead, and the row says when it was
          last checked, which is the honest version. */
-      const prevNote = String(rows[at][8] || "");
-      const prevWasSold = /\bsales?\b.*\b90 days\b|\bsold\b/i.test(prevNote);
-      if (prevWasSold && (f.basis || "asking") !== "sold") {
-        asks++;
-        heldAsk.push({ name: f.name, was: `${rows[at][3]}-${rows[at][4]}`,
-                       now: `${row[3]}-${row[4]}`, n: f.n, prev: prevNote });
-        continue;
+      let wrote = 0;
+      for (const at of ats) {
+        const prevNote = String(rows[at][8] || "");
+        const prevWasSold = /\bsales?\b.*\b90 days\b|\bsold\b/i.test(prevNote);
+        if (prevWasSold && (f.basis || "asking") !== "sold") {
+          asks++;
+          heldAsk.push({ name: rows[at][2], was: `${rows[at][3]}-${rows[at][4]}`,
+                         now: `${row[3]}-${row[4]}`, n: f.n, prev: prevNote });
+          continue;
+        }
+        const next = row.slice();
+        next[0] = rows[at][0];
+        next[1] = rows[at][1];
+        next[2] = rows[at][2];
+        touched.push(`${rows[at][2]}  ${rows[at][3]}-${rows[at][4]} -> ${next[3]}-${next[4]}`);
+        touchedMoves.push({ name: rows[at][2], ref: f.ref, wasLo: rows[at][3], wasHi: rows[at][4],
+          nowLo: next[3], nowHi: next[4], n: f.n, basis: f.basis || "asking" });
+        rows[at] = next; wrote++;
       }
-      row[0] = rows[at][0];
-      row[1] = rows[at][1];
-      touched.push(`${rows[at][2]}  ${rows[at][3]}-${rows[at][4]} -> ${row[3]}-${row[4]}`);
-      touchedMoves.push({ name: rows[at][2], ref: f.ref, wasLo: rows[at][3], wasHi: rows[at][4],
-        nowLo: row[3], nowHi: row[4], n: f.n, basis: f.basis || "asking" });
-      rows[at] = row; updated++;
+      if (wrote) updated++;
     }
   }
   /* ---- the circuit breaker ------------------------------------------
@@ -466,19 +507,29 @@ if (has("merge")) {
   for (const m of bookMoves) {
     if (m.was > 0) moves.push({ name: m.name, r: m.now / m.was, was: m.was, now: m.now });
   }
-  const wild3 = moves.filter(m => m.r >= 3 || m.r <= 1 / 3);
-  const big   = moves.filter(m => m.r >= 1.6 || m.r <= 1 / 1.6);
-  const bigShare = moves.length ? big.length / moves.length : 0;
+  /* Sibling rows of the same item move together now. Count the item once,
+     or one Legion rewrite looks like two and trips the share test. */
+  const seenMove = new Set();
+  const uniqMoves = [];
+  for (const m of moves) {
+    const k = String(m.name || "").toLowerCase();
+    if (seenMove.has(k)) continue;
+    seenMove.add(k);
+    uniqMoves.push(m);
+  }
+  const wild3 = uniqMoves.filter(m => m.r >= 3 || m.r <= 1 / 3);
+  const big   = uniqMoves.filter(m => m.r >= 1.6 || m.r <= 1 / 1.6);
+  const bigShare = uniqMoves.length ? big.length / uniqMoves.length : 0;
   const halts = [];
   if (wild3.length) halts.push(`${wild3.length} row(s) moved more than 3x`);
-  if (moves.length >= 20 && bigShare > 0.1 && big.length > 5)
-    halts.push(`${big.length} of ${moves.length} rewrites (${Math.round(bigShare * 100)}%) moved more than 60%`);
+  if (uniqMoves.length >= 20 && bigShare > 0.1 && big.length > 5)
+    halts.push(`${big.length} of ${uniqMoves.length} rewrites (${Math.round(bigShare * 100)}%) moved more than 60%`);
   if (rows.length < pj.rows.length) halts.push(`the book would SHRINK, ${pj.rows.length} rows to ${rows.length}`);
   if (halts.length && !has("force")) {
     console.error("\n  MERGE STOPPED. This run does not look like a price update:");
     halts.forEach(h => console.error("    - " + h));
     console.error("\n  The biggest movers:");
-    moves.sort((a, b) => Math.abs(Math.log(b.r)) - Math.abs(Math.log(a.r))).slice(0, 12)
+    uniqMoves.sort((a, b) => Math.abs(Math.log(b.r)) - Math.abs(Math.log(a.r))).slice(0, 12)
       .forEach(m => console.error(`    ${m.name}  $${Math.round(m.was)} -> $${Math.round(m.now)}  (${m.r.toFixed(2)}x)`));
     console.error("\n  Nothing was written. Read the rows above; --force merges anyway.\n");
     process.exit(2);
@@ -667,8 +718,17 @@ if (has("merge")) {
 const seed = JSON.parse(readFileSync(SEED, "utf8"));
 let targets = seed.rows.slice();
 const ref = arg("ref", ""), only = arg("only", ""), limit = Number(arg("limit", 0));
+const matchArg = arg("match", "");
+const matchNames = typeof matchArg === "string" && matchArg
+  ? matchArg.split(/[|,]/).map(s => s.trim().toLowerCase()).filter(Boolean) : [];
 if (typeof ref  === "string" && ref)  targets = targets.filter(t => t.ref === ref);
 if (typeof only === "string" && only) targets = targets.filter(t => t.name.toLowerCase().includes(only.toLowerCase()));
+if (matchNames.length) {
+  targets = targets.filter(t => matchNames.includes(String(t.name || "").toLowerCase()));
+  const hit = new Set(targets.map(t => String(t.name || "").toLowerCase()));
+  const missed = matchNames.filter(n => !hit.has(n));
+  if (missed.length) console.error("  --match found no seed row for: " + missed.join(", "));
+}
 const key = (t) => t.ref + "|" + t.name;
 
 /* ---- what still needs pricing -------------------------------------------
@@ -772,7 +832,9 @@ const needsPricing = (t) => {
   if (!STALE_DAYS && dueForEvent(t.ref) && age >= 21) return true;
   return age >= want;
 };
-let todo = targets.filter(needsPricing);
+/* A named --match list is a deliberate re-price. Today's finding is still
+   fresh, and the ordinary queue would skip it. */
+let todo = matchNames.length ? targets.slice() : targets.filter(needsPricing);
 /* KEEPING THE BOOK TRUE COMES BEFORE MAKING IT BIGGER.
 
    This used to be one queue sorted oldest-first, and ageOf() returns
@@ -1123,7 +1185,9 @@ for (let i = 0; i < todo.length; i++) {
        same expression here - imported, not copied - means a harvest run
        gets it right today rather than after a deploy, and the two can
        never drift apart. */
+    if (c.fit === "part" || c.fit === "lot" || c.fit === "wrong") return false;
     if (ELEC_PART.test(String(c.what || ""))) return false;
+    if (soldTitleNoise(c.what, t.name)) return false;
     const k = Math.round(c.price) + "|" + String(c.where || "").toLowerCase() + "|" + String(c.what || "").slice(0, 40).toLowerCase();
     if (seen.has(k)) return false; seen.add(k); return true; });
   const ps = uniq.map(c => Math.round(Number(c.price))).filter(n => n > 0).sort((a, b) => a - b);
@@ -1187,6 +1251,7 @@ for (let i = 0; i < todo.length; i++) {
     band: B.use, kit: B.kit, bare: B.bareOnly,
     lo: pct(usedPs, 0.25), hi: pct(usedPs, 0.75), med: pct(usedPs, 0.5),
     conf,
+    samples: sampleList(used),
     date: today(),
     src: "https://www.ebay.com/sch/i.html?_nkw=" + encodeURIComponent(t.name) + "&LH_Sold=1&LH_Complete=1",
     note: (B.use === "kit" ? "complete kits only - " : "")
