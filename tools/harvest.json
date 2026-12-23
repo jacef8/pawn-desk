@@ -2622,7 +2622,7 @@
    "ref": "e5",
    "name": "PlayStation 5 disc",
    "alias": "",
-   "n": 7,
+   "n": 0,
    "seen": 7,
    "sold": 7,
    "basis": "sold",
@@ -2658,7 +2658,8 @@
    ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20disc&LH_Sold=1&LH_Complete=1",
-   "note": "7 eBay sales in the last 90 days"
+   "note": "held: used band sat at or above new retail; book put back to the September row",
+   "heldRetail": true
   },
   "e5|PlayStation 5 digital": {
    "ref": "e5",
@@ -2675,7 +2676,7 @@
    "ref": "e5",
    "name": "PlayStation 5 Slim",
    "alias": "",
-   "n": 15,
+   "n": 0,
    "seen": 15,
    "sold": 15,
    "basis": "sold",
@@ -2711,7 +2712,8 @@
    ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20Slim&LH_Sold=1&LH_Complete=1",
-   "note": "15 eBay sales in the last 90 days"
+   "note": "held: used band sat at or above new retail; book put back to the September row",
+   "heldRetail": true
   },
   "e5|PlayStation 4 Pro": {
    "wild": false,
@@ -2766,7 +2768,7 @@
    "ref": "e5",
    "name": "Xbox Series X",
    "alias": "",
-   "n": 21,
+   "n": 0,
    "seen": 21,
    "sold": 21,
    "basis": "sold",
@@ -2802,7 +2804,8 @@
    ],
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20X&LH_Sold=1&LH_Complete=1",
-   "note": "21 eBay sales in the last 90 days"
+   "note": "held: used band sat at or above new retail; book put back to the September row",
+   "heldRetail": true
   },
   "e5|Xbox Series S": {
    "wild": false,
@@ -3017,7 +3020,7 @@
    "ref": "e6",
    "name": "JBL Flip 6",
    "alias": "",
-   "n": 11,
+   "n": 0,
    "seen": 11,
    "sold": 11,
    "basis": "sold",
@@ -3031,7 +3034,8 @@
    "conf": "h",
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=JBL%20Flip%206&LH_Sold=1&LH_Complete=1",
-   "note": "11 eBay sales in the last 90 days"
+   "note": "held: used band sat at or above new retail; book put back to the September row",
+   "heldRetail": true
   },
   "e6|JBL Charge 4": {
    "wild": false,
@@ -9325,7 +9329,7 @@
    "ref": "Headphones — over-ear",
    "name": "Audio-Technica ATH-M20x",
    "alias": "",
-   "n": 27,
+   "n": 0,
    "seen": 27,
    "sold": 27,
    "basis": "sold",
@@ -9339,7 +9343,8 @@
    "conf": "h",
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Audio-Technica%20ATH-M20x&LH_Sold=1&LH_Complete=1",
-   "note": "27 eBay sales in the last 90 days"
+   "note": "held: used band sat at or above new retail; book put back to the September row",
+   "heldRetail": true
   },
   "Headphones — over-ear|Audio-Technica ATH-M50x": {
    "wild": false,
@@ -9938,7 +9943,7 @@
    "ref": "Game controller",
    "name": "Nintendo Switch 2 Pro Controller",
    "alias": "",
-   "n": 9,
+   "n": 0,
    "seen": 9,
    "sold": 9,
    "basis": "sold",
@@ -9952,7 +9957,8 @@
    "conf": "h",
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Nintendo%20Switch%202%20Pro%20Controller&LH_Sold=1&LH_Complete=1",
-   "note": "9 eBay sales in the last 90 days"
+   "note": "held: used band sat at or above new retail; book put back to the September row",
+   "heldRetail": true
   },
   "Game controller|Nintendo Switch Pro Controller": {
    "wild": false,
@@ -13068,7 +13074,7 @@
    "ref": "Handheld game console",
    "name": "Asus ROG Ally",
    "alias": "",
-   "n": 11,
+   "n": 0,
    "seen": 11,
    "sold": 11,
    "basis": "sold",
@@ -13082,7 +13088,8 @@
    "conf": "h",
    "date": "2026-12-23",
    "src": "https://www.ebay.com/sch/i.html?_nkw=Asus%20ROG%20Ally&LH_Sold=1&LH_Complete=1",
-   "note": "11 eBay sales in the last 90 days"
+   "note": "held: used band sat at or above new retail; book put back to the September row",
+   "heldRetail": true
   },
   "Handheld game console|Lenovo Legion Go": {
    "wild": false,

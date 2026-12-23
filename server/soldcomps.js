@@ -52,6 +52,11 @@ export async function soldCompsFetch({ q, limit, kind, env, signal }) {
   const u = new URL(BASE + "/v1/scrape");
   u.searchParams.set("keyword", query);
   u.searchParams.set("count", String(n));
+  /* SoldComps documents conditionId on /v1/scrape, joined with | .
+     Same used set as the post-filter below. The sandbox accepts the
+     filter and does not apply it, and a seller can still mark a sealed
+     box as used, so the conditionId check and the title filter stay. */
+  u.searchParams.set("conditionId", [...USED_IDS].join("|"));
 
   const r = await fetch(u, { headers: { authorization: "Bearer " + key, accept: "application/json" }, signal });
   if (r.status === 401 || r.status === 403)

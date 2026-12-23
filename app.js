@@ -11281,10 +11281,10 @@ let MODEL_PRICES=[
  ["e10","e4","Galaxy S25",380,470,"m","2026-09-19","https://swappa.com/prices/samsung-galaxy-s25","256GB adds about $80"],
  ["e11","e3","iPad 9th gen",140,185,"m","2026-09-19","https://swappa.com/prices/apple-ipad-9th-gen","Cheap refurbs cap it"],
  ["e12","e3","iPad 10th gen",220,300,"m","2026-09-19","https://swappa.com/prices/apple-ipad-10th-gen","Cheap refurbs drag it down"],
- ["e13","e5","PlayStation 5 (disc)",515,600,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20disc&LH_Sold=1&LH_Complete=1","7 eBay sales in the last 90 days",""],
+ ["e13","e5","PlayStation 5 (disc)",370,460,"h","2026-09-19","https://www.pricecharting.com/game/playstation-5/playstation-5-console-disc-version","Slim about $40 over original"],
  ["e14","e5","PlayStation 5 digital",329,430,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20digital&LH_Sold=1&LH_Complete=1","14 eBay sales in the last 90 days",""],
  ["e15","e5a","PlayStation 4",90,140,"h","2026-09-19","https://www.pricecharting.com/console/playstation-4?genre-name=systems","PS4 Pro runs $150–200"],
- ["e16","e5","Xbox Series X",600,730,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20X&LH_Sold=1&LH_Complete=1","21 eBay sales in the last 90 days",""],
+ ["e16","e5","Xbox Series X",470,560,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20X&LH_Sold=1&LH_Complete=1","23 eBay sales in the last 90 days",""],
  ["e17","e5","Xbox Series S",330,475,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Xbox%20Series%20S&LH_Sold=1&LH_Complete=1","21 eBay sales in the last 90 days",""],
  ["e18","e5a","Xbox One S / One X",100,170,"m","2026-09-19","https://www.pricecharting.com/console/xbox-one?genre-name=systems","One X $140–180"],
  ["e19","e5","Nintendo Switch OLED",160,200,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Nintendo%20Switch%20OLED&LH_Sold=1&LH_Complete=1","24 eBay sales in the last 90 days",""],
@@ -11314,8 +11314,8 @@ let MODEL_PRICES=[
  ["f12","Golf cart","EZGO TXT",3300,5000,"m","2026-09-19","https://golfcartsearch.com/golf-cart-value-calculator/ezgo/txt","Battery age, lift and seats"],
  ["f13","Golf cart","Yamaha Drive2",4500,6800,"m","2026-09-19","https://golfcartsearch.com/golf-cart-value-calculator/yamaha/drive","Gas QuieTech and lithium bring more"],
  ["h2","e3","Samsung Galaxy Tab A8",55,130,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Samsung%20Galaxy%20Tab%20A8&LH_Sold=1&LH_Complete=1","12 eBay sales in the last 90 days",""],
- ["h4","e5","PlayStation 5 disc",515,600,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20disc&LH_Sold=1&LH_Complete=1","7 eBay sales in the last 90 days",""],
- ["h7","e5","PlayStation 5 Slim",600,650,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20Slim&LH_Sold=1&LH_Complete=1","15 eBay sales in the last 90 days",""],
+ ["h4","e5","PlayStation 5 disc",400,449,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20disc&LH_Sold=1&LH_Complete=1","16 eBay sales in the last 90 days",""],
+ ["h7","e5","PlayStation 5 Slim",360,462,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%205%20Slim&LH_Sold=1&LH_Complete=1","17 eBay sales in the last 90 days",""],
  ["h9","e5a","PlayStation 4 Pro",150,200,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%204%20Pro&LH_Sold=1&LH_Complete=1","22 eBay sales in the last 90 days",""],
  ["h11","e5a","PlayStation 4 Slim",100,130,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=PlayStation%204%20Slim&LH_Sold=1&LH_Complete=1","30 eBay sales in the last 90 days",""],
  ["h14","Headphones — over-ear","Sony WH-1000XM4",74,215,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Sony%20WH-1000XM4&LH_Sold=1&LH_Complete=1","20 eBay sales in the last 90 days",""],
@@ -11341,7 +11341,7 @@ let MODEL_PRICES=[
  ["h54","Headphones — over-ear","Sennheiser HD 450BT",30,47,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Sennheiser%20HD%20450BT&LH_Sold=1&LH_Complete=1","19 eBay sales in the last 90 days",""],
  ["h56","Headphones — over-ear","Sennheiser Momentum 4",83,110,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Sennheiser%20Momentum%204&LH_Sold=1&LH_Complete=1","16 eBay sales in the last 90 days",""],
  ["h58","Headphones — over-ear","Audio-Technica ATH-M50x",53,85,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Audio-Technica%20ATH-M50x&LH_Sold=1&LH_Complete=1","22 eBay sales in the last 90 days",""],
- ["h60","Headphones — over-ear","Audio-Technica ATH-M20x",35,65,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Audio-Technica%20ATH-M20x&LH_Sold=1&LH_Complete=1","27 eBay sales in the last 90 days",""],
+ ["h60","Headphones — over-ear","Audio-Technica ATH-M20x",28,40,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=Audio-Technica%20ATH-M20x&LH_Sold=1&LH_Complete=1","20 eBay sales in the last 90 days",""],
  ["h62","Headphones — over-ear","JBL Tune 760NC",25,36,"m","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Tune%20760NC&LH_Sold=1&LH_Complete=1","5 eBay sales in the last 90 days",""],
  ["h64","Headphones — over-ear","JBL Live 660NC",20,39,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Live%20660NC&LH_Sold=1&LH_Complete=1","28 eBay sales in the last 90 days",""],
  ["h66","Headphones — over-ear","Skullcandy Crusher Evo",50,81,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Skullcandy%20Crusher%20Evo&LH_Sold=1&LH_Complete=1","15 eBay sales in the last 90 days",""],
@@ -11373,7 +11373,7 @@ let MODEL_PRICES=[
  ["h118","Game controller","Sony DualShock 4",20,40,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Sony%20DualShock%204&LH_Sold=1&LH_Complete=1","33 eBay sales in the last 90 days",""],
  ["h120","Game controller","Nintendo Switch Pro Controller",21,50,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Nintendo%20Switch%20Pro%20Controller&LH_Sold=1&LH_Complete=1","15 eBay sales in the last 90 days",""],
  ["h122","Game controller","Nintendo Joy-Con pair",25,35,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Nintendo%20Joy-Con%20pair&LH_Sold=1&LH_Complete=1","13 eBay sales in the last 90 days",""],
- ["h124","Game controller","Nintendo Switch 2 Pro Controller",55,110,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Nintendo%20Switch%202%20Pro%20Controller&LH_Sold=1&LH_Complete=1","9 eBay sales in the last 90 days",""],
+ ["h124","Game controller","Nintendo Switch 2 Pro Controller",25,60,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=Nintendo%20Switch%202%20Pro%20Controller&LH_Sold=1&LH_Complete=1","6 eBay sales in the last 90 days","switch 2 pro controller nintendo"],
  ["h126","Game controller","8BitDo Pro 2",20,40,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=8BitDo%20Pro%202&LH_Sold=1&LH_Complete=1","17 eBay sales in the last 90 days",""],
  ["h128","Game controller","8BitDo Ultimate",20,38,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=8BitDo%20Ultimate&LH_Sold=1&LH_Complete=1","20 eBay sales in the last 90 days",""],
  ["h130","Game controller","Scuf Instinct Pro",37,93,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Scuf%20Instinct%20Pro&LH_Sold=1&LH_Complete=1","29 eBay sales in the last 90 days",""],
@@ -11423,7 +11423,7 @@ let MODEL_PRICES=[
  ["h222","Monitor — 27in","AOC 24G2",60,91,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=AOC%2024G2&LH_Sold=1&LH_Complete=1","24 eBay sales in the last 90 days",""],
  ["h224","Monitor — 27in","HP 24mh",50,75,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=HP%2024mh&LH_Sold=1&LH_Complete=1","15 eBay sales in the last 90 days",""],
  ["h226","e6","JBL Flip 5",29,59,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Flip%205&LH_Sold=1&LH_Complete=1","14 eBay sales in the last 90 days",""],
- ["h228","e6","JBL Flip 6",40,85,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Flip%206&LH_Sold=1&LH_Complete=1","11 eBay sales in the last 90 days",""],
+ ["h228","e6","JBL Flip 6",37,49,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Flip%206&LH_Sold=1&LH_Complete=1","9 eBay sales in the last 90 days",""],
  ["h230","e6","JBL Charge 4",45,65,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Charge%204&LH_Sold=1&LH_Complete=1","25 eBay sales in the last 90 days",""],
  ["h232","e6","JBL Charge 5",70,90,"h","2026-09-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Charge%205&LH_Sold=1&LH_Complete=1","12 eBay sales in the last 90 days",""],
  ["h234","e6","JBL Xtreme 3",40,109,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=JBL%20Xtreme%203&LH_Sold=1&LH_Complete=1","15 eBay sales in the last 90 days",""],
@@ -11694,7 +11694,6 @@ let MODEL_PRICES=[
  ["h504","Video game — Nintendo title","The Legend of Zelda Breath of the Wild",32,40,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=The%20Legend%20of%20Zelda%20Breath%20of%20the%20Wild&LH_Sold=1&LH_Complete=1","6 eBay sales in the last 90 days",""],
  ["h506","Smartwatch — Apple / Galaxy","Apple Watch SE 2nd generation",52,69,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Apple%20Watch%20SE%202nd%20generation&LH_Sold=1&LH_Complete=1","9 eBay sales in the last 90 days",""],
  ["h509","Smartwatch — Apple / Galaxy","Apple Watch Series 9",61,100,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Apple%20Watch%20Series%209&LH_Sold=1&LH_Complete=1","7 eBay sales in the last 90 days",""],
- ["h525","Handheld game console","Asus ROG Ally",420,700,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Asus%20ROG%20Ally&LH_Sold=1&LH_Complete=1","11 eBay sales in the last 90 days",""],
  ["h527","Handheld game console","Lenovo Legion Go",380,550,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Lenovo%20Legion%20Go&LH_Sold=1&LH_Complete=1","8 eBay sales in the last 90 days",""],
  ["h541","Video game — current title","Mortal Kombat 1",9,16,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Mortal%20Kombat%201&LH_Sold=1&LH_Complete=1","11 eBay sales in the last 90 days",""],
  ["h543","e6","Sonos Roam",49,95,"h","2026-12-23","https://www.ebay.com/sch/i.html?_nkw=Sonos%20Roam&LH_Sold=1&LH_Complete=1","27 eBay sales in the last 90 days",""]
@@ -12537,7 +12536,7 @@ function say(msg,kind){
       String(msg||"").length>54?4600:3000);
   }catch(e){}
 }
-const APP_BUILD="1223.2206";
+const APP_BUILD="1223.2212";
 let BUILD=APP_BUILD;
 async function readBuild(){
   try{

@@ -2,6 +2,8 @@
 
 519 rows → **560**. 41 added, 230 rewritten, 29 held back as wild, 69 held back as mixed searches, 666 too thin.
 
+After that merge, these used bands sat at or above the new price and were put back to `main`, or dropped if the row was new: PlayStation 5 (disc) and PlayStation 5 disc, PlayStation 5 Slim, Xbox Series X, Nintendo Switch 2 Pro Controller, JBL Flip 6, Audio-Technica ATH-M20x, and the added Asus ROG Ally row. The book is 559 rows. The harvest findings for those names are held so a re-merge does not write the high bands back.
+
 > These are **asking** prices unless a row says otherwise — eBay has not
 > granted Marketplace Insights. Asks read high.
 
