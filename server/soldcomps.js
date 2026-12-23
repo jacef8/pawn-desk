@@ -89,7 +89,9 @@ export async function soldCompsFetch({ q, limit, kind, env, signal }) {
       what: it.title || "",
       where: "eBay",
       basis: "sold",
-      fit: fitOf(it.title, wanted, kinds),
+      /* Same fourth argument eBay's own path passes: the query is the
+         model name, and without it Flex-M walks into a Flex median. */
+      fit: fitOf(it.title, wanted, kinds, query),
       cond: it.condition || "",
       when,
       /* Haggled down and accepted - the truest number in the set, because

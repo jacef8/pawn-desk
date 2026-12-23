@@ -112,6 +112,8 @@ for (let i = 0; i < todo.length; i++) {
   const t = todo[i];
   let out = null;
   try {
+    /* kind stays empty: the book row's name is the query, and soldCompsFetch
+       now passes that name into fitOf so Flex-M cannot price a Flex. */
     out = await soldCompsFetch({ q: t.name, limit: 40, kind: "", env: process.env });
     spent++;
   } catch (e) {

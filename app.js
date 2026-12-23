@@ -6791,9 +6791,27 @@ async function harvWake(on){
     else if(!on&&harvLock){ await harvLock.release(); harvLock=null; }
   }catch(e){ harvLock=null; }
 }
+async function harvSoldReady(){
+  /* /limits is free and names the door. If SoldComps is not that door,
+     a harvest that carries on will either spend Anthropic money on a
+     search that invents sales, or fill the book with asking prices. */
+  try{
+    const j=await pdLimits();
+    return !!(j&&j.ebay&&j.ebay.soldSource==="soldcomps");
+  }catch(e){ return false; }
+}
 async function harvRun(ref,count){
-  if(harvBusy||!CAP.sample)return;
+  if(harvBusy)return;
+  if(!pdServer()){
+    st.harvErr="Set the service address and token under Setup first. Sold prices come from there.";
+    render(); return;
+  }
   harvBusy=true; harvStop=false; st.harvErr=""; harvWake(true); render();
+  if(!await harvSoldReady()){
+    harvBusy=false; harvWake(false);
+    st.harvErr="SoldComps is not answering on the service. Check SOLDCOMPS_KEY on Railway, then look at /limits: soldSource should read soldcomps. Nothing was searched.";
+    render(); return;
+  }
   let seed;
   try{ seed=await harvLoadSeed(); }
   catch(e){ harvBusy=false; st.harvErr="Could not load the target list."; render(); return; }
@@ -6802,50 +6820,49 @@ async function harvRun(ref,count){
   if(ref)todo=todo.filter(t=>t.ref===ref);
   todo=harvOrder(todo);
   if(count>0)todo=todo.slice(0,count);
-  const pass1={where:"eBay",say:"completed, sold eBay listings - the price it actually went for, not what it was listed at"};
-  const pass2={where:"Shopping",say:"used-condition listings currently for sale on Google Shopping and the marketplaces"};
   for(let i=0;i<todo.length;i++){
     if(harvStop)break;
     const t=todo[i];
     harvNow=`${i+1} of ${todo.length} — ${t.name}`;
     const el=document.getElementById("harvNow"); if(el)el.textContent=harvNow; else render();
     let comps=[], from="";
-    /* ASK THE SERVICE FOR REAL SOLD PRICES BEFORE PAYING A MODEL TO SEARCH.
-       This loop has always gone straight to Claude with web search, two
-       passes a target, and taken whatever came back - the first pass even
-       ASKS for "completed, sold eBay listings", which is a search engine
-       being asked for sold data it cannot see. Every figure it has ever
-       produced is an asking price wearing the word sold, and the day a
-       model was handed an eBay login wall it invented a Ruger LCP at $350.
+    /* SOLDCOMPS, AND NOTHING ELSE.
+       This loop used to ask /ebay and, when that came back thin or asking,
+       fall through to Claude with web search. The first of those two
+       searches asks in so many words for "completed, sold eBay listings".
+       A search engine cannot see sold listings, so the model filled the
+       gap: a Ruger LCP at $350 off a login wall, with a date. He is paying
+       for SoldComps. A harvest that spends Anthropic money to invent a
+       worse number is the wrong way round.
 
-       Meanwhile /ebay now answers with SoldComps, which is bought and paid
-       for and returns what things actually SOLD for. /limits says
-       soldSource "soldcomps" and sold true. It costs no Anthropic money at
-       all, so it is both the cheaper call and the better evidence, and it
-       was sitting unused while this spent a dollar a dozen rows.
-
-       So it goes first. The searches below stay, for everything eBay has
-       no sold record of, and what came from where is written on the row. */
-    if(!harvBlind(t.ref,t.name)){
-      try{
-        const j=await pdEbayComps(t.name);
-        const sold=j&&j.basis==="sold";
-        const got=((j&&j.comps)||[]).map(c=>({price:Math.round(Number(c.price)||0),
-          where:EBAY_SOURCE_NAME[String(j.source||"")]||"eBay",
-          basis:sold?"sold":"asking"})).filter(c=>c.price>0);
-        /* FOUR, THE SAME FLOOR THE GUN READER USES. Three sales is not a
-           market, and the band below cuts the top and bottom quarter off
-           whatever it is given - on two listings that is both of them. */
-        if(got.length>=4&&sold){ comps=got; from=got[0].where; }
-      }catch(e){}
+       Guns and anything on wheels stay off this path entirely. eBay does
+       not sell them, SoldComps has nothing real on them, and a web search
+       for a Glock comes back as holsters. */
+    if(harvBlind(t.ref,t.name)){
+      done[harvKey(t)]={ts:Date.now(),ref:t.ref,name:t.name,n:0,date:todayStr(),
+        note:"eBay cannot sell this, so SoldComps has no sales of it either. Not searched."};
+      harvSave(); render();
+      continue;
     }
-    for(const p of [pass1,pass2]){
-      if(comps.length>=4)break;
-      if(harvStop)break;
-      try{ const d=await CAP.sample.json(findPrompt(t.name,p),{search:true});
-           comps=comps.concat(((d&&d.comps)||[]).filter(c=>c&&Number(c.price)>0)); }
-      catch(e){}
-      if(comps.length>=8)break;
+    try{
+      const j=await pdEbayComps(t.name,null,{via:"soldcomps",kind:t.name});
+      const sold=j&&j.basis==="sold";
+      const got=((j&&j.comps)||[]).map(c=>({price:Math.round(Number(c.price)||0),
+        where:EBAY_SOURCE_NAME[String(j.source||"")]||"eBay",
+        basis:sold?"sold":"asking"})).filter(c=>c.price>0);
+      /* FOUR, THE SAME FLOOR THE GUN READER USES. Three sales is not a
+         market, and the band below cuts the top and bottom quarter off
+         whatever it is given - on two listings that is both of them. */
+      if(got.length>=4&&sold){ comps=got; from=got[0].where; }
+    }catch(e){
+      const code=String((e&&e.code)||e||"");
+      if(/no_soldcomps_key|soldcomps_auth|soldcomps_quota/.test(code)){
+        harvStop=true;
+        st.harvErr=code==="soldcomps_quota"
+          ?"The SoldComps month is spent. What was already priced is kept; the rest can wait."
+          :"SoldComps refused the key. Check SOLDCOMPS_KEY on Railway. Nothing else was searched.";
+        break;
+      }
     }
     const seen={};
     const uniq=comps.filter(c=>{ const k=Math.round(c.price)+"|"+String(c.where||"").toLowerCase();
@@ -6939,22 +6956,33 @@ async function harvLive(){
     return mpOk(j&&j.rows)?j.rows:null;
   }catch(e){ return null; }
 }
+function harvRowAt(rows,ref,name){
+  const n=String(name||"").toLowerCase();
+  const exact=rows.findIndex(r=>String(r[1])===String(ref)&&String(r[2]).toLowerCase()===n);
+  if(exact>=0)return exact;
+  /* Folded rows carry every aisle they were filed under, joined with | .
+     A harvest finding keyed on the first of those used to miss, add a
+     second row, and leave the old date sitting in the book. */
+  const named=[];
+  for(let i=0;i<rows.length;i++) if(String(rows[i][2]).toLowerCase()===n) named.push(i);
+  if(named.length===1)return named[0];
+  return rows.findIndex(r=>String(r[1]).split("|").indexOf(String(ref))>=0&&String(r[2]).toLowerCase()===n);
+}
 function harvFile(live){
   const base=(live&&live.length>=MODEL_PRICES.length)?live:MODEL_PRICES;
   const rows=base.map(r=>r.slice());
   const started=rows.length;
-  const byName=new Map(rows.map((r,i)=>[String(r[1])+"|"+String(r[2]).toLowerCase(),i]));
   let n=0, added=0, updated=0, held=0, thin=0;
   const nextId=()=>{ let id; do{ id="h"+(++n); }while(rows.some(r=>r[0]===id)); return id; };
   for(const f of Object.values(harvAll())){
     if(!f||!f.n||f.n<4||!(f.lo>0)||!(f.hi>=f.lo)){ thin++; continue; }
     if(f.wild||f.wide){ held++; continue; }
-    const row=[null,f.ref,f.name,Math.round(f.lo),Math.round(f.hi),f.conf,f.date,
+    const row=[null,f.ref,f.name,Math.round(f.lo),Math.round(f.hi),f.conf,f.date||todayStr(),
       "https://www.ebay.com/sch/i.html?_nkw="+encodeURIComponent(f.name)+"&LH_Sold=1&LH_Complete=1",
       f.note,f.alias||""];
-    const at=byName.get(f.ref+"|"+f.name.toLowerCase());
-    if(at==null){ row[0]=nextId(); rows.push(row); byName.set(f.ref+"|"+f.name.toLowerCase(),rows.length-1); added++; }
-    else { row[0]=rows[at][0]; rows[at]=row; updated++; }
+    const at=harvRowAt(rows,f.ref,f.name);
+    if(at<0){ row[0]=nextId(); rows.push(row); added++; }
+    else { row[0]=rows[at][0]; row[1]=rows[at][1]; rows[at]=row; updated++; }
   }
   return {json:JSON.stringify({updated:todayStr(),
     note:"Resale price list. Refreshed by the weekly task; app.js carries the same rows as a fallback.",
@@ -7011,16 +7039,16 @@ function harvShareHTML(){
     Costs nothing to ask.</div>`;
 }
 function harvCardHTML(){
-  if(!CAP.sample)return "";
+  if(!pdServer()&&!CAP.sample)return "";
   const S=harvStats(), total=harvSeed?harvSeed.length:610, left=Math.max(0,total-S.done);
   const f=S.priced?harvFile():null;
   return `<div class="card"><span class="label">Build the price list</span>
     <div class="cardHint" style="margin-top:0">The tool ships knowing about ${MODEL_PRICES.length} models. This goes and prices
-      the rest &mdash; ${total} makes and models, the saws and mowers and phones and four-wheelers that actually come through a counter &mdash;
-      using the same searches the green button runs. What it finds is kept as one row a model &mdash; live on this device at once, and
-      on every other device the moment it syncs, so a price found on the phone at a yard sale is on the desk that afternoon.</div>
-    <div class="cardHint"><b style="color:var(--ink)">It costs money.</b> About two searches each, so roughly <b style="color:var(--accent)">4&cent;</b> a model
-      against your Anthropic balance &mdash; ${money(Math.round(total*0.04))} for the lot. Do a few first and look at what comes back.</div>
+      the rest &mdash; ${total} makes and models, the saws and mowers and phones that actually come through a counter &mdash;
+      from SoldComps sold prices. What it finds is kept as one row a model, live on this device at once, and
+      on every other device the moment it syncs.</div>
+    <div class="cardHint">Each lookup uses one SoldComps request from the monthly plan. Guns and anything on wheels are skipped.
+      Do a few first and look at what comes back.</div>
     <div class="cardHint">Works the same on the phone &mdash; it holds the screen awake while it runs. If it gets interrupted anyway,
       nothing is lost or paid for twice: press the button again and it carries on from where it stopped.</div>
     ${harvBusy?`<div class="tagWarn" style="background:rgba(0,217,255,.10);color:var(--ink-2)">
@@ -7350,7 +7378,7 @@ async function pdLimits(){
 let LAST_EBAY=null;
 const EBAY_SOURCE_NAME={soldcomps:"SoldComps", marketplace_insights:"eBay sold prices",
                         browse:"eBay listings"};
-async function pdEbayComps(q,signal){
+async function pdEbayComps(q,signal,opt){
   if(!pdServer())throw pdErr("no_server");
   const ctl=new AbortController();
   const stop=()=>ctl.abort();
@@ -7359,10 +7387,13 @@ async function pdEbayComps(q,signal){
      service that is not coming back, and the searches are still waiting. */
   const timer=setTimeout(stop,30000);
   let r;
+  const body={q:String(q||"").slice(0,120),limit:40};
+  if(opt&&opt.kind)body.kind=String(opt.kind).slice(0,80);
+  if(opt&&opt.via)body.via=String(opt.via);
   try{
     r=await fetch(pdBase()+"/ebay",{method:"POST",
       headers:{"content-type":"application/json","x-pawn-token":pdToken()},
-      body:JSON.stringify({q:String(q||"").slice(0,120),limit:40}),signal:ctl.signal});
+      body:JSON.stringify(body),signal:ctl.signal});
   }catch(e){ throw pdErr("upstream_error"); }
   finally{ clearTimeout(timer); if(signal)signal.removeEventListener("abort",stop); }
   let j=null; try{ j=await r.json(); }catch(e){}
@@ -12372,7 +12403,7 @@ function say(msg,kind){
       String(msg||"").length>54?4600:3000);
   }catch(e){}
 }
-const APP_BUILD="1105.1350";
+const APP_BUILD="1223.0319";
 let BUILD=APP_BUILD;
 async function readBuild(){
   try{
@@ -12558,12 +12589,19 @@ function marketNow(){
   /* Nothing in the list the tool shipped with? Then whatever the harvest
      found for this model, which is a real range off real listings and is
      usually the only thing that knows about it at all. */
-  if(!r){ const h=harvFind(curItemRef(),[st.brandTyped,st.model,st.detail].join(" ")); if(h)return h; }
-  if(!r)return null;
+  const h=harvFind(curItemRef(),[st.brandTyped,st.model,st.detail].join(" "));
+  if(!r){ if(h)return h; return null; }
   const age=daysOld(r[6]);
   /* The counter's own figures for this exact model, off the master sheet,
      stand in front of the published ones. */
   const mine=st.modelVals&&st.modelVals[r[0]];
+  /* A STALE BOOK ROW USED TO WIN BY EXISTING.
+     marketNow matched prices.json first and only asked the harvest when
+     nothing matched. Past MP_STALE_DAYS the book figure is still a match,
+     so a harvest run this week never got a look in, and the counter kept
+     lending off a September sale. A fresher harvest finding beats a stale
+     book row. A figure he typed himself still stands in front of both. */
+  if(!mine&&age>MP_STALE_DAYS&&h&&daysOld(h.date)<age)return h;
   const lo=(mine&&mine.lo>0)?Math.round(mine.lo):r[3];
   const hi=(mine&&mine.hi>0)?Math.round(mine.hi):r[4];
   return {kind:"list",lo,hi,mid:Math.round((lo+hi)/2/5)*5,name:r[2],conf:mine?"h":r[5],

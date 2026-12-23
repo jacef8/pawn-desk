@@ -388,8 +388,8 @@ console.log("\n  the money path refuses an unbounded run");
 
   /* and the free path must not have been dragged into the gate */
   const free = run(["--limit", "3"]);
-  ok(free.code === 0 && /nothing - eBay's API is free/.test(free.out),
-     "the eBay path still needs no flags and costs nothing");
+  ok(free.code === 0 && /SoldComps quota/.test(free.out),
+     "the eBay path still needs no flags; the cost is SoldComps quota");
 
   /* AND THE FREE PATH IS NOT ACTUALLY FREE.
      eBay's API costs nothing, but every lookup goes through SoldComps -
@@ -621,6 +621,44 @@ console.log("\n  the harvester reads the desk's blind list rather than keeping i
      "  and firearms stay blind whatever app.js says");
 }
 
+
+/* A FRESH SOLD MERGE HAS TO MOVE THE DATE, OR THE DESK TREATS IT AS STALE.
+   MP_STALE_DAYS is 45. A merge that rewrites the band and leaves September
+   on the row is a harvest that never happened, as far as the counter is
+   concerned. The finding's date is what goes on the row. */
+console.log("\n  a merge writes the finding's date onto the row");
+{
+  /* A unique name, not Switch Lite: that one is three source rows folded
+     at read time, and a finding keyed on e5 updates one of the three. */
+  const row = pj.rows.find((r) => r[2] === "Stihl MS 170")
+    || pj.rows.find((r) => pj.rows.filter((x) => x[2] === r[2]).length === 1);
+  const today = new Date().toISOString().slice(0, 10);
+  const ref = String(row[1]).split("|")[0];
+  const tmp = join(TMP, "dated.json");
+  writeFileSync(tmp, JSON.stringify({ found: {
+    [ref + "|" + row[2]]: { id: row[0], ref, name: row[2],
+      lo: row[3], hi: row[4], n: 12, conf: "h", date: today,
+      basis: "sold", src: "https://www.ebay.com", note: "12 eBay sales in the last 90 days" },
+  }}));
+  r = run(tmp);
+  ok(r.code === 0, "a same-band sold merge goes through — exit " + r.code);
+  const after = JSON.parse(readFileSync(PRICES, "utf8"));
+  const hit = after.rows.find((x) => x[0] === row[0])
+    || after.rows.find((x) => x[2] === row[2] && x[6] === today);
+  ok(hit && hit[6] === today, `  ${row[2]} is dated ${hit && hit[6]}, not ${row[6]}`);
+  ok(after.rows.filter((x) => x[2] === row[2]).length === pj.rows.filter((x) => x[2] === row[2]).length,
+     "  and the merge updated the existing row rather than adding a second one");
+  restore(); restoreReport();
+}
+
+console.log("\n  the harvest asks SoldComps, and stops if the key is missing");
+{
+  const harv = readFileSync(join(ROOT, "tools/harvest.js"), "utf8");
+  ok(/via:\s*"soldcomps"/.test(harv), "lookups ask for SoldComps only, not the asking-price fallback");
+  ok(/soldSource !== "soldcomps"/.test(harv), "  and --go reads /limits before spending a lookup");
+  ok(/Claude web search was not used as a stand-in/.test(harv),
+     "  a missing key is a stop, not a quiet fall-through to web search");
+}
 
 /* TWO COPIES OF THE PRICE BOOK, AND THEY HAD DRIFTED 171 ROWS APART.
    prices.json is fetched on every load; app.js carries the same rows as
