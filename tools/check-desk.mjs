@@ -102,6 +102,91 @@ console.log("\n  desktop fresh comps");
   await page.close();
 }
 
+console.log("\n  firearm comps");
+{
+  const { page, errs } = await open({ width: 1280, height: 800 });
+  await page.fill("#q", "Ruger 10/22");
+  await page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await page.locator("[data-pick]").first().click();
+  await page.click('[data-cond="good"]');
+  await page.click('[data-comp="complete"]');
+  const name = await page.locator("#pickedName").innerText();
+  ok(/10\/22/.test(name), "Ruger 10/22 is the picked item — " + name);
+  ok(await page.locator("#liveBtn").count() === 0, "a firearm does not offer the eBay comps button");
+  const banner = await page.locator("#srcBanner").innerText();
+  ok(!/Click below to pull real eBay sold prices/.test(banner),
+     "the firearm banner does not tell the clerk to pull eBay sold prices — " + banner);
+  ok(/GunBroker/.test(banner) && /GunWatcher/.test(banner),
+     "the firearm banner names GunBroker and GunWatcher — " + banner);
+  const card = await page.locator(".itemCard").innerText();
+  ok(!/buttons above/i.test(card), "the firearm card does not point at buttons that are above — " + card);
+  ok(await page.locator("#gunBrokerBtn").count() === 1, "GunBroker is on the firearm card");
+  ok(await page.locator("#gunWatcherBtn").count() === 1, "GunWatcher is on the firearm card");
+  const gb = page.locator("#gunBrokerBtn");
+  const gw = page.locator("#gunWatcherBtn");
+  const gbTarget = await gb.count() ? await gb.getAttribute("target") : "";
+  const gwTarget = await gw.count() ? await gw.getAttribute("target") : "";
+  ok(gbTarget === "_blank" && gwTarget === "_blank", "both gun buttons open a new tab");
+  const gbRel = (await gb.count() ? await gb.getAttribute("rel") : "") || "";
+  const gwRel = (await gw.count() ? await gw.getAttribute("rel") : "") || "";
+  ok(/noopener/.test(gbRel) && /noreferrer/.test(gbRel), "GunBroker uses noopener noreferrer");
+  ok(/noopener/.test(gwRel) && /noreferrer/.test(gwRel), "GunWatcher uses noopener noreferrer");
+  const gbHref = (await gb.count() ? await gb.getAttribute("href") : "") || "";
+  const gwHref = (await gw.count() ? await gw.getAttribute("href") : "") || "";
+  ok(/gunbroker\.com/.test(gbHref) && /completed/i.test(gbHref), "GunBroker href is a completed-auction search — " + gbHref);
+  ok(/Ruger/i.test(decodeURIComponent(gbHref)), "GunBroker href includes the item name — " + gbHref);
+  ok(/gunwatcher\.com/.test(gwHref), "GunWatcher href is a GunWatcher search — " + gwHref);
+  const gbBox = await gb.count() ? await gb.boundingBox() : null;
+  const gwBox = await gw.count() ? await gw.boundingBox() : null;
+  ok(gbBox && gwBox && Math.abs(gbBox.y - gwBox.y) < 4, "GunBroker and GunWatcher sit side by side");
+  ok(gbBox && gwBox && gbBox.x < gwBox.x, "GunBroker is the left-hand gun button");
+  const fit = await page.evaluate(() => {
+    const need = ["#q", "#gunBrokerBtn", "#gunWatcherBtn", '[data-cond="good"]', "#suggested", "#logDeal"];
+    const missing = [];
+    for (const s of need) {
+      const el = document.querySelector(s);
+      if (!el) { missing.push(s + " missing"); continue; }
+      const r = el.getBoundingClientRect();
+      if (r.bottom > window.innerHeight + 1 || r.top < 0) missing.push(s + " @" + Math.round(r.top) + "-" + Math.round(r.bottom));
+    }
+    return {
+      missing,
+      pageScroll: document.documentElement.scrollHeight - document.documentElement.clientHeight,
+      side: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+  });
+  ok(fit.missing.length === 0, "firearm Price controls sit in 1280×800 — " + (fit.missing.join(", ") || "all visible"));
+  ok(fit.pageScroll <= 1, "firearm Price does not scroll the page — extra " + fit.pageScroll + "px");
+  ok(fit.side <= 1, "firearm Price has no side-scroll — extra " + fit.side + "px");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: ART + "/desk-price-ruger-1022.png", fullPage: false });
+  await page.fill("#model", "Takedown");
+  await page.waitForTimeout(200);
+  const gbHref2 = (await page.locator("#gunBrokerBtn").count() ? await page.locator("#gunBrokerBtn").getAttribute("href") : "") || "";
+  const gwHref2 = (await page.locator("#gunWatcherBtn").count() ? await page.locator("#gunWatcherBtn").getAttribute("href") : "") || "";
+  ok(/Takedown/i.test(decodeURIComponent(gbHref2)), "typing a model updates the GunBroker search — " + gbHref2);
+  ok(/Takedown/i.test(decodeURIComponent(gwHref2.replace(/\+/g, " "))), "typing a model updates the GunWatcher search — " + gwHref2);
+  ok(errs.length === 0, "no errors on the firearm screen — " + (errs[0] || "none"));
+  await page.close();
+}
+
+console.log("\n  other eBay-blind items");
+{
+  const { page, errs } = await open({ width: 1280, height: 800 });
+  await page.fill("#q", "Television");
+  await page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await page.locator("[data-pick]").first().click();
+  const banner = await page.locator("#srcBanner").innerText();
+  ok(!/Click below to pull real eBay sold prices/.test(banner),
+     "a TV banner does not tell the clerk to pull eBay sold prices — " + banner);
+  ok(await page.locator("#liveBtn").count() === 0, "a TV does not offer the eBay comps button");
+  ok(await page.locator("#gunBrokerBtn").count() === 0, "a TV does not offer GunBroker");
+  const card = await page.locator(".itemCard").innerText();
+  ok(/Custom Resale/.test(banner + card), "a TV tells the clerk to type the resale");
+  ok(errs.length === 0, "no errors on the TV screen — " + (errs[0] || "none"));
+  await page.close();
+}
+
 console.log("\n  phone price screen");
 {
   const { page, errs } = await open({ width: 390, height: 844 });

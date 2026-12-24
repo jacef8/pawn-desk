@@ -7,7 +7,7 @@ import {
   money, quote, capWhy, freshness, pawnLadder, selectionFromHit,
   sourceBanner, offerReceipt, compsNeedCheck
 } from "./pricing.js";
-import { search, pickName, lookupQuery } from "./search.js";
+import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl } from "./search.js";
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
 import {
   loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
@@ -159,6 +159,7 @@ function emptyPickHTML() {
 function itemCardHTML(sel) {
   const fr = freshness(sel);
   const blind = ebayBlindReason(sel.catId, sel.itemId, sel.name);
+  const guns = isFirearm(sel);
   const ban = sourceBanner(sel, state.live);
   const need = compsNeedCheck(sel);
   const btnLabel = state.lookupBusy ? "Looking up…"
@@ -166,6 +167,12 @@ function itemCardHTML(sel) {
   const btnClass = need ? "btn accent" : "btn quiet";
   const note = usefulNote(sel.note);
   const lookupNote = lookupNoteText();
+  const gunBtns = guns ? `<div class="gunPair">
+      <a class="btn accent" id="gunBrokerBtn" href="${esc(gunBrokerUrl(sel))}" target="_blank" rel="noopener noreferrer">GunBroker</a>
+      <a class="btn accent" id="gunWatcherBtn" href="${esc(gunWatcherUrl(sel))}" target="_blank" rel="noopener noreferrer">GunWatcher</a>
+    </div>
+    <p class="hint">GunBroker is completed auctions. GunWatcher is sold prices.</p>` : "";
+  const blindNote = !guns && blind ? `<p class="hint warn">${esc(blind)}</p>` : "";
   return `<div class="itemCard" style="margin-top:10px">
     <div class="itemTop">
       <div>
@@ -189,9 +196,7 @@ function itemCardHTML(sel) {
         <input id="customResale" class="num" inputmode="decimal" value="${sel.customResale || ""}" placeholder="Leave blank to use the book">
       </div>
     </div>
-    ${blind
-      ? `<p class="hint warn">${esc(blind)}</p>`
-      : `<button type="button" class="${btnClass}" id="liveBtn">${btnLabel}</button>`}
+    ${guns ? gunBtns : blind ? blindNote : `<button type="button" class="${btnClass}" id="liveBtn">${btnLabel}</button>`}
     ${lookupNote ? `<p class="hint">${esc(lookupNote)}</p>` : ""}
   </div>`;
 }
