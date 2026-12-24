@@ -1,0 +1,125 @@
+#!/usr/bin/env node
+/* Unit tests for the rewritten desk: search, offer math, rates, gold melt,
+   and the storage keys that keep a device's deals and setup. */
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { BUY_DEFAULT, BUY_ITEM, CATALOG } from "../js/catalog.js";
+import { quote, buyRateFor, pawnCharge, resaleOf, freshness } from "../js/pricing.js";
+import { buildIndex, search, pickName, lookupQuery, norm } from "../js/search.js";
+import { goldOffer, meltValue, toGrams } from "../js/gold.js";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const prices = JSON.parse(readFileSync(join(ROOT, "prices.json"), "utf8"));
+
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) { pass++; console.log("  ok    " + m); } else { fail++; console.log("  FAIL  " + m); } };
+
+console.log("\n  rates that were already approved");
+ok(BUY_DEFAULT.power === 35, "outdoor power buy is 35%");
+ok(BUY_DEFAULT.elec === 30, "electronics aisle buy is 30%");
+ok(BUY_DEFAULT.guns === 55, "firearms buy is 55%");
+ok(BUY_DEFAULT.tools === 40, "tools buy is 40%");
+ok(BUY_DEFAULT.hunt === 45, "hunting buy is 45%");
+ok(BUY_DEFAULT.appl === 35, "appliances buy is 35%");
+ok(BUY_DEFAULT.fit === 28, "fitness buy is 28%");
+ok(BUY_ITEM.e4 === 30, "a phone keeps the 30% lock-risk rate");
+ok(BUY_ITEM.e1 === 45, "a TV is 45%, not the phone rate");
+ok(CATALOG.find((c) => c.id === "guns").ltv === 50, "firearm loan rate is 50%");
+ok(CATALOG.find((c) => c.id === "elec").ltv === 25, "electronics loan rate is 25%");
+ok(CATALOG.find((c) => c.id === "power").ltv === 35, "outdoor power loan rate is 35%");
+
+console.log("\n  search");
+ok(prices.rows.length === 559, "the book still has 559 rows — " + prices.rows.length);
+const idx = buildIndex(prices);
+ok(idx.length > 559, "index holds the book plus catalog and walk-in rows — " + idx.length);
+
+ok(norm("kitchen aid") === "kitchenaid", "kitchen aid reads as KitchenAid");
+ok(norm("Kitchen Aid mixer") === "kitchenaid mixer", "spaced Kitchen Aid folds before search");
+
+const ka = search("KitchenAid", idx, 8);
+ok(ka.length > 0, "KitchenAid returns a hit");
+ok(/kitchenaid|stand mixer/i.test(ka[0].name), "first KitchenAid hit is the mixer — " + ka[0].name);
+ok(pickName(ka[0]) === ka[0].name, "picking a row uses the row name, not a leftover fragment");
+ok(!/^aid\b/i.test(pickName(ka[0])), "the pick is never the leftover word Aid");
+
+const spaced = search("kitchen aid", idx, 8);
+ok(spaced.length && /kitchenaid|stand mixer/i.test(spaced[0].name),
+   "typed kitchen aid still finds the mixer — " + (spaced[0] && spaced[0].name));
+
+const gun = search("Remington 870", idx, 8);
+ok(gun.length && /870/.test(gun[0].name), "Remington 870 finds a book row — " + (gun[0] && gun[0].name));
+ok(gun[0].kind === "model", "a named gun comes from the 559-row book");
+
+const miss = search("zzzz-not-a-thing", idx, 8);
+ok(miss.length === 0, "nonsense returns no fake match");
+
+const qLookup = lookupQuery({ name: "Stand mixer — KitchenAid class", model: "" }, "kitchen aid");
+ok(qLookup === "KitchenAid stand mixer", "live lookup asks for KitchenAid stand mixer, not Aid — " + qLookup);
+
+console.log("\n  offer math");
+ok(pawnCharge(100, 25) === 25, "25% of $100 is $25");
+ok(pawnCharge(20, 25) === 5, "the $5 minimum still stands");
+ok(pawnCharge(510, 25) === 127, "the charge floors, so $127.50 never prints as $128");
+
+const rates = { buys: {}, ltvs: {}, buyFloor: 10, buyMult: 2, pawnPct: 25 };
+ok(buyRateFor("power", "p1", rates) === 35, "a chainsaw uses the 35% outdoor rate");
+ok(buyRateFor("elec", "e4", rates) === 30, "a phone uses 30%");
+ok(buyRateFor("elec", "e1", rates) === 45, "a TV uses 45%");
+ok(buyRateFor("elec", "e6", rates) === 30, "a speaker uses the 30% aisle rate");
+
+const mixer = {
+  catId: "tools", itemId: "", name: "Stand mixer — KitchenAid class",
+  value: 120, lo: 0, hi: 0, liq: "fast", cond: "good", complete: "complete", customResale: 0
+};
+const qGood = quote(mixer, rates);
+ok(qGood.resale > 0, "a catalog mixer has a resale — " + qGood.resale);
+ok(qGood.loan <= qGood.buy, "the loan never goes above the buy — loan " + qGood.loan + " buy " + qGood.buy);
+ok(qGood.buy % 5 === 0, "the buy rounds to $5 — " + qGood.buy);
+
+const qFair = quote(Object.assign({}, mixer, { cond: "fair" }), rates);
+ok(qFair.resale < qGood.resale, "Fair pays less than Good");
+const qRough = quote(Object.assign({}, mixer, { cond: "rough" }), rates);
+ok(qRough.resale < qFair.resale, "Rough pays less than Fair");
+const qLike = quote(Object.assign({}, mixer, { cond: "like" }), rates);
+ok(qLike.resale > qGood.resale, "Like New pays more than Good");
+const qMiss = quote(Object.assign({}, mixer, { complete: "missing" }), rates);
+ok(qMiss.resale < qGood.resale, "missing accessories cut the resale");
+const qUnt = quote(Object.assign({}, mixer, { complete: "untested" }), rates);
+ok(qUnt.resale < qGood.resale, "untested cuts the resale");
+
+const hand = quote(Object.assign({}, mixer, { customResale: 150, cond: "rough" }), rates);
+ok(hand.resale === 150, "a typed resale is not marked down again for condition — " + hand.resale);
+
+const bookSel = {
+  catId: "guns", itemId: "g1", name: "Remington 870 Express",
+  lo: 300, hi: 400, liq: "fast", cond: "good", complete: "complete", customResale: 0
+};
+ok(resaleOf(bookSel, rates) === 350, "a book range prices at the midpoint in Good complete — " + resaleOf(bookSel, rates));
+const qGun = quote(bookSel, rates);
+ok(qGun.loan <= qGun.buy, "gun loan stays at or under the buy");
+ok(qGun.charge === pawnCharge(qGun.loan, 25), "the ticket charge follows the loan");
+ok(qGun.day30 === qGun.loan + qGun.charge, "day 30 is loan plus one charge");
+ok(qGun.day60 === qGun.loan + qGun.charge * 2, "day 60 is loan plus two charges");
+
+const customRate = quote(mixer, Object.assign({}, rates, { buys: { tools: 20 } }));
+ok(customRate.buy <= qGood.buy, "a lower custom buy rate cannot raise the offer");
+
+ok(freshness({ date: "2026-12-20" }, "2026-12-24").id === "fresh", "a 4-day-old row is fresh");
+ok(freshness({ date: "2026-09-19" }, "2026-12-24").id === "old", "a September row is an old range");
+ok(freshness({ live: true, date: "2026-01-01" }, "2026-12-24").id === "fresh", "a live lookup is fresh");
+ok(freshness(null).id === "estimate", "no row is a book estimate");
+
+console.log("\n  gold melt");
+ok(Math.abs(toGrams(10, "dwt") - 15.5517384) < 1e-6, "10 dwt is 15.55 grams");
+const melt = meltValue(2400, "14K", 10, "g");
+const expect = (2400 / 31.1035) * 0.5833 * 10;
+ok(Math.abs(melt - expect) < 0.01, "10g 14K melt matches spot × purity × grams — " + melt.toFixed(2));
+const offer = goldOffer(2400, "14K", 10, "g", 72);
+ok(Math.abs(offer.offer - melt * 0.72) < 0.01, "default offer is 72% of melt");
+const sil = goldOffer(30, ".925", 20, "g", 72);
+ok(sil.melt > 0 && sil.offer === sil.melt * 0.72, "sterling uses .925 and 72%");
+ok(goldOffer(2400, "24K", 0, "g", 72).offer === 0, "no weight means no offer");
+
+console.log("\n  " + pass + " passed, " + fail + " failed\n");
+process.exit(fail ? 1 : 0);

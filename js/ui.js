@@ -1,0 +1,592 @@
+/* Screens for Price, Gold, Deal Log, and Setup. One workspace on Price:
+   search, condition, completeness, and the offer all sit on the same
+   page. No numbered steps. */
+
+import { CATALOG, COND, COMPLETE, BUY_DEFAULT, catById } from "./catalog.js";
+import { money, quote, capWhy, freshness, pawnLadder, selectionFromHit } from "./pricing.js";
+import { search, pickName, lookupQuery } from "./search.js";
+import { goldOffer, metalOf, r5 as goldR5 } from "./gold.js";
+import {
+  loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
+  exportBackup, importBackup, dealsCsv
+} from "./storage.js";
+import { ping, fetchSold, fetchMetals } from "./api.js";
+import { ebayBlindReason } from "./catalog.js";
+
+const $ = (id) => document.getElementById(id);
+
+export const state = {
+  tab: "price",
+  q: "",
+  hits: [],
+  sel: null,
+  mode: "loan",
+  actual: "",
+  ticket: "",
+  lookupBusy: false,
+  lookupMsg: "",
+  live: null,
+  index: [],
+  prices: { rows: [] },
+  rates: loadRates(),
+  gold: { karat: "14K", unit: "g", weight: "", spotGold: 0, spotSilver: 0, spotSrc: "", spotAt: "", editSpot: false },
+  logQ: "",
+  logKind: "all",
+  setupMsg: "",
+  conn: null
+};
+
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export function setTab(tab) {
+  state.tab = tab;
+  location.hash = tab === "price" ? "" : tab;
+  render();
+}
+
+export function render() {
+  const view = $("view");
+  if (!view) return;
+  document.querySelectorAll("[data-tab]").forEach((b) => {
+    b.classList.toggle("on", b.dataset.tab === state.tab);
+  });
+  if (state.tab === "gold") view.innerHTML = goldHTML();
+  else if (state.tab === "log") view.innerHTML = logHTML();
+  else if (state.tab === "setup") view.innerHTML = setupHTML();
+  else view.innerHTML = priceHTML();
+  wire();
+}
+
+function priceHTML() {
+  const sel = state.sel;
+  const q = sel ? quote(sel, state.rates) : null;
+  const hits = state.hits;
+  const showHits = state.q && hits.length && !(sel && pickName(sel) === state.q);
+  return `<div class="priceGrid">
+    <div class="colMain">
+      <label class="lbl" for="q">What's on the counter?</label>
+      <div class="searchWrap">
+        <input id="q" class="search" type="search" autocomplete="off" spellcheck="false"
+          placeholder="KitchenAid, Remington 870, gold chain…" value="${esc(state.q)}">
+        ${showHits ? `<div class="hits" id="hits">${hits.map(hitHTML).join("")}</div>` : ""}
+      </div>
+      ${sel && q ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
+      ${sel ? itemCardHTML(sel) : emptyPickHTML()}
+      ${sel ? condHTML(sel) : ""}
+    </div>
+    <aside class="offerCard" id="offerCard">
+      ${q ? offerHTML(sel, q) : `<div class="offerEmpty"><div class="offerKicker">Offer</div><p>Pick an item, tap condition, and the offer lands here.</p></div>`}
+    </aside>
+  </div>`;
+}
+
+function hitHTML(h) {
+  const range = h.lo && h.hi ? money(h.lo) + "–" + money(h.hi)
+    : h.value ? "~" + money(h.value) : h.catLabel;
+  return `<button type="button" class="hit" data-pick="${esc(h.id)}">
+    <span class="hitName">${esc(h.name)}</span>
+    <span class="hitMeta">${esc(h.catLabel)} · ${esc(range)}</span>
+  </button>`;
+}
+
+function emptyPickHTML() {
+  const typed = state.q.trim();
+  if (!typed) {
+    return `<div class="card quiet"><p>Type the item. Tap the match. Condition and what's with it stay on this screen.</p></div>`;
+  }
+  return `<div class="card">
+    <div class="itemName">${esc(typed)}</div>
+    <p class="hint">Not in the book. Look up sold prices, or type what it resells for.</p>
+    <div class="row">
+      <button type="button" class="btn" id="liveTyped">Live SoldComps Lookup</button>
+    </div>
+    <label class="lbl" for="manualTyped">Manual Resale $</label>
+    <input id="manualTyped" class="num" inputmode="decimal" placeholder="0">
+    <button type="button" class="btn ghost" id="useManualTyped">Use this resale</button>
+    ${state.lookupMsg ? `<p class="hint">${esc(state.lookupMsg)}</p>` : ""}
+  </div>`;
+}
+
+function itemCardHTML(sel) {
+  const fr = freshness(sel);
+  const range = sel.lo && sel.hi ? money(sel.lo) + "–" + money(sel.hi)
+    : sel.liveMid ? "~" + money(sel.liveMid)
+    : sel.customResale ? money(sel.customResale)
+    : sel.value ? "~" + money(Math.round(sel.value * 0.8)) : "—";
+  const blind = ebayBlindReason(sel.catId, sel.itemId, sel.name);
+  return `<div class="card itemCard">
+    <div class="itemTop">
+      <div>
+        <div class="itemName" id="pickedName">${esc(sel.name)}</div>
+        <div class="hint">${esc(sel.catLabel)}</div>
+      </div>
+      <span class="pill ${fr.id}">${esc(fr.label)}</span>
+    </div>
+    <div class="resaleLine">Used resale <b>${esc(range)}</b></div>
+    ${sel.note ? `<p class="hint">${esc(sel.note)}</p>` : ""}
+    <label class="lbl" for="model">Model / Variant <span class="opt">optional</span></label>
+    <input id="model" class="num" value="${esc(sel.model || "")}" placeholder="e.g. Artisan 5 qt">
+    <label class="lbl" for="customResale">Custom Resale $ <span class="opt">optional</span></label>
+    <input id="customResale" class="num" inputmode="decimal" value="${sel.customResale || ""}" placeholder="Leave blank to use the book">
+    ${blind
+      ? `<p class="hint warn">${esc(blind)}</p>`
+      : `<button type="button" class="btn" id="liveBtn">${state.lookupBusy ? "Looking up…" : "Live eBay Comps"}</button>`}
+    ${state.lookupMsg ? `<p class="hint">${esc(state.lookupMsg)}</p>` : ""}
+    ${state.live && state.live.n ? `<p class="hint">${state.live.n} ${state.live.basis === "sold" ? "sold" : "asking"} prices, middle half ${money(state.live.lo)}–${money(state.live.hi)}.</p>` : ""}
+  </div>`;
+}
+
+function condHTML(sel) {
+  const conds = ["like", "good", "fair", "rough"].map((id) => {
+    const c = COND[id];
+    return `<button type="button" class="tap ${sel.cond === id ? "on" : ""}" data-cond="${id}">
+      <b>${esc(c.label)}</b><span>${esc(c.hint)}</span></button>`;
+  }).join("");
+  const comps = ["complete", "missing", "untested"].map((id) => {
+    const c = COMPLETE[id];
+    return `<button type="button" class="tap ${sel.complete === id ? "on" : ""}" data-comp="${id}">
+      <b>${esc(c.label)}</b><span>${esc(c.hint)}</span></button>`;
+  }).join("");
+  return `<div class="card">
+    <div class="lbl">Condition</div>
+    <div class="tapGrid four">${conds}</div>
+    <div class="lbl" style="margin-top:16px">What's with it</div>
+    <div class="tapGrid three">${comps}</div>
+  </div>`;
+}
+
+function offerHTML(sel, q) {
+  const loan = state.mode === "loan";
+  const sug = loan ? q.loan : q.buy;
+  const low = loan ? q.loanLow : q.buyLow;
+  const high = loan ? q.loanHigh : q.buyHigh;
+  const ladder = pawnLadder(q.loan, q.charge);
+  return `<div class="offerKicker">Suggested offer</div>
+    <div class="modeRow">
+      <button type="button" class="mode ${loan ? "on" : ""}" data-mode="loan">Pawn Loan</button>
+      <button type="button" class="mode ${!loan ? "on" : ""}" data-mode="buy">Buy Outright</button>
+    </div>
+    <div class="bigOffer" id="suggested">${money(sug)}</div>
+    <div class="band">Low ${money(low)} · High ${money(high)}</div>
+    <div class="hint">${loan ? "Loan" : "Buy"} on ${money(Math.round(q.resale))} resale. ${esc(capWhy(q))}.</div>
+    <label class="lbl" for="actual">Actual $ <span class="opt">optional</span></label>
+    <input id="actual" class="num" inputmode="decimal" value="${esc(state.actual)}" placeholder="${sug}">
+    <label class="lbl" for="ticket">Ticket # <span class="opt">optional</span></label>
+    <input id="ticket" class="num" value="${esc(state.ticket)}" placeholder="Pawn ticket">
+    <button type="button" class="btn primary" id="logDeal">Log Deal</button>
+    <button type="button" class="btn ghost" id="clearItem">Clear / New Item</button>
+    <details class="math">
+      <summary>Show math, comps &amp; 60-day terms</summary>
+      <p>Resale ${money(Math.round(q.resale))}. Loan rate ${q.ltv}%. Buy rate ${q.buyPct}%. Floor ${money(q.buyFloor)}. Multiple ${q.buyMult}×.</p>
+      <p>Buy ${money(q.buy)} capped by ${esc(q.buyCapBy)}. Loan ${money(q.loan)}, never above the buy.</p>
+      <p>Pawn charge ${q.pawnPct}% per 30 days, ${money(q.charge)} (never under $5, never over the 25% ceiling).</p>
+      ${ladder.map((r) => `<p>${esc(r.k)}: ${money(r.due)}</p>`).join("")}
+      ${sel.url ? `<p><a href="${esc(sel.url)}" target="_blank" rel="noopener">Open the comps page</a></p>` : ""}
+      ${state.live ? `<p>Live lookup: ${state.live.n} prices, median ${money(state.live.mid)}, basis ${esc(state.live.basis)}.</p>` : `<p>No live lookup on this item yet.</p>`}
+    </details>`;
+}
+
+function goldHTML() {
+  const g = state.gold;
+  const metal = metalOf(g.karat);
+  const spot = metal === "silver" ? g.spotSilver : g.spotGold;
+  const out = goldOffer(spot, g.karat, g.weight, g.unit, state.rates.meltPct);
+  const offer = out.grams ? goldR5(out.offer) : 0;
+  const karats = ["10K", "14K", "18K", "22K", "24K", ".925", ".999"];
+  return `<div class="goldWrap">
+    <div class="spotBanner">
+      <div>
+        <div class="lbl">Live spot</div>
+        <div class="spotNums">Gold ${g.spotGold ? money(g.spotGold) : "—"} · Silver ${g.spotSilver ? "$" + Number(g.spotSilver).toFixed(2) : "—"}</div>
+        <div class="hint">${esc(g.spotSrc || "Waiting on spot. Type it if the feed is down.")}</div>
+      </div>
+      <button type="button" class="btn ghost" id="editSpot">${g.editSpot ? "Done" : "Edit spot"}</button>
+    </div>
+    ${g.editSpot ? `<div class="card row">
+      <label class="lbl">Gold<input id="spotGold" class="num" inputmode="decimal" value="${g.spotGold || ""}"></label>
+      <label class="lbl">Silver<input id="spotSilver" class="num" inputmode="decimal" value="${g.spotSilver || ""}"></label>
+    </div>` : ""}
+    <div class="card">
+      <div class="lbl">Karat / purity</div>
+      <div class="tapGrid four">${karats.map((k) =>
+        `<button type="button" class="tap ${g.karat === k ? "on" : ""}" data-karat="${k}"><b>${k}</b><span>${k[0] === "." ? "Silver" : "Gold"}</span></button>`
+      ).join("")}</div>
+      <div class="lbl" style="margin-top:16px">Weight</div>
+      <div class="row">
+        <input id="weight" class="num" inputmode="decimal" value="${esc(g.weight)}" placeholder="0">
+        <button type="button" class="mode ${g.unit === "g" ? "on" : ""}" data-unit="g">grams</button>
+        <button type="button" class="mode ${g.unit === "dwt" ? "on" : ""}" data-unit="dwt">dwt</button>
+      </div>
+    </div>
+    <div class="offerCard goldOffer">
+      <div class="offerKicker">Melt value</div>
+      <div class="band">${out.melt ? money(out.melt) : "—"}</div>
+      <div class="offerKicker">Offer at ${state.rates.meltPct}% of melt</div>
+      <div class="bigOffer" id="goldOffer">${offer ? money(offer) : "—"}</div>
+      <button type="button" class="btn primary" id="logGold" ${offer ? "" : "disabled"}>Log Deal</button>
+    </div>
+  </div>`;
+}
+
+function logHTML() {
+  const all = loadDeals();
+  const q = state.logQ.trim().toLowerCase();
+  const rows = all.filter((d) => {
+    if (state.logKind !== "all" && (d.dealKind || "") !== state.logKind) return false;
+    if (!q) return true;
+    return [d.itemName, d.catLabel, d.ticket, d.dealKind].join(" ").toLowerCase().includes(q);
+  });
+  const paid = rows.reduce((n, d) => n + (Number(d.loan) || 0), 0);
+  return `<div class="card">
+    <div class="row">
+      <input id="logQ" class="search" placeholder="Search deals" value="${esc(state.logQ)}">
+      <select id="logKind" class="num">
+        <option value="all"${state.logKind === "all" ? " selected" : ""}>All</option>
+        <option value="loan"${state.logKind === "loan" ? " selected" : ""}>Pawn</option>
+        <option value="buy"${state.logKind === "buy" ? " selected" : ""}>Buy</option>
+      </select>
+      <button type="button" class="btn" id="csvOut">CSV export</button>
+    </div>
+    <p class="hint">${rows.length} deal${rows.length === 1 ? "" : "s"} · ${money(paid)} out the door</p>
+    <div class="logList">${rows.length ? rows.map(logRowHTML).join("") : `<p class="hint">No deals logged yet.</p>`}</div>
+  </div>`;
+}
+
+function logRowHTML(d) {
+  return `<div class="logRow">
+    <div>
+      <b>${esc(d.itemName || "Item")}</b>
+      <div class="hint">${esc(d.day || "")} · ${d.dealKind === "buy" ? "Buy" : "Pawn"} · ${esc(d.catLabel || "")}${d.ticket ? " · #" + esc(d.ticket) : ""}</div>
+    </div>
+    <div class="logPay">${money(d.loan || 0)}</div>
+    <button type="button" class="btn ghost tiny" data-del="${esc(d._id)}">Delete</button>
+  </div>`;
+}
+
+function setupHTML() {
+  const srv = loadServer();
+  const rates = state.rates;
+  const cats = CATALOG.map((c) => {
+    const buy = rates.buys[c.id] != null ? rates.buys[c.id] : BUY_DEFAULT[c.id];
+    const loan = rates.ltvs[c.id] != null ? rates.ltvs[c.id] : c.ltv;
+    return `<div class="rateRow">
+      <span>${esc(c.label)}</span>
+      <label>Buy %<input class="num tinyIn" data-buy="${c.id}" inputmode="numeric" value="${buy}"></label>
+      <label>Loan %<input class="num tinyIn" data-ltv="${c.id}" inputmode="numeric" value="${loan}"></label>
+    </div>`;
+  }).join("");
+  const pill = state.conn
+    ? `<span class="pill ${state.conn.ok ? "fresh" : "old"}">${esc(state.conn.say)}</span>`
+    : `<span class="pill">Not tested</span>`;
+  return `<div class="setupWrap">
+    <div class="card">
+      <div class="lbl">Shop service</div>
+      <p class="hint">Address and token stay on this device. They never go in a backup file.</p>
+      <label class="lbl" for="srvUrl">Railway server URL</label>
+      <input id="srvUrl" class="num" value="${esc(srv.url)}" placeholder="https://…">
+      <label class="lbl" for="srvTok">Token</label>
+      <input id="srvTok" class="num" type="password" value="${esc(srv.token)}" placeholder="PAWN_TOKEN">
+      <div class="row">
+        <button type="button" class="btn" id="saveSrv">Save</button>
+        <button type="button" class="btn ghost" id="testSrv">Test connection</button>
+        ${pill}
+      </div>
+    </div>
+    <div class="card">
+      <div class="lbl">Rates</div>
+      <label class="lbl">Gold / silver melt %<input id="meltPct" class="num" inputmode="numeric" value="${rates.meltPct}"></label>
+      <label class="lbl">Pawn charge % per 30 days (ceiling 25)<input id="pawnPct" class="num" inputmode="numeric" value="${rates.pawnPct}"></label>
+      <label class="lbl">Least you'll clear on a buy ($)<input id="buyFloor" class="num" inputmode="numeric" value="${rates.buyFloor}"></label>
+      <label class="lbl">Times your money back<input id="buyMult" class="num" inputmode="decimal" value="${rates.buyMult}"></label>
+      ${cats}
+      <button type="button" class="btn" id="saveRates">Save rates</button>
+    </div>
+    <div class="card">
+      <div class="lbl">Backup</div>
+      <p class="hint">One file with the deal log and your rates. Server URL and token stay off it.</p>
+      <div class="row">
+        <button type="button" class="btn" id="bakOut">Export</button>
+        <label class="btn ghost">Import<input id="bakIn" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      ${state.setupMsg ? `<p class="hint">${esc(state.setupMsg)}</p>` : ""}
+    </div>
+  </div>`;
+}
+
+function wire() {
+  const q = $("q");
+  if (q) {
+    q.oninput = () => {
+      state.q = q.value;
+      state.hits = search(state.q, state.index, 10);
+      if (state.sel && pickName(state.sel) !== state.q) {
+        /* typing again starts a new search; keep the old pick until they choose */
+      }
+      render();
+      const nq = $("q");
+      if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
+    };
+    q.onkeydown = (e) => {
+      if (e.key === "Enter" && state.hits[0]) pick(state.hits[0]);
+    };
+  }
+  document.querySelectorAll("[data-pick]").forEach((b) => {
+    b.onclick = () => {
+      const hit = state.hits.find((h) => h.id === b.dataset.pick) || state.index.find((h) => h.id === b.dataset.pick);
+      if (hit) pick(hit);
+    };
+  });
+  document.querySelectorAll("[data-cond]").forEach((b) => {
+    b.onclick = () => { if (state.sel) { state.sel.cond = b.dataset.cond; render(); } };
+  });
+  document.querySelectorAll("[data-comp]").forEach((b) => {
+    b.onclick = () => { if (state.sel) { state.sel.complete = b.dataset.comp; render(); } };
+  });
+  document.querySelectorAll("[data-mode]").forEach((b) => {
+    b.onclick = () => { state.mode = b.dataset.mode; render(); };
+  });
+  const model = $("model");
+  if (model) model.onchange = () => { if (state.sel) state.sel.model = model.value; };
+  const custom = $("customResale");
+  if (custom) custom.onchange = () => {
+    if (state.sel) { state.sel.customResale = Number(custom.value) || 0; render(); }
+  };
+  const liveBtn = $("liveBtn");
+  if (liveBtn) liveBtn.onclick = () => runLookup();
+  const liveTyped = $("liveTyped");
+  if (liveTyped) liveTyped.onclick = () => runLookup(true);
+  const useManual = $("useManualTyped");
+  if (useManual) useManual.onclick = () => {
+    const n = Number(($("manualTyped") || {}).value) || 0;
+    if (!(n > 0)) return;
+    state.sel = {
+      kind: "manual", id: "manual", name: state.q.trim() || "Manual item",
+      catId: "tools", catLabel: "Tools", itemId: "", ref: "",
+      lo: n, hi: n, value: 0, liq: "normal", date: "", url: "", note: "Typed at the counter",
+      live: false, liveMid: 0, cond: "good", complete: "complete", customResale: n, model: ""
+    };
+    state.q = state.sel.name;
+    render();
+  };
+  const actual = $("actual");
+  if (actual) actual.oninput = () => { state.actual = actual.value; };
+  const ticket = $("ticket");
+  if (ticket) ticket.oninput = () => { state.ticket = ticket.value; };
+  const logDeal = $("logDeal");
+  if (logDeal) logDeal.onclick = logCurrent;
+  const clearItem = $("clearItem");
+  if (clearItem) clearItem.onclick = clearSel;
+
+  document.querySelectorAll("[data-karat]").forEach((b) => {
+    b.onclick = () => { state.gold.karat = b.dataset.karat; render(); };
+  });
+  document.querySelectorAll("[data-unit]").forEach((b) => {
+    b.onclick = () => { state.gold.unit = b.dataset.unit; render(); };
+  });
+  const weight = $("weight");
+  if (weight) weight.oninput = () => { state.gold.weight = weight.value; render(); const w = $("weight"); if (w) { w.focus(); w.setSelectionRange(w.value.length, w.value.length); } };
+  const editSpot = $("editSpot");
+  if (editSpot) editSpot.onclick = () => { state.gold.editSpot = !state.gold.editSpot; render(); };
+  const sg = $("spotGold");
+  if (sg) sg.onchange = () => { state.gold.spotGold = Number(sg.value) || 0; state.gold.spotSrc = "Typed by hand"; render(); };
+  const ss = $("spotSilver");
+  if (ss) ss.onchange = () => { state.gold.spotSilver = Number(ss.value) || 0; state.gold.spotSrc = "Typed by hand"; render(); };
+  const logGold = $("logGold");
+  if (logGold) logGold.onclick = logGoldDeal;
+
+  const logQ = $("logQ");
+  if (logQ) logQ.oninput = () => { state.logQ = logQ.value; render(); const n = $("logQ"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } };
+  const logKind = $("logKind");
+  if (logKind) logKind.onchange = () => { state.logKind = logKind.value; render(); };
+  const csvOut = $("csvOut");
+  if (csvOut) csvOut.onclick = () => download("pawn-desk-deals.csv", dealsCsv(loadDeals()), "text/csv");
+  document.querySelectorAll("[data-del]").forEach((b) => {
+    b.onclick = () => { deleteDeal(b.dataset.del); render(); };
+  });
+
+  const saveSrv = $("saveSrv");
+  if (saveSrv) saveSrv.onclick = () => {
+    saveServer(($("srvUrl").value || "").trim(), ($("srvTok").value || "").trim());
+    state.setupMsg = "Server saved on this device.";
+    render();
+  };
+  const testSrv = $("testSrv");
+  if (testSrv) testSrv.onclick = async () => {
+    saveServer(($("srvUrl").value || "").trim(), ($("srvTok").value || "").trim());
+    state.conn = { ok: false, say: "Testing…" };
+    render();
+    state.conn = await ping();
+    render();
+  };
+  const saveRatesBtn = $("saveRates");
+  if (saveRatesBtn) saveRatesBtn.onclick = () => {
+    const rates = state.rates;
+    document.querySelectorAll("[data-buy]").forEach((el) => { rates.buys[el.dataset.buy] = Number(el.value); });
+    document.querySelectorAll("[data-ltv]").forEach((el) => { rates.ltvs[el.dataset.ltv] = Number(el.value); });
+    rates.meltPct = Math.max(1, Math.min(100, Number(($("meltPct") || {}).value) || 72));
+    rates.pawnPct = Math.max(0, Math.min(25, Number(($("pawnPct") || {}).value) || 25));
+    rates.pawnSet = true;
+    rates.buyFloor = Math.max(0, Number(($("buyFloor") || {}).value) || 0);
+    rates.floorSet = true;
+    rates.buyMult = Math.max(1, Number(($("buyMult") || {}).value) || 2);
+    saveRates(rates);
+    state.setupMsg = "Rates saved.";
+    render();
+  };
+  const bakOut = $("bakOut");
+  if (bakOut) bakOut.onclick = () => download("pawn-desk-backup.json", JSON.stringify(exportBackup()), "application/json");
+  const bakIn = $("bakIn");
+  if (bakIn) bakIn.onchange = () => {
+    const f = bakIn.files && bakIn.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        importBackup(JSON.parse(String(rd.result || "")));
+        state.rates = loadRates();
+        state.setupMsg = "Backup restored. Server address and token were left as they are.";
+      } catch (e) {
+        state.setupMsg = "That file is not a shop backup.";
+      }
+      render();
+    };
+    rd.readAsText(f);
+  };
+}
+
+function pick(hit) {
+  if (hit.kind === "cat") {
+    state.q = hit.name;
+    state.hits = search(hit.name, state.index, 10);
+    render();
+    return;
+  }
+  state.sel = selectionFromHit(hit);
+  state.q = pickName(hit);
+  state.hits = [];
+  state.live = null;
+  state.lookupMsg = "";
+  state.actual = "";
+  state.ticket = "";
+  render();
+}
+
+function clearSel() {
+  state.sel = null;
+  state.q = "";
+  state.hits = [];
+  state.live = null;
+  state.lookupMsg = "";
+  state.actual = "";
+  state.ticket = "";
+  render();
+  const q = $("q");
+  if (q) q.focus();
+}
+
+async function runLookup(fromTyped) {
+  const sel = state.sel;
+  const qtext = fromTyped ? state.q.trim() : lookupQuery(sel, state.q);
+  if (!qtext) return;
+  const catId = sel ? sel.catId : "";
+  const itemId = sel ? sel.itemId : "";
+  const blind = ebayBlindReason(catId, itemId, qtext);
+  if (blind) { state.lookupMsg = blind; render(); return; }
+  state.lookupBusy = true;
+  state.lookupMsg = "Looking up sold prices…";
+  render();
+  try {
+    const live = await fetchSold(qtext, sel ? sel.name : qtext);
+    state.live = live;
+    if (live.n >= 3 && live.mid > 0) {
+      if (!state.sel) {
+        state.sel = {
+          kind: "live", id: "live", name: qtext, catId: "tools", catLabel: catById("tools").label,
+          itemId: "", ref: "", lo: live.lo, hi: live.hi, value: 0, liq: "normal",
+          date: new Date().toISOString().slice(0, 10), url: live.url, note: live.n + " live comps",
+          live: true, liveMid: live.mid, cond: "good", complete: "complete", customResale: 0, model: ""
+        };
+        state.q = qtext;
+      } else {
+        state.sel.lo = live.lo;
+        state.sel.hi = live.hi;
+        state.sel.liveMid = live.mid;
+        state.sel.live = true;
+        state.sel.date = new Date().toISOString().slice(0, 10);
+      }
+      state.lookupMsg = live.basis === "sold"
+        ? "Sold prices landed."
+        : "These are asking prices, not sales. Treat them high.";
+    } else {
+      state.lookupMsg = "Too few sold prices. Type a resale if you know it.";
+    }
+  } catch (e) {
+    const code = e && e.code;
+    state.lookupMsg = code === "no_server"
+      ? "Save the shop service under Setup first."
+      : "Lookup failed. Type a resale, or try again.";
+  }
+  state.lookupBusy = false;
+  render();
+}
+
+function logCurrent() {
+  const sel = state.sel;
+  if (!sel) return;
+  const q = quote(sel, state.rates);
+  const sug = state.mode === "loan" ? q.loan : q.buy;
+  const paid = Number(state.actual) || sug;
+  addDeal({
+    catId: sel.catId, catLabel: sel.catLabel, itemId: sel.itemId, itemName: sel.name,
+    model: sel.model || "", cond: sel.cond, complete: sel.complete,
+    resale: Math.round(q.resale), suggested: sug, loan: paid, dealKind: state.mode,
+    charge: state.mode === "loan" ? q.charge : 0, pawnPct: q.pawnPct,
+    ticket: String(state.ticket || "").trim().slice(0, 24), status: "open"
+  });
+  clearSel();
+}
+
+function logGoldDeal() {
+  const g = state.gold;
+  const metal = metalOf(g.karat);
+  const spot = metal === "silver" ? g.spotSilver : g.spotGold;
+  const out = goldOffer(spot, g.karat, g.weight, g.unit, state.rates.meltPct);
+  if (!(out.grams > 0 && out.offer > 0)) return;
+  const paid = goldR5(out.offer);
+  addDeal({
+    catId: "metal", catLabel: metal === "silver" ? "Silver" : "Gold",
+    itemName: g.karat + " " + (metal === "silver" ? "silver" : "gold") + " " + g.weight + (g.unit === "dwt" ? " dwt" : " g"),
+    resale: Math.round(out.melt), suggested: paid, loan: paid, dealKind: "buy",
+    cond: g.karat, status: "open"
+  });
+  state.gold.weight = "";
+  render();
+}
+
+function download(name, text, type) {
+  const b = new Blob([text], { type });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+export async function bootMetals() {
+  const got = await fetchMetals();
+  if (got) {
+    state.gold.spotGold = got.gold;
+    state.gold.spotSilver = got.silver;
+    state.gold.spotSrc = got.source + (got.at ? " · " + got.at : "");
+    if (state.tab === "gold") render();
+  } else if (!state.gold.spotGold) {
+    state.gold.spotSrc = "Spot feed did not answer. Tap Edit spot and type today's numbers.";
+    if (state.tab === "gold") render();
+  }
+}
