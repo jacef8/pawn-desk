@@ -1,5 +1,5 @@
 /* keeps the desk working with no signal; always tries for the newest copy first */
-const C = "pawndesk-202612240450";
+const C = "pawndesk-202612241310";
 const CORE = [
   "./", "./index.html", "./phone.html", "./styles.css",
   "./js/app.js", "./js/ui.js", "./js/api.js", "./js/search.js",
@@ -19,9 +19,13 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then((r) => {
+  e.respondWith(fetch(e.request, { cache: "no-store" }).then((r) => {
     const cp = r.clone();
     caches.open(C).then((c) => c.put(e.request, cp));
     return r;
-  }).catch(() => caches.match(e.request).then((r) => r || caches.match("./index.html"))));
+  }).catch(() => caches.match(e.request).then((r) => {
+    if (r) return r;
+    if (e.request.mode === "navigate") return caches.match("./index.html");
+    return Response.error();
+  })));
 });

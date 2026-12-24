@@ -92,24 +92,24 @@ export function sourceBanner(sel, live) {
 
 export function offerReceipt(sel, q, mode, live) {
   const resale = money(Math.round((q && q.resale) || 0));
-  let line1 = "From rough book estimate → " + resale + " used resale";
+  let line1 = "Based on a rough book estimate → " + resale + " resale";
   if (sel && sel.customResale > 0) {
-    line1 = "From your custom resale → " + resale;
+    line1 = "Based on your custom resale → " + resale;
   } else if (live && live.n) {
-    const kind = live.basis === "sold" ? "eBay sold prices" : "asking prices";
-    line1 = "From " + live.n + " " + kind + " (" + money(live.lo) + "–" + money(live.hi) + ") → " + resale + " used resale";
+    const kind = live.basis === "sold" ? "eBay sold listings" : "asking prices";
+    line1 = "Based on " + live.n + " " + kind + " (" + money(live.lo) + "–" + money(live.hi) + ") → " + resale + " resale";
   } else if (sel && (sel.lo || sel.hi)) {
     const n = sel.n || soldCountFromNote(sel.note);
     const fr = freshness(sel);
     const range = money(sel.lo) + "–" + money(sel.hi);
     if (fr.id === "fresh") {
       line1 = n
-        ? "From " + n + " eBay sold prices (" + range + ") → " + resale + " used resale"
-        : "From eBay sold prices (" + range + ") → " + resale + " used resale";
+        ? "Based on " + n + " eBay sold listings (" + range + ") → " + resale + " resale"
+        : "Based on eBay sold listings (" + range + ") → " + resale + " resale";
     } else if (fr.id === "old") {
-      line1 = "From old range (" + range + ") → " + resale + " used resale";
+      line1 = "Based on an old range (" + range + ") → " + resale + " resale";
     } else {
-      line1 = "From rough book estimate → " + resale + " used resale";
+      line1 = "Based on a rough book estimate → " + resale + " resale";
     }
   }
   const cond = (COND[sel && sel.cond] || COND.good).label;

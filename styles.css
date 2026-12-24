@@ -36,7 +36,8 @@
 
 * { box-sizing: border-box; }
 html, body {
-  margin: 0; padding: 0; min-height: 100%;
+  margin: 0; padding: 0; height: 100%; max-width: 100%;
+  overflow: hidden;
   background:
     radial-gradient(70vmax 60vmax at 8% -10%, var(--field-a), transparent 62%),
     radial-gradient(62vmax 56vmax at 96% 14%, var(--field-b), transparent 68%),
@@ -51,12 +52,15 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 }
 
 .shell {
-  min-height: 100dvh;
+  height: 100dvh;
+  max-height: 100dvh;
+  max-width: 100%;
+  overflow: hidden;
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 10px;
-  padding: 10px;
+  gap: 8px;
+  padding: 8px;
 }
 .bar, .card, .offerCard, .rail, .spotWin, .meltCard {
   background: linear-gradient(155deg, var(--housing-hi), var(--housing) 72%);
@@ -66,8 +70,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .bar {
   grid-column: 1 / -1;
   display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-  padding: 10px 16px; border-radius: var(--r);
-  position: sticky; top: 12px; z-index: 6;
+  padding: 8px 14px; border-radius: var(--r);
+  position: relative; top: 0; z-index: 6;
+  min-width: 0;
 }
 .brand { min-width: 0; }
 .eyebrow {
@@ -81,18 +86,19 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .sys {
   margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 13px;
   color: var(--ink-3); letter-spacing: .04em;
-  display: flex; align-items: center; gap: 7px; min-width: 0;
+  display: flex; align-items: center; justify-content: flex-end; gap: 7px;
+  min-width: 0; flex: 1 1 16rem;
 }
 .sys .dot {
   width: 7px; height: 7px; border-radius: 50%; background: var(--good); flex: 0 0 auto;
   box-shadow: 0 0 6px color-mix(in srgb, var(--good) 60%, transparent);
 }
-#sysline { overflow-wrap: anywhere; }
+#sysline { overflow-wrap: anywhere; min-width: 0; text-align: right; }
 
 .rail {
   border-radius: var(--r); padding: 8px 6px;
   display: flex; flex-direction: column; gap: 4px;
-  position: sticky; top: 84px; align-self: start;
+  position: relative; align-self: stretch; min-height: 0; overflow: auto;
 }
 .navBtn {
   min-height: 64px; border: 0; border-radius: 14px; background: transparent;
@@ -109,10 +115,13 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .navBtn.on svg { stroke-width: 2.1; }
 .dock { display: none; }
 
-.view { min-width: 0; padding: 2px 2px 18px; }
+.view {
+  min-width: 0; min-height: 0; padding: 0 2px 8px;
+  overflow: auto; overflow-x: hidden;
+}
 
-.priceGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 12px; align-items: start; }
-.colMain { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.priceGrid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 10px; align-items: start; }
+.colMain { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
 .stepLbl {
   display: flex; align-items: baseline; gap: 8px;
@@ -142,18 +151,18 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 }
 .hit {
   width: 100%; display: flex; justify-content: space-between; gap: 12px; align-items: center;
-  min-height: var(--tap); padding: 8px 14px; border: 0; border-bottom: 1px solid var(--line);
+  min-height: var(--tap); min-width: 0; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--line);
   background: transparent; cursor: pointer; text-align: left;
 }
 .hit:last-child { border-bottom: 0; }
 .hit:hover, .hit:focus { background: #273044; }
-.hitName { font-weight: 600; }
-.hitMeta { color: var(--ink-3); font-size: 14px; white-space: nowrap; }
+.hitName { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.hitMeta { color: var(--ink-3); font-size: 14px; white-space: nowrap; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; max-width: 46%; }
 
-.card, .offerCard { border-radius: var(--r); padding: 12px 14px; }
+.card, .offerCard { border-radius: var(--r); padding: 10px 12px; min-width: 0; }
 .card.quiet { color: var(--ink-2); }
-.itemTop { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.itemName { font-family: Sora, sans-serif; font-size: 22px; font-weight: 700; line-height: 1.2; }
+.itemTop { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; min-width: 0; }
+.itemName { font-family: Sora, sans-serif; font-size: 22px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .resaleLine { margin-top: 10px; font-size: 16px; }
 .resaleLine b { font-family: "JetBrains Mono", monospace; }
 
@@ -180,16 +189,16 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .tapGrid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .tapGrid.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tap {
-  min-height: 58px; border-radius: 14px; border: 1px solid var(--line);
+  min-height: 52px; border-radius: 14px; border: 1px solid var(--line);
   background: linear-gradient(160deg, var(--widget-hi), var(--widget));
-  padding: 10px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 4px;
-  box-shadow: var(--raise);
+  padding: 8px 10px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px;
+  box-shadow: var(--raise); min-width: 0;
 }
 .tap span { color: var(--ink-3); font-size: 13px; }
 .tap.on { border-color: var(--accent); background: #1A2B4A; }
 .tap b { font-size: 15px; }
 
-.offerCard { position: sticky; top: 84px; }
+.offerCard { position: sticky; top: 0; }
 .phoneOffer { display: none; }
 .offerKicker { color: var(--ink-3); font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
 .modeRow, .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
@@ -199,12 +208,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 }
 .mode.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .bigOffer {
-  font-family: Sora, sans-serif; font-weight: 800; font-size: 48px; letter-spacing: -.03em;
-  line-height: 1; margin: 6px 0;
+  font-family: Sora, sans-serif; font-weight: 800; font-size: 44px; letter-spacing: -.03em;
+  line-height: 1; margin: 4px 0;
 }
-.band { color: var(--accent-ink); font-weight: 600; margin-bottom: 8px; }
+.band { color: var(--accent-ink); font-weight: 600; margin-bottom: 6px; }
 .receipt {
-  margin: 8px 0 12px; padding: 10px 12px; border-radius: 12px;
+  margin: 6px 0 8px; padding: 8px 10px; border-radius: 12px;
   background: var(--well); border: 1px solid var(--line);
 }
 .receipt p { margin: 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
@@ -214,7 +223,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   background: var(--widget); font-weight: 700; display: inline-flex; align-items: center; justify-content: center;
 }
 .itemCard .btn { width: 100%; margin-top: 12px; }
-.btn.primary { width: 100%; background: var(--accent); color: var(--on-accent); margin-top: 12px; font-size: 18px; border-color: var(--accent); }
+.btn.primary { width: 100%; background: var(--accent); color: var(--on-accent); margin-top: 10px; font-size: 18px; border-color: var(--accent); }
+.logMore { margin: 4px 0 0; }
+.logMore summary {
+  cursor: pointer; min-height: 36px; display: flex; align-items: center;
+  font-weight: 600; color: var(--ink-2); font-size: 14px;
+}
+.logMoreGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+.logMoreGrid .lbl { margin-bottom: 4px; }
 .btn.accent {
   width: 100%; margin-top: 12px; background: var(--accent); color: var(--on-accent);
   border-color: var(--accent); font-size: 17px;
@@ -230,10 +246,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .math summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--ink); }
 .offerEmpty p { color: var(--ink-2); }
 
-.goldWrap, .setupWrap { display: grid; gap: 12px; }
-.pairRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.goldWrap, .setupWrap { display: grid; gap: 10px; min-width: 0; }
+.pairRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
 .pairRow .lbl { margin-top: 0; }
-.spotRow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; }
+.spotRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .spotWin { border-radius: var(--r); padding: 10px 14px; }
 .spotWin .lbl { margin-bottom: 2px; }
 .spotWin .spotNums { font-family: Sora, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
@@ -241,7 +257,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .karatCard .tap { min-height: 56px; padding: 8px 10px; }
 .karatCard .tap span.meltG { color: var(--accent-ink); font-family: "JetBrains Mono", monospace; font-size: 13px; }
 .tapGrid.silverTwo { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
-.goldSplit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; align-items: stretch; }
+.goldSplit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px; align-items: stretch; }
 .meltCard { border-radius: 14px; padding: 14px 16px; }
 .meltCard .l { color: var(--ink-3); font-size: 13px; font-weight: 600; }
 .meltCard .v { font-family: Sora, sans-serif; font-size: 24px; font-weight: 800; margin-top: 4px; }
@@ -251,33 +267,34 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 
 .logList { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 .logRow {
-  display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center;
-  background: var(--widget); border-radius: 12px; padding: 10px 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; align-items: center;
+  background: var(--widget); border-radius: 12px; padding: 10px 12px; min-width: 0;
 }
 .logPay { font-family: "JetBrains Mono", monospace; font-weight: 600; }
 
 .rateRow {
-  display: grid; grid-template-columns: 1fr 110px 110px; gap: 8px; align-items: center;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(72px, 110px) minmax(72px, 110px); gap: 8px; align-items: center;
   padding: 8px 0; border-bottom: 1px solid var(--line);
 }
 .tinyIn { min-height: 40px; }
 .setupWrap .num { margin-bottom: 10px; }
 
 @media (max-width: 860px) {
-  .shell { grid-template-columns: 1fr; padding: 10px 10px calc(var(--dock) + 16px); gap: 10px; }
+  .shell { grid-template-columns: 1fr; padding: 8px 8px calc(var(--dock) + 8px); gap: 8px; }
   .rail { display: none; }
-  .bar { top: 8px; padding: 10px 12px; }
+  .bar { top: 0; padding: 8px 12px; }
   .brand h1 { font-size: 18px; }
-  .sys { width: 100%; margin-left: 0; font-size: 12px; }
+  .sys { width: 100%; margin-left: 0; font-size: 12px; flex-basis: 100%; }
   .dock {
     display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; left: 0; right: 0; bottom: 0;
     height: var(--dock); background: linear-gradient(155deg, var(--housing-hi), var(--housing) 72%);
     border-top: 1px solid var(--line); z-index: 8;
   }
   .dock .navBtn { min-height: var(--dock); border-radius: 0; font-size: 12px; padding: 6px 4px; }
-  .view { padding: 2px 0 12px; }
+  .view { padding: 0 0 8px; }
   .priceGrid { grid-template-columns: 1fr; }
   .offerCard { position: static; }
+  .logMoreGrid { grid-template-columns: 1fr; }
   .tapGrid.four, .tapGrid.three, .tapGrid.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pairRow { grid-template-columns: 1fr; }
   .tap { min-height: 60px; }
@@ -286,7 +303,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .itemName { font-size: 22px; }
   .phoneOffer {
     display: flex; justify-content: space-between; align-items: center;
-    position: sticky; top: 78px; z-index: 4;
+    position: sticky; top: 0; z-index: 4;
     background: linear-gradient(155deg, var(--housing-hi), var(--housing) 72%);
     border: 1px solid var(--line); border-radius: 14px;
     padding: 10px 14px; margin-bottom: 4px; box-shadow: var(--raise);
@@ -296,5 +313,5 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .tapGrid.silverTwo { max-width: none; }
   .rateRow { grid-template-columns: 1fr 1fr; }
   .rateRow span { grid-column: 1 / -1; }
-  .logRow { grid-template-columns: 1fr auto; }
+  .logRow { grid-template-columns: minmax(0, 1fr) auto; }
 }

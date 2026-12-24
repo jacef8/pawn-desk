@@ -126,8 +126,8 @@ ok(sourceBanner({ date: "2026-09-19", lo: 300, hi: 400 }).title === "Old range �
 const recSel = Object.assign({}, freshSel, { catId: "hunt", liq: "fast" });
 const recQ = quote(recSel, rates);
 const rec = offerReceipt(recSel, recQ, "loan", null);
-ok(/21 eBay sold prices/.test(rec.line1), "receipt names the sold count — " + rec.line1);
-ok(/used resale/.test(rec.line1), "receipt names the used resale — " + rec.line1);
+ok(/21 eBay sold listings/.test(rec.line1), "receipt names the sold count — " + rec.line1);
+ok(/resale/.test(rec.line1), "receipt names the used resale — " + rec.line1);
 ok(/Good · Complete · /.test(rec.line2) && /Pawn Loan/.test(rec.line2), "receipt names condition and the loan rate — " + rec.line2);
 const recBuy = offerReceipt(recSel, recQ, "buy", null);
 ok(/Buy Outright/.test(recBuy.line2), "toggling Buy Outright rewrites the receipt — " + recBuy.line2);

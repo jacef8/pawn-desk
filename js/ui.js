@@ -35,6 +35,7 @@ export const state = {
   gold: { karat: "14K", unit: "g", weight: "", spotGold: 0, spotSilver: 0, spotSrc: "", spotAt: "", editSpot: false },
   logQ: "",
   logKind: "all",
+  logMoreOpen: false,
   setupMsg: "",
   conn: null,
   build: ""
@@ -112,7 +113,7 @@ function priceHTML() {
             placeholder="KitchenAid, Remington 870, gold chain…" value="${esc(state.q)}">
           ${showHits ? `<div class="hits" id="hits">${hits.map(hitHTML).join("")}</div>` : ""}
         </div>
-        ${sel ? itemCardHTML(sel) : emptyPickHTML()}
+        ${sel ? itemCardHTML(sel) : (showHits ? "" : emptyPickHTML())}
       </div>
       ${sel && q ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
       ${sel ? condHTML(sel) : ""}
@@ -157,17 +158,15 @@ function emptyPickHTML() {
 
 function itemCardHTML(sel) {
   const fr = freshness(sel);
-  const range = sel.lo && sel.hi ? money(sel.lo) + "–" + money(sel.hi)
-    : sel.liveMid ? "~" + money(sel.liveMid)
-    : sel.customResale ? money(sel.customResale)
-    : sel.value ? "~" + money(Math.round(sel.value * 0.8)) : "—";
   const blind = ebayBlindReason(sel.catId, sel.itemId, sel.name);
   const ban = sourceBanner(sel, state.live);
   const need = compsNeedCheck(sel);
   const btnLabel = state.lookupBusy ? "Looking up…"
     : need ? "Check Live eBay Comps" : "Re-check eBay comps";
   const btnClass = need ? "btn accent" : "btn quiet";
-  return `<div class="itemCard" style="margin-top:14px">
+  const note = usefulNote(sel.note);
+  const lookupNote = lookupNoteText();
+  return `<div class="itemCard" style="margin-top:10px">
     <div class="itemTop">
       <div>
         <div class="itemName" id="pickedName">${esc(sel.name)}</div>
@@ -175,8 +174,7 @@ function itemCardHTML(sel) {
       </div>
       <span class="pill ${need ? "need" : fr.id}">${esc(need && fr.id === "fresh" && sel.model ? "Check model" : fr.label)}</span>
     </div>
-    <div class="resaleLine">Used resale <b>${esc(range)}</b></div>
-    ${sel.note ? `<p class="hint">${esc(sel.note)}</p>` : ""}
+    ${note ? `<p class="hint">${esc(note)}</p>` : ""}
     <div class="srcBanner ${ban.kind}" id="srcBanner">
       <div class="srcTitle">${esc(ban.title)}</div>
       ${ban.note ? `<div class="srcNote">${esc(ban.note)}</div>` : ""}
@@ -193,10 +191,23 @@ function itemCardHTML(sel) {
     </div>
     ${blind
       ? `<p class="hint warn">${esc(blind)}</p>`
-      : `<button type="button" class="${btnClass}" id="liveBtn">${btnLabel}</button>
-         ${need ? "" : `<p class="hint mute">Already fresh — only re-check if you add a model #.</p>`}`}
-    ${state.lookupMsg ? `<p class="hint">${esc(state.lookupMsg)}</p>` : ""}
+      : `<button type="button" class="${btnClass}" id="liveBtn">${btnLabel}</button>`}
+    ${lookupNote ? `<p class="hint">${esc(lookupNote)}</p>` : ""}
   </div>`;
+}
+
+function usefulNote(note) {
+  const s = String(note || "").trim();
+  if (!s) return "";
+  if (/^\d+\s+live comps$/i.test(s)) return "";
+  if (/\d+\s+eBay sales/i.test(s)) return "";
+  return s;
+}
+
+function lookupNoteText() {
+  const msg = String(state.lookupMsg || "");
+  if (!msg || msg === "Sold prices landed.") return "";
+  return msg;
 }
 
 function condHTML(sel) {
@@ -232,22 +243,30 @@ function offerHTML(sel, q) {
       <button type="button" class="mode ${!loan ? "on" : ""}" data-mode="buy">Buy Outright</button>
     </div>
     <div class="bigOffer" id="suggested">${money(sug)}</div>
-    <div class="band">Low ${money(low)} · High ${money(high)}</div>
+    <div class="band">Safe range: ${money(low)}–${money(high)}</div>
     <div class="receipt" id="offerReceipt">
       <p>${esc(rec.line1)}</p>
       <p>${esc(rec.line2)}</p>
     </div>
-    <div class="hint">${loan ? "Loan" : "Buy"} on ${money(Math.round(q.resale))} resale. ${esc(capWhy(q))}.</div>
-    <label class="lbl" for="actual">Actual $ <span class="opt">optional</span></label>
-    <input id="actual" class="num" inputmode="decimal" value="${esc(state.actual)}" placeholder="${sug}">
-    <label class="lbl" for="ticket">Ticket # <span class="opt">optional</span></label>
-    <input id="ticket" class="num" value="${esc(state.ticket)}" placeholder="Pawn ticket">
+    <details class="logMore"${state.logMoreOpen || state.actual || state.ticket ? " open" : ""}>
+      <summary>Log with custom amount or ticket #</summary>
+      <div class="logMoreGrid">
+        <div>
+          <label class="lbl" for="actual">Actual $ <span class="opt">optional</span></label>
+          <input id="actual" class="num" inputmode="decimal" value="${esc(state.actual)}" placeholder="${sug}">
+        </div>
+        <div>
+          <label class="lbl" for="ticket">Ticket # <span class="opt">optional</span></label>
+          <input id="ticket" class="num" value="${esc(state.ticket)}" placeholder="Pawn ticket">
+        </div>
+      </div>
+    </details>
     <button type="button" class="btn primary" id="logDeal">Log Deal</button>
-    <button type="button" class="btn ghost" id="clearItem">Clear / New Item</button>
+    <button type="button" class="btn ghost" id="clearItem">New Item</button>
     <details class="math">
       <summary>Show math, comps &amp; 60-day terms</summary>
       <p>Resale ${money(Math.round(q.resale))}. Loan rate ${q.ltv}%. Buy rate ${q.buyPct}%. Floor ${money(q.buyFloor)}. Multiple ${q.buyMult}×.</p>
-      <p>Buy ${money(q.buy)} capped by ${esc(q.buyCapBy)}. Loan ${money(q.loan)}, never above the buy.</p>
+      <p>Buy ${money(q.buy)} capped by ${esc(capWhy(q))}. Loan ${money(q.loan)}, never above the buy.</p>
       <p>Pawn charge ${q.pawnPct}% per 30 days, ${money(q.charge)} (never under $5, never over the 25% ceiling).</p>
       ${ladder.map((r) => `<p>${esc(r.k)}: ${money(r.due)}</p>`).join("")}
       ${sel.url ? `<p><a href="${esc(sel.url)}" target="_blank" rel="noopener">Open the comps page</a></p>` : ""}
@@ -489,6 +508,8 @@ function wire() {
   if (actual) actual.oninput = () => { state.actual = actual.value; };
   const ticket = $("ticket");
   if (ticket) ticket.oninput = () => { state.ticket = ticket.value; };
+  const logMore = document.querySelector(".logMore");
+  if (logMore) logMore.addEventListener("toggle", () => { state.logMoreOpen = logMore.open; });
   const logDeal = $("logDeal");
   if (logDeal) logDeal.onclick = logCurrent;
   const clearItem = $("clearItem");
@@ -585,6 +606,7 @@ function pick(hit) {
   state.lookupMsg = "";
   state.actual = "";
   state.ticket = "";
+  state.logMoreOpen = false;
   render();
 }
 
@@ -596,6 +618,7 @@ function clearSel() {
   state.lookupMsg = "";
   state.actual = "";
   state.ticket = "";
+  state.logMoreOpen = false;
   render();
   const q = $("q");
   if (q) q.focus();
