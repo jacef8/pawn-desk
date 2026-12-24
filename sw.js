@@ -1,5 +1,5 @@
 /* keeps the desk working with no signal; always tries for the newest copy first */
-const C = "pawndesk-202612240410";
+const C = "pawndesk-202612240445";
 const CORE = [
   "./", "./index.html", "./phone.html", "./styles.css",
   "./js/app.js", "./js/ui.js", "./js/api.js", "./js/search.js",

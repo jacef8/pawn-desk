@@ -31,6 +31,7 @@ async function open(viewport) {
   page.on("pageerror", (e) => errs.push(String(e)));
   await page.goto(BASE + "/index.html", { waitUntil: "networkidle" });
   await page.waitForSelector("#q", { timeout: 10000 });
+  await page.waitForFunction(() => /Gold \$/.test((document.getElementById("sysline") || {}).textContent || ""), { timeout: 12000 }).catch(() => {});
   return { page, errs };
 }
 
@@ -53,8 +54,51 @@ console.log("\n  desktop price screen");
   ok(await page.locator('[data-comp="missing"]').count() === 1, "Missing accessories is on the page");
   ok(await page.locator("#logDeal").count() === 1, "one Log Deal button");
   ok(await page.locator("text=Show math, comps").count() === 1, "math stays folded");
+  ok(/Pick item/.test(await page.locator(".stepLbl").nth(0).innerText()), "step 1 is Pick item");
+  ok(/Tap condition/.test(await page.locator(".stepLbl").nth(1).innerText()), "step 2 is condition");
+  ok(/Offer/.test(await page.locator(".stepLbl").nth(2).innerText()), "step 3 is the offer");
+  const ticker = await page.locator("#sysline").innerText();
+  ok(/Gold \$/.test(ticker) && /buying \d+% of melt/.test(ticker) && /Silver \$/.test(ticker) && /build /.test(ticker),
+     "the header ticker carries gold, melt, silver and the build — " + ticker);
+  ok(/LAMAR'S/i.test(await page.locator(".eyebrow").innerText()), "the header still says Lamar's");
+  const estimateBanner = await page.locator("#srcBanner").innerText();
+  ok(/Book estimate/.test(estimateBanner) && /Click below to pull real eBay sold prices/.test(estimateBanner),
+     "a catalog mixer is marked as an unchecked book estimate — " + estimateBanner);
+  ok(await page.locator("#liveBtn").innerText() === "Check Live eBay Comps", "the live check is the loud button on an estimate");
+  const receipt = await page.locator("#offerReceipt").innerText();
+  ok(/book estimate|used resale|custom resale|eBay sold/.test(receipt), "the offer card says where the number came from — " + receipt);
+  ok(/Good · Complete/.test(receipt), "the receipt updates with condition — " + receipt);
+  await page.click('[data-mode="buy"]');
+  const buyReceipt = await page.locator("#offerReceipt").innerText();
+  ok(/Buy Outright/.test(buyReceipt), "Buy Outright rewrites the offer receipt — " + buyReceipt);
+  await page.click('[data-mode="loan"]');
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: ART + "/desk-price-kitchenaid.png", fullPage: false });
+  await page.screenshot({ path: ART + "/desk-price-estimate.png", fullPage: false });
   ok(errs.length === 0, "no page errors — " + (errs[0] || "none"));
+  await page.close();
+}
+
+console.log("\n  desktop fresh comps");
+{
+  const { page, errs } = await open({ width: 1280, height: 800 });
+  await page.fill("#q", "Leupold VX-3HD");
+  await page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await page.locator("[data-pick]").first().click();
+  await page.click('[data-cond="good"]');
+  await page.click('[data-comp="complete"]');
+  const banner = await page.locator("#srcBanner").innerText();
+  ok(/Fresh eBay comps/.test(banner) && /sold listings/.test(banner), "a harvest row shows fresh comps — " + banner);
+  ok(await page.locator("#liveBtn").innerText() === "Re-check eBay comps", "fresh comps mute the lookup button");
+  ok(/Already fresh/.test(await page.locator(".itemCard").innerText()), "fresh comps say why not to re-check");
+  const receipt = await page.locator("#offerReceipt").innerText();
+  ok(/eBay sold prices/.test(receipt), "fresh receipt names the sold prices — " + receipt);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: ART + "/desk-price-fresh.png", fullPage: false });
+  await page.fill("#model", "VX-3HD");
+  await page.waitForTimeout(200);
+  ok(await page.locator("#liveBtn").innerText() === "Check Live eBay Comps", "typing a model makes the live check loud again");
+  ok(errs.length === 0, "no errors on the fresh comps screen — " + (errs[0] || "none"));
   await page.close();
 }
 
@@ -71,6 +115,7 @@ console.log("\n  phone price screen");
   ok(await page.locator(".phoneOffer b").innerText() !== "", "phone keeps the suggested offer on screen");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: ART + "/phone-price-kitchenaid.png", fullPage: false });
+  await page.screenshot({ path: ART + "/phone-price.png", fullPage: false });
   ok(errs.length === 0, "no phone page errors — " + (errs[0] || "none"));
   await page.close();
 }
@@ -83,6 +128,14 @@ console.log("\n  gold and deal log");
   await page.click('[data-karat="14K"]');
   await page.fill("#weight", "10");
   await page.waitForTimeout(400);
+  ok(await page.locator(".spotWin").count() === 2, "gold and silver each have a spot window");
+  ok(await page.locator(".meltCard").count() >= 4, "melt breakdown cards are on the gold screen");
+  ok(/per gram/i.test(await page.locator(".goldWrap").innerText()), "gold screen shows per-gram melt");
+  await page.evaluate(() => window.scrollTo(0, 0));
+  const goldOffer = await page.locator("#goldOffer").innerText();
+  ok(/\$\d+/.test(goldOffer), "gold buy offer is on the page — " + goldOffer);
+  const goldBox = await page.locator("#goldOffer").boundingBox();
+  ok(goldBox && goldBox.y + goldBox.height <= 800, "gold buy offer sits inside the 800px desk window — y=" + (goldBox && Math.round(goldBox.y)));
   await page.screenshot({ path: ART + "/desk-gold.png", fullPage: false });
   await page.click("#logGold");
   await page.click('[data-tab="log"]');

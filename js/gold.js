@@ -22,12 +22,22 @@ export function metalOf(karat) {
   return k === ".925" || k === ".999" || /silver/i.test(k) ? "silver" : "gold";
 }
 
-export function meltValue(spot, karat, weight, unit) {
-  const g = toGrams(weight, unit);
+export function meltPerGram(spot, karat) {
   const p = purityOf(karat);
   const s = Number(spot) || 0;
-  if (!(g > 0 && s > 0 && p > 0)) return 0;
-  return (s / TROY_OZ_G) * p * g;
+  if (!(s > 0 && p > 0)) return 0;
+  return (s / TROY_OZ_G) * p;
+}
+
+export function meltPerDwt(spot, karat) {
+  return meltPerGram(spot, karat) * DWT_G;
+}
+
+export function meltValue(spot, karat, weight, unit) {
+  const g = toGrams(weight, unit);
+  const per = meltPerGram(spot, karat);
+  if (!(g > 0 && per > 0)) return 0;
+  return per * g;
 }
 
 export function goldOffer(spot, karat, weight, unit, meltPct) {
