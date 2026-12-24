@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUY_DEFAULT, BUY_ITEM, CATALOG, ebayBlindReason } from "../js/catalog.js";
 import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck } from "../js/pricing.js";
-import { buildIndex, search, pickName, lookupQuery, norm, isFirearm, gunBrokerUrl, gunWatcherUrl } from "../js/search.js";
+import { buildIndex, search, pickName, lookupQuery, norm, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind } from "../js/search.js";
 import { goldOffer, meltValue, toGrams } from "../js/gold.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -138,8 +138,8 @@ ok(!!ebayBlindReason("guns", "g6", "Ruger 10/22"), "eBay is still blind on a fir
 const gunBan = sourceBanner(gunSel);
 ok(gunBan.title === "Old range — over 45d", "an old gun row is still an old range — " + gunBan.title);
 ok(!/eBay/i.test(gunBan.note), "a firearm banner never asks for eBay — " + gunBan.note);
-ok(/GunBroker/.test(gunBan.note) && /GunWatcher/.test(gunBan.note),
-   "a firearm banner points at GunBroker and GunWatcher — " + gunBan.note);
+ok(/TrueGunValue/.test(gunBan.note) && /GunBroker/.test(gunBan.note) && /GunWatcher/.test(gunBan.note),
+   "a firearm banner points at TrueGunValue, GunBroker and GunWatcher — " + gunBan.note);
 ok(/Custom Resale/.test(gunBan.note), "a firearm banner says where to type the going price — " + gunBan.note);
 const gunModelBan = sourceBanner(Object.assign({}, gunSel, { model: "Takedown" }));
 ok(!/eBay/i.test(gunModelBan.note), "typing a gun model still does not ask for eBay — " + gunModelBan.note);
@@ -163,6 +163,24 @@ ok(!/10(?:%2F|\/)22/i.test(gwModel) || /carbine|1022/i.test(gwModel),
    "GunWatcher does not search a bare 10/22, which lands on Mark IV pistols — " + gwModel);
 const gbModel = gunBrokerUrl(Object.assign({}, gunSel, { model: "Takedown" }));
 ok(/Takedown/i.test(decodeURIComponent(gbModel)), "GunBroker query includes the typed model — " + gbModel);
+
+const tgv = trueGunValueUrl(gunSel);
+ok(/truegunvalue\.com\/rifle\//.test(tgv), "TrueGunValue opens the rifle price page for a 10/22 — " + tgv);
+ok(/Ruger-10-22/i.test(tgv), "TrueGunValue turns 10/22 into 10-22 — " + tgv);
+ok(!/10\/22/.test(tgv) && !/10%2F22/i.test(tgv), "TrueGunValue does not put a slash in the path — " + tgv);
+ok(!/1022/.test(tgv), "TrueGunValue does not search 1022, which is a thinner record — " + tgv);
+ok(/price-historical-value$/.test(tgv), "TrueGunValue lands on the used-sold price page — " + tgv);
+const tgvModel = trueGunValueUrl(Object.assign({}, gunSel, { model: "Takedown" }));
+ok(/Takedown/i.test(tgvModel), "TrueGunValue query includes the typed model — " + tgvModel);
+ok(/rifle\/Ruger-10-22-Takedown\/price-historical-value$/i.test(tgvModel),
+   "TrueGunValue Takedown is the rifle takedown page — " + tgvModel);
+ok(trueGunValueKind({ itemId: "g7", name: "Glock 19" }) === "pistol", "a Glock 19 is a TrueGunValue pistol");
+ok(trueGunValueKind({ itemId: "g1", name: "Remington 870 Express" }) === "shotgun", "an 870 is a TrueGunValue shotgun");
+const tgvGlock = trueGunValueUrl({ catId: "guns", itemId: "g7", name: "Glock 19", model: "" });
+ok(/pistol\/Glock-19\/price-historical-value$/i.test(tgvGlock), "Glock 19 opens the pistol page — " + tgvGlock);
+const tgv870 = trueGunValueUrl({ catId: "guns", itemId: "g1", name: "Remington 870 Express", model: "" });
+ok(/shotgun\/Remington-870-Express\/price-historical-value$/i.test(tgv870), "an 870 Express opens the shotgun page — " + tgv870);
+ok(!/pistol\/Ruger-10-22/i.test(tgv), "a 10/22 is not sent to the pistol path, which lands on Mark IV guns — " + tgv);
 
 const recSel = Object.assign({}, freshSel, { catId: "hunt", liq: "fast" });
 const recQ = quote(recSel, rates);

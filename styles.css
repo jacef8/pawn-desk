@@ -248,8 +248,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 
 .goldWrap, .setupWrap { display: grid; gap: 10px; min-width: 0; }
 .pairRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
-.gunPair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
-.gunPair .btn { width: 100%; margin-top: 0; text-decoration: none; color: var(--on-accent); }
+.gunPair { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.gunPair .btn {
+  width: 100%; margin-top: 0; padding: 0 8px; text-decoration: none; color: var(--on-accent);
+  font-size: 15px; white-space: nowrap;
+}
 .pairRow .lbl { margin-top: 0; }
 .spotRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .spotWin { border-radius: var(--r); padding: 10px 14px; }
@@ -299,6 +302,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .logMoreGrid { grid-template-columns: 1fr; }
   .tapGrid.four, .tapGrid.three, .tapGrid.five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pairRow { grid-template-columns: 1fr; }
+  .gunPair { grid-template-columns: 1fr; }
   .tap { min-height: 60px; }
   .bigOffer { font-size: 48px; }
   .pill { white-space: nowrap; }

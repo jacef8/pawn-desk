@@ -220,3 +220,44 @@ export function gunBrokerUrl(sel) {
   const q = gunSearchQuery(sel);
   return "https://www.gunbroker.com/All/search/completed?Keywords=" + encodeURIComponent(q);
 }
+
+/* TrueGunValue has no GET search. The SEARCH button writes a path:
+     category + "/" + encodeURIComponent(term)
+       .replace(/%20/g, "-").replace(/%2F/g, "-")
+       + "/price-historical-value"
+   Measured 24 Dec 2026 in site.min.js, then opened:
+     rifle/Ruger-10-22          used avg $363.02, 7698 sold
+     rifle/Ruger-10-22-Takedown used avg $438.89
+     pistol/Glock-19            used avg $440.43
+     shotgun/Remington-870-Express used avg $411.44
+   A raw slash 404s: rifle/ruger-10/22. rifle/ruger-1022 is a different
+   thin record (used $273.92, 296 sold). The wrong category still returns
+   200: pistol/ruger-10-22 is a pistol page of Mark IV guns, the same
+   mix-up GunWatcher makes with a bare 10/22. */
+const TGV_KIND = {
+  g1: "shotgun", g2: "shotgun",
+  g3: "rifle", g4: "rifle", g5: "rifle", g6: "rifle", g9: "rifle", g10: "rifle",
+  g7: "pistol", g8: "pistol"
+};
+
+export function trueGunValueKind(sel) {
+  const id = String(sel && sel.itemId || "");
+  if (TGV_KIND[id]) return TGV_KIND[id];
+  const n = String(sel && sel.name || "");
+  if (/\b(shotgun|scattergun)\b/i.test(n)) return "shotgun";
+  if (/\b(pistol|revolver|handgun|derringer)\b/i.test(n)) return "pistol";
+  return "rifle";
+}
+
+export function trueGunValueSlug(q) {
+  return encodeURIComponent(String(q || "").trim())
+    .replace(/%20/g, "-")
+    .replace(/%2F/g, "-");
+}
+
+export function trueGunValueUrl(sel) {
+  const q = gunSearchQuery(sel);
+  const kind = trueGunValueKind(sel);
+  return "https://truegunvalue.com/" + kind + "/" + trueGunValueSlug(q)
+    + "/price-historical-value";
+}

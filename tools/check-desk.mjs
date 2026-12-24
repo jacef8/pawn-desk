@@ -116,32 +116,47 @@ console.log("\n  firearm comps");
   const banner = await page.locator("#srcBanner").innerText();
   ok(!/Click below to pull real eBay sold prices/.test(banner),
      "the firearm banner does not tell the clerk to pull eBay sold prices — " + banner);
-  ok(/GunBroker/.test(banner) && /GunWatcher/.test(banner),
-     "the firearm banner names GunBroker and GunWatcher — " + banner);
+  ok(/TrueGunValue/.test(banner) && /GunBroker/.test(banner) && /GunWatcher/.test(banner),
+     "the firearm banner names TrueGunValue, GunBroker and GunWatcher — " + banner);
   const card = await page.locator(".itemCard").innerText();
   ok(!/buttons above/i.test(card), "the firearm card does not point at buttons that are above — " + card);
+  ok(/TrueGunValue is the used sold average/.test(card), "the firearm card says TrueGunValue is the used sold average");
+  ok(await page.locator("#trueGunValueBtn").count() === 1, "TrueGunValue is on the firearm card");
   ok(await page.locator("#gunBrokerBtn").count() === 1, "GunBroker is on the firearm card");
   ok(await page.locator("#gunWatcherBtn").count() === 1, "GunWatcher is on the firearm card");
+  const tgv = page.locator("#trueGunValueBtn");
   const gb = page.locator("#gunBrokerBtn");
   const gw = page.locator("#gunWatcherBtn");
+  const tgvTarget = await tgv.count() ? await tgv.getAttribute("target") : "";
   const gbTarget = await gb.count() ? await gb.getAttribute("target") : "";
   const gwTarget = await gw.count() ? await gw.getAttribute("target") : "";
-  ok(gbTarget === "_blank" && gwTarget === "_blank", "both gun buttons open a new tab");
+  ok(tgvTarget === "_blank" && gbTarget === "_blank" && gwTarget === "_blank", "all three gun buttons open a new tab");
+  const tgvRel = (await tgv.count() ? await tgv.getAttribute("rel") : "") || "";
   const gbRel = (await gb.count() ? await gb.getAttribute("rel") : "") || "";
   const gwRel = (await gw.count() ? await gw.getAttribute("rel") : "") || "";
+  ok(/noopener/.test(tgvRel) && /noreferrer/.test(tgvRel), "TrueGunValue uses noopener noreferrer");
   ok(/noopener/.test(gbRel) && /noreferrer/.test(gbRel), "GunBroker uses noopener noreferrer");
   ok(/noopener/.test(gwRel) && /noreferrer/.test(gwRel), "GunWatcher uses noopener noreferrer");
+  const tgvHref = (await tgv.count() ? await tgv.getAttribute("href") : "") || "";
   const gbHref = (await gb.count() ? await gb.getAttribute("href") : "") || "";
   const gwHref = (await gw.count() ? await gw.getAttribute("href") : "") || "";
+  ok(/truegunvalue\.com\/rifle\//.test(tgvHref) && /price-historical-value/.test(tgvHref),
+     "TrueGunValue href is a rifle price page — " + tgvHref);
+  ok(/Ruger-10-22/i.test(tgvHref), "TrueGunValue href names the 10/22 with a hyphen — " + tgvHref);
+  ok(!!tgvHref && !/10\/22/.test(tgvHref) && !/10%2F22/i.test(tgvHref),
+     "TrueGunValue href has no slash in the model — " + tgvHref);
   ok(/gunbroker\.com/.test(gbHref) && /completed/i.test(gbHref), "GunBroker href is a completed-auction search — " + gbHref);
   ok(/Ruger/i.test(decodeURIComponent(gbHref)), "GunBroker href includes the item name — " + gbHref);
   ok(/gunwatcher\.com/.test(gwHref), "GunWatcher href is a GunWatcher search — " + gwHref);
+  const tgvBox = await tgv.count() ? await tgv.boundingBox() : null;
   const gbBox = await gb.count() ? await gb.boundingBox() : null;
   const gwBox = await gw.count() ? await gw.boundingBox() : null;
-  ok(gbBox && gwBox && Math.abs(gbBox.y - gwBox.y) < 4, "GunBroker and GunWatcher sit side by side");
-  ok(gbBox && gwBox && gbBox.x < gwBox.x, "GunBroker is the left-hand gun button");
+  ok(tgvBox && gbBox && gwBox && Math.abs(tgvBox.y - gbBox.y) < 4 && Math.abs(gbBox.y - gwBox.y) < 4,
+     "TrueGunValue, GunBroker and GunWatcher sit side by side");
+  ok(tgvBox && gbBox && gwBox && tgvBox.x < gbBox.x && gbBox.x < gwBox.x,
+     "TrueGunValue is the left-hand gun button");
   const fit = await page.evaluate(() => {
-    const need = ["#q", "#gunBrokerBtn", "#gunWatcherBtn", '[data-cond="good"]', "#suggested", "#logDeal"];
+    const need = ["#q", "#trueGunValueBtn", "#gunBrokerBtn", "#gunWatcherBtn", '[data-cond="good"]', "#suggested", "#logDeal"];
     const missing = [];
     for (const s of need) {
       const el = document.querySelector(s);
@@ -162,8 +177,11 @@ console.log("\n  firearm comps");
   await page.screenshot({ path: ART + "/desk-price-ruger-1022.png", fullPage: false });
   await page.fill("#model", "Takedown");
   await page.waitForTimeout(200);
+  const tgvHref2 = (await page.locator("#trueGunValueBtn").count() ? await page.locator("#trueGunValueBtn").getAttribute("href") : "") || "";
   const gbHref2 = (await page.locator("#gunBrokerBtn").count() ? await page.locator("#gunBrokerBtn").getAttribute("href") : "") || "";
   const gwHref2 = (await page.locator("#gunWatcherBtn").count() ? await page.locator("#gunWatcherBtn").getAttribute("href") : "") || "";
+  ok(/Takedown/i.test(tgvHref2), "typing a model updates the TrueGunValue search — " + tgvHref2);
+  ok(/Ruger-10-22-Takedown/i.test(tgvHref2), "TrueGunValue Takedown stays a hyphenated rifle path — " + tgvHref2);
   ok(/Takedown/i.test(decodeURIComponent(gbHref2)), "typing a model updates the GunBroker search — " + gbHref2);
   ok(/Takedown/i.test(decodeURIComponent(gwHref2.replace(/\+/g, " "))), "typing a model updates the GunWatcher search — " + gwHref2);
   ok(errs.length === 0, "no errors on the firearm screen — " + (errs[0] || "none"));
@@ -181,9 +199,37 @@ console.log("\n  other eBay-blind items");
      "a TV banner does not tell the clerk to pull eBay sold prices — " + banner);
   ok(await page.locator("#liveBtn").count() === 0, "a TV does not offer the eBay comps button");
   ok(await page.locator("#gunBrokerBtn").count() === 0, "a TV does not offer GunBroker");
+  ok(await page.locator("#trueGunValueBtn").count() === 0, "a TV does not offer TrueGunValue");
   const card = await page.locator(".itemCard").innerText();
   ok(/Custom Resale/.test(banner + card), "a TV tells the clerk to type the resale");
   ok(errs.length === 0, "no errors on the TV screen — " + (errs[0] || "none"));
+  await page.close();
+}
+
+console.log("\n  phone firearm comps");
+{
+  const { page, errs } = await open({ width: 390, height: 844 });
+  await page.fill("#q", "Ruger 10/22");
+  await page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await page.locator("[data-pick]").first().click();
+  await page.click('[data-cond="good"]');
+  await page.click('[data-comp="complete"]');
+  ok(await page.locator("#trueGunValueBtn").count() === 1, "phone firearm card has TrueGunValue");
+  ok(await page.locator("#gunBrokerBtn").count() === 1, "phone firearm card has GunBroker");
+  ok(await page.locator("#gunWatcherBtn").count() === 1, "phone firearm card has GunWatcher");
+  const phoneFit = await page.evaluate(() => ({
+    side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    tgv: !!document.querySelector("#trueGunValueBtn"),
+    overflow: [...document.querySelectorAll(".gunPair .btn")].some((el) => {
+      const r = el.getBoundingClientRect();
+      return r.right > document.documentElement.clientWidth + 1 || r.left < -1;
+    })
+  }));
+  ok(phoneFit.side <= 1, "phone firearm Price has no side-scroll — extra " + phoneFit.side + "px");
+  ok(!phoneFit.overflow, "phone gun buttons stay inside 390px");
+  await page.locator("#trueGunValueBtn").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: ART + "/phone-price-ruger-1022.png", fullPage: false });
+  ok(errs.length === 0, "no errors on the phone firearm screen — " + (errs[0] || "none"));
   await page.close();
 }
 
