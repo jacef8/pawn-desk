@@ -229,9 +229,44 @@ export function variantOf(title, name) {
   }
   return "";
 }
+/* A HIGHER TIER, A LOT, OR A BOX OF PARTS IS NOT THE ROW.
+   SoldComps returns whatever the keyword search found. "PlayStation 5 disc"
+   pulls Pro and Slim; "JBL Charge 5" pulls a two-pack; a Vive search pulls
+   the cable. The older gates miss most of that: modelCodes needs three
+   digits, and variantOf only fires when the exact row name sits in the
+   title. These words are stripped unless the row's own name already
+   carries them, so Meta Quest Pro keeps "pro" and PlayStation 5 digital
+   keeps "digital". */
+const TIER_WORDS = ["pro", "ultra", "max", "plus", "slim", "digital", "mini", "lite", "ti", "super", "bundle", "lot", "combo"];
+const NOISE_WORDS = ["broken", "damaged", "cracked", "cable", "charger", "cord", "replacement"];
+const NOISE_PHRASES = ["for parts", "parts only", "not working", "as-is", "as is", "box only", "empty box", "case only", "remote only", "controller only", "screen only", "shell only", "no console", "read description", "set of",
+  /* A sealed box is a new sale. Used bands that kept those titles sat at
+     the new price: a Flip 6 high of $85 against $84.95 new, an ATH-M20x
+     high of $65 against $49 new. The row keeps the phrase only when its
+     own name asks for it. "nib" and "nwt" are whole words so a model
+     name cannot trip them. */
+  "brand new", "new in box", "new sealed", "factory sealed", "unopened", "sealed in box", "mint sealed", "new w/ box", "new w/box", "new with box", "new with tags"];
+const NOISE_NEW_WORDS = ["bnib", "nib", "nwt"];
+const hasWord = (text, word) => new RegExp("\\b" + word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(text);
+export function soldTitleNoise(title, name) {
+  const t = String(title || "");
+  const n = String(name || "");
+  if (!t) return "";
+  for (const phrase of NOISE_PHRASES) {
+    if (n.toLowerCase().includes(phrase)) continue;
+    if (t.toLowerCase().includes(phrase)) return phrase;
+  }
+  for (const word of TIER_WORDS.concat(NOISE_WORDS).concat(NOISE_NEW_WORDS)) {
+    if (hasWord(n, word)) continue;
+    if (hasWord(t, word)) return word;
+  }
+  return "";
+}
+
 export function fitOf(title, wanted, kinds, name) {
   const t = String(title || "");
   if (PARTS.test(t) || COMPONENT.test(t) || ELEC_PART.test(t) || PARTNO.test(t)) return "part";
+  if (name && soldTitleNoise(t, name)) return "wrong";
   /* Does this listing even say it is the thing being priced? A sprocket
      never claims to be a chainsaw. Checked against the squashed title so
      "Chain Saw" and "chainsaw" are the same word. */

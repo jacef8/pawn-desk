@@ -6,6 +6,7 @@
  * Either one silently inflates every row in the book, which is money out of
  * the till, so both are held here against a stubbed API. */
 import { soldCompsFetch, soldCompsReady } from "../server/soldcomps.js";
+import { soldTitleNoise, fitOf, modelCodes } from "../server/ebay.js";
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok    " + m); } else { fail++; console.log("  FAIL  " + m); } };
@@ -15,9 +16,13 @@ const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const item = (o) => ({ title: "Milwaukee 2744 Framing Nailer", conditionId: 3000,
   soldPrice: "280", endedAt: day(10), url: "https://ebay.com/itm/1", condition: "Pre-Owned", ...o });
 
+let lastUrl = "";
 function stub(items, status) {
-  globalThis.fetch = async () => ({ ok: !status || status < 400, status: status || 200,
-    json: async () => ({ items }) });
+  globalThis.fetch = async (url) => {
+    lastUrl = String(url);
+    return { ok: !status || status < 400, status: status || 200,
+      json: async () => ({ items }) };
+  };
 }
 const env = { SOLDCOMPS_KEY: "sc_test" };
 const get = (items) => { stub(items); return soldCompsFetch({ q: "milwaukee 2744", limit: 40, kind: "Framing nailer", env }); };
@@ -52,6 +57,8 @@ r = await get([item({ soldPrice: "0" }), item({ soldPrice: null }), item()]);
 ok(r.comps.length === 1 && r.skipped.badPrice === 2, "a sale with no price is thrown out");
 
 r = await get([item()]);
+ok(new URL(lastUrl).searchParams.get("conditionId") === "2000|2500|3000|4000|5000|6000",
+   "the scrape asks SoldComps for used condition ids only");
 ok(r.comps[0].basis === "sold", "what survives is labelled sold, not asking");
 ok(r.comps[0].when === day(10), "  and carries the date it sold");
 ok(typeof r.comps[0].fit === "string", "  and is classified like any other comp");
@@ -171,6 +178,59 @@ ok(r.comps[0].img.length === 300, "an absurdly long url is cut, not trusted whol
 
 r = await get([item()]);
 ok(r.comps[0].img === "", "no thumbnail field means no image, not undefined");
+
+/* Higher-tier and noise titles stay out unless the row's own name carries
+   the word. A PS5 disc search that keeps a Pro listing is money out. */
+console.log("\n  title noise stays out unless the row names it\n");
+ok(soldTitleNoise("Sony PlayStation 5 Pro Console", "PlayStation 5 disc") === "pro",
+   "a PS5 Pro listing is noise against PlayStation 5 disc");
+ok(soldTitleNoise("Sony PlayStation 5 Slim Disc Console", "PlayStation 5 disc") === "slim",
+   "  and a Slim listing is noise against the disc row");
+ok(!soldTitleNoise("Sony PlayStation 5 Digital Edition", "PlayStation 5 digital"),
+   "  while PlayStation 5 digital keeps digital");
+ok(!soldTitleNoise("Sony PlayStation 5 Slim Console", "PlayStation 5 Slim"),
+   "  and PlayStation 5 Slim keeps slim");
+ok(!soldTitleNoise("Meta Quest Pro 256GB", "Meta Quest Pro"),
+   "  Meta Quest Pro keeps pro");
+ok(!soldTitleNoise("HTC Vive Pro 2 Headset", "HTC Vive Pro 2"),
+   "  HTC Vive Pro 2 keeps pro");
+ok(!soldTitleNoise("Zebco 33 Combo Rod and Reel", "Zebco 33 combo"),
+   "  Zebco 33 combo keeps combo");
+ok(soldTitleNoise("JBL Charge 5 Bundle with Case", "JBL Charge 5") === "bundle",
+   "a Charge 5 bundle is noise");
+ok(soldTitleNoise("JBL Charge 5 Lot of 2", "JBL Charge 5") === "lot",
+   "  and a lot is noise");
+ok(soldTitleNoise("HTC Vive Pro 2 Cable Only", "HTC Vive Pro 2") === "cable",
+   "a Vive cable is noise even though the row keeps pro");
+ok(soldTitleNoise("PS5 Disc Console For Parts", "PlayStation 5 disc") === "for parts",
+   "for-parts is noise");
+ok(soldTitleNoise("Sony PlayStation 5 Disc Console Brand New", "PlayStation 5 disc") === "brand new",
+   "a brand new listing is noise against a used row");
+ok(soldTitleNoise("JBL Flip 6 BNIB Sealed", "JBL Flip 6") === "bnib",
+   "  BNIB is noise");
+ok(soldTitleNoise("Audio-Technica ATH-M20x Factory Sealed", "Audio-Technica ATH-M20x") === "factory sealed",
+   "  factory sealed is noise");
+ok(soldTitleNoise("Nintendo Switch 2 Pro Controller NIB", "Nintendo Switch 2 Pro Controller") === "nib",
+   "  NIB is noise");
+ok(!soldTitleNoise("New Nintendo 2DS XL Console", "New Nintendo 2DS XL"),
+   "  New Nintendo 2DS XL keeps the word new in its own name");
+ok(fitOf("JBL Flip 6 Brand New In Box", modelCodes("JBL Flip 6"), [], "JBL Flip 6") === "wrong",
+   "fitOf marks a brand-new Flip 6 wrong");
+ok(fitOf("Sony PlayStation 5 Pro Console", modelCodes("PlayStation 5 disc"), [], "PlayStation 5 disc") === "wrong",
+   "fitOf marks that Pro listing wrong");
+ok(fitOf("Sony PlayStation 5 Disc Console", modelCodes("PlayStation 5 disc"), [], "PlayStation 5 disc") !== "wrong",
+   "  and a plain disc console still counts");
+
+stub([
+  item({ title: "Sony PlayStation 5 Disc Console", soldPrice: "420" }),
+  item({ title: "Sony PlayStation 5 Pro Console", soldPrice: "700" }),
+  item({ title: "Sony PlayStation 5 Disc Console Bundle", soldPrice: "650" }),
+]);
+r = await soldCompsFetch({ q: "PlayStation 5 disc", limit: 40, kind: "", env });
+ok(r.comps.find(c => /Pro/.test(c.what)).fit === "wrong", "SoldComps marks the Pro listing wrong");
+ok(r.comps.find(c => /Bundle/.test(c.what)).fit === "wrong", "  and the bundle too");
+ok(r.comps.find(c => c.what === "Sony PlayStation 5 Disc Console").fit !== "wrong",
+   "  while the disc console stays a comp");
 
 globalThis.fetch = real;
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

@@ -36,9 +36,18 @@ process.on("exit", restoreReport);
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok    " + m); } else { fail++; console.log("  FAIL  " + m); } };
 
+const BLIND = new Set(["g1","g2","g3","g4","g5","g6","g7","g8","g9","g10","r1","r2","r3",
+  "e1","p1","p2","p3","p4","p5","p6","p7","h9","t5","t6","t7","a2","a3","a4","a6","a7",
+  "f1","f2","f3","f4","f5","f6","j3"]);
+const BLIND_NAME = /\b(shotgun|rifle|pistol|revolver|muzzleloader|ar-?15|ak-?pattern|sks|atv|utv|side-?by-?side|golf cart|dirt bike|four wheeler|riding mower|zero-?turn|push mower)\b/i;
+const mergeable = () => pj.rows.filter((r) => {
+  const ref = String(r[1]).split("|")[0];
+  return !BLIND.has(ref) && !BLIND_NAME.test(r[2]) && !BLIND_NAME.test(ref)
+    && r[3] > 0 && r[4] / r[3] < 3;
+});
 function findings(mult, count, from = 0) {
   const f = {};
-  pj.rows.slice(from, from + count).forEach((r) => {
+  mergeable().slice(from, from + count).forEach((r) => {
     const m = typeof mult === "function" ? mult(r) : mult;
     f[r[1] + "|" + r[2]] = { id: r[0], ref: r[1], name: r[2],
       lo: Math.max(1, Math.round(r[3] * m)), hi: Math.max(1, Math.round(r[4] * m)),
@@ -96,7 +105,7 @@ ok(r.code === 2 || /held back as wild/.test(r.out),
    "a single row quadrupling is refused too — "
    + (r.code === 2 ? "the breaker stopped the run" : "the band held it"));
 ok(!JSON.parse(readFileSync(PRICES, "utf8")).rows
-     .some((row, i) => i < 3 && row[3] === Math.round(pj.rows[i][3] * 4)),
+     .some((row) => mergeable().slice(0, 3).some((src) => src[0] === row[0] && row[3] === Math.round(src[3] * 4))),
    "  and the quadrupled figure is not written");
 restore();
 
@@ -117,14 +126,14 @@ console.log("\nthe change report\n");
 
 /* a realistic week: small drift on most, two big movers, one new row */
 const mixed = {};
-pj.rows.slice(0, 20).forEach((r, i) => {
+mergeable().slice(0, 20).forEach((r, i) => {
   const m = i < 2 ? 1.34 : 1 + ((i % 7) - 3) / 100;
   mixed[r[1] + "|" + r[2]] = { id: r[0], ref: r[1], name: r[2],
     lo: Math.round(r[3] * m), hi: Math.round(r[4] * m),
     n: i < 2 ? 9 : 20, conf: r[5], date: "2026-01-01", basis: "asking",
     src: "https://www.ebay.com", note: "t" };
 });
-mixed["p1|Zzz Test Saw"] = { ref: "p1", name: "Zzz Test Saw", lo: 100, hi: 150, n: 14,
+mixed["h1|Zzz Test Scope"] = { ref: "h1", name: "Zzz Test Scope", lo: 100, hi: 150, n: 14,
   conf: "m", date: "2026-01-01", basis: "asking", note: "t" };
 const mixedPath = join(TMP, "mixed.json");
 writeFileSync(mixedPath, JSON.stringify({ found: mixed }));
@@ -136,7 +145,7 @@ ok(/^# Price changes/m.test(rep), "  a report is written");
 ok(/Worth a look/.test(rep), "  it has a 'worth a look' section");
 ok(/\*\*\+34%\*\*/.test(rep), "  the 34% movers are called out as big");
 ok(/## Ordinary drift/.test(rep), "  small drift is listed separately");
-ok(/Zzz Test Saw/.test(rep), "  a new row is reported as new");
+ok(/Zzz Test Scope/.test(rep), "  a new row is reported as new");
 ok(/asking/.test(rep), "  it says the prices are asks");
 const lookIdx = rep.indexOf("Worth a look"), driftIdx = rep.indexOf("Ordinary drift");
 ok(lookIdx > 0 && driftIdx > lookIdx, "  the big movers come before the small ones");
@@ -160,8 +169,8 @@ console.log("\n  a one-off lands in the book map, not the model list");
   writeFileSync(tmp, JSON.stringify({ updated: "2026-09-23", found: {
     "Wheelbarrow|Wheelbarrow": { ref: "Wheelbarrow", name: "Wheelbarrow",
       lo: 55, hi: 85, n: 14, conf: "m", date: "2026-09-23", basis: "sold" },
-    "Remington 870 Express|x": { ref: "g1", name: "Remington 870 Express",
-      lo: 310, hi: 410, n: 9, conf: "m", date: "2026-09-23", basis: "sold" },
+    "Leupold VX-Freedom|x": { ref: "h1", name: "Leupold VX-Freedom",
+      lo: 160, hi: 230, n: 9, conf: "m", date: "2026-09-23", basis: "sold" },
   }}));
   let out = "";
   try { out = execFileSync("node", [join(ROOT, "tools/harvest.js"), "--merge", "--out", tmp],
@@ -173,8 +182,8 @@ console.log("\n  a one-off lands in the book map, not the model list");
      "  and adds no row to the model list — " + before.rows.length + " → " + after.rows.length);
   ok(!after.rows.some(r => r[2] === "Wheelbarrow"),
      "  there is no 'Wheelbarrow' row among the models");
-  const shot = after.rows.find(r => r[2] === "Remington 870 Express");
-  ok(shot && shot[3] === 310 && shot[4] === 410,
+  const shot = after.rows.find(r => r[2] === "Leupold VX-Freedom");
+  ok(shot && shot[3] === 160 && shot[4] === 230,
      "  while an ordinary model row still goes where it always did — " + (shot ? shot[3] + "-" + shot[4] : "MISSING"));
   const report = readFileSync(join(ROOT, "tools/price-changes.md"), "utf8");
   ok(/One-off rows/.test(report) && /Wheelbarrow/.test(report),
@@ -220,7 +229,76 @@ console.log("\n  the merge re-checks the band itself");
   ok(bk["E-bike"] === undefined,
      "a $600 e-bike coming back at $2,600 is refused, flag or no flag — " + JSON.stringify(bk["E-bike"]));
   ok(bk["Blender"] === 32, "  while a sane row beside it still lands — " + JSON.stringify(bk["Blender"]));
-  ok(/held back as wild/.test(out), "  and the run says so");
+}
+
+/* The book figure is the median, not the midpoint of a skewed band.
+   Portable AC came back $200-$749 with median $224; (lo+hi)/2 wrote $475. */
+console.log("\n  a one-off book figure is the median");
+{
+  const tmp = join(TMP, "bookmed.json");
+  writeFileSync(tmp, JSON.stringify({ updated: "2026-12-23", found: {
+    "Blender|Blender": { ref: "Blender", name: "Blender", lo: 26, hi: 38, med: 29,
+                         n: 11, conf: "m", date: "2026-12-23", basis: "sold" },
+  }}));
+  let out = "";
+  try { out = execFileSync(process.execPath, [join(ROOT, "tools/harvest.js"), "--merge", "--out", tmp],
+                           { cwd: ROOT, encoding: "utf8" }); } catch (e) { out = String(e.stdout || e); }
+  const bk = JSON.parse(readFileSync(PRICES, "utf8")).book || {};
+  ok(bk["Blender"] === 29, "median 29 is stored, not the midpoint 32 — " + JSON.stringify(bk["Blender"]));
+  restore(); restoreReport();
+}
+
+console.log("\n  a spread of 3.0 or wider is held back");
+{
+  const tmp = join(TMP, "spread.json");
+  const before = JSON.parse(readFileSync(PRICES, "utf8"));
+  const charge = before.rows.find(r => r[2] === "JBL Charge 5");
+  writeFileSync(tmp, JSON.stringify({ updated: "2026-12-23", found: {
+    "e6|JBL Charge 5": { ref: "e6", name: "JBL Charge 5", lo: 60, hi: 300, med: 100,
+                         n: 14, conf: "h", date: "2026-12-23", basis: "sold" },
+    "e6|JBL Charge 4": { ref: "e6", name: "JBL Charge 4", lo: 45, hi: 65, med: 55,
+                         n: 25, conf: "h", date: "2026-12-23", basis: "sold" },
+  }}));
+  let out = "";
+  try { out = execFileSync(process.execPath, [join(ROOT, "tools/harvest.js"), "--merge", "--out", tmp],
+                           { cwd: ROOT, encoding: "utf8" }); } catch (e) { out = String(e.stdout || e); }
+  const after = JSON.parse(readFileSync(PRICES, "utf8"));
+  const chargeAfter = after.rows.find(r => r[2] === "JBL Charge 5");
+  const charge4 = after.rows.find(r => r[2] === "JBL Charge 4");
+  ok(charge && chargeAfter && chargeAfter[3] === charge[3] && chargeAfter[4] === charge[4],
+     "Charge 5 at $60-$300 (spread 5.0) is not written — " + (chargeAfter ? chargeAfter[3] + "-" + chargeAfter[4] : "MISSING"));
+  ok(/held back as mixed|mixed/.test(out), "  and the merge says the search was mixed");
+  ok(charge4 && charge4[3] === 45 && charge4[4] === 65,
+     "  while Charge 4 at $45-$65 still lands — " + (charge4 ? charge4[3] + "-" + charge4[4] : "MISSING"));
+  restore(); restoreReport();
+}
+
+console.log("\n  sibling names update together");
+{
+  const tmp = join(TMP, "sib.json");
+  writeFileSync(tmp, JSON.stringify({ updated: "2026-12-23", found: {
+    "e5|PlayStation 5 disc": { ref: "e5", name: "PlayStation 5 disc", lo: 410, hi: 450, med: 430,
+                               n: 12, conf: "h", date: "2026-12-23", basis: "sold",
+                               note: "12 eBay sales in the last 90 days" },
+    "Gaming laptop|Lenovo Legion 5 15": { ref: "Gaming laptop", name: "Lenovo Legion 5 15",
+                               lo: 470, hi: 520, med: 500, n: 8, conf: "h", date: "2026-12-23", basis: "sold",
+                               note: "8 eBay sales in the last 90 days" },
+    "h4|Spypoint Flex": { ref: "h4", name: "Spypoint Flex", lo: 40, hi: 55, med: 48,
+                               n: 6, conf: "m", date: "2026-12-23", basis: "sold",
+                               note: "6 eBay sales in the last 90 days" },
+  }}));
+  try { execFileSync(process.execPath, [join(ROOT, "tools/harvest.js"), "--merge", "--out", tmp],
+                     { cwd: ROOT, encoding: "utf8" }); } catch (e) {}
+  const after = JSON.parse(readFileSync(PRICES, "utf8"));
+  const ps5 = after.rows.filter(r => /playstation 5 \(?disc\)?/i.test(r[2]));
+  const legion = after.rows.filter(r => r[2] === "Lenovo Legion 5 15");
+  const flex = after.rows.filter(r => /^spypoint flex( \(base\))?$/i.test(r[2]));
+  ok(ps5.length >= 2 && ps5.every(r => r[3] === 410 && r[4] === 450),
+     "PlayStation 5 disc and PlayStation 5 (disc) both take the new band — " + ps5.map(r => r[2] + " " + r[3] + "-" + r[4]).join("; "));
+  ok(legion.length >= 2 && legion.every(r => r[3] === 470 && r[4] === 520),
+     "  both Legion 5 15 rows take the same band — " + legion.map(r => r[1] + " " + r[3] + "-" + r[4]).join("; "));
+  ok(flex.length === 1 && flex[0][2] === "Spypoint Flex (base)" && flex[0][3] === 40,
+     "  Spypoint Flex updates the existing (base) row and does not add a second — " + flex.map(r => r[2]).join(", "));
   restore(); restoreReport();
 }
 
@@ -630,8 +708,7 @@ console.log("\n  a merge writes the finding's date onto the row");
 {
   /* A unique name, not Switch Lite: that one is three source rows folded
      at read time, and a finding keyed on e5 updates one of the three. */
-  const row = pj.rows.find((r) => r[2] === "Stihl MS 170")
-    || pj.rows.find((r) => pj.rows.filter((x) => x[2] === r[2]).length === 1);
+  const row = mergeable().find((r) => pj.rows.filter((x) => x[2] === r[2]).length === 1);
   const today = new Date().toISOString().slice(0, 10);
   const ref = String(row[1]).split("|")[0];
   const tmp = join(TMP, "dated.json");

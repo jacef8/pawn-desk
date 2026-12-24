@@ -1489,8 +1489,8 @@ console.log("\n  the blind list matches what was measured");
       st.brandTyped = ""; st.model = ""; st.bookName = "";
       return ebayBlind(calcItem());
     };
-    const blind = ["h9","t5","a2","a3","a4","a6","a7","f1","f3","f4","f6","t6","t7","p6","j3"];
-    const sees  = ["h7","j1","j2","f7","t8","h4","t3","a9","t4","f2"];
+    const blind = ["h9","t5","a2","a3","a4","a6","a7","f1","f2","f3","f4","f5","f6","t6","t7","p6","j3"];
+    const sees  = ["h7","j1","j2","f7","t8","h4","t3","a9","t4"];
     return {mute: blind.filter(id => !say(id)), loud: sees.filter(id => !!say(id)),
             sample: say("f1")};
   });
