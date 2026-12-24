@@ -1,0 +1,192 @@
+/* Instant search across the 559-row book, the catalog, and the walk-in
+   price book. Picking a row always replaces the box with that row's
+   name. "kitchen aid" is KitchenAid before anything else looks at it,
+   so the leftover "aid" never gets glued on as a model. */
+
+import { CATALOG, PRICEBOOK, ITEM_SYN, BOOK_SYN, catForRef, itemById } from "./catalog.js";
+
+const ALIAS = [
+  [/\bkitchen\s*aid\b/g, "kitchenaid"],
+  [/\bkitchenaid\b/g, "kitchenaid"]
+];
+
+export function norm(s) {
+  let t = String(s || "").toLowerCase()
+    .replace(/[—–’']/g, " ")
+    .replace(/[^a-z0-9.&\/+\- ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  for (const [re, to] of ALIAS) t = t.replace(re, to);
+  return t;
+}
+
+export function words(s) {
+  return Array.from(new Set(
+    norm(s).replace(/[\/\-]/g, " ").split(" ")
+      .map((w) => w.replace(/^\.+|\.+$/g, ""))
+      .filter((w) => w && (w.length > 1 || /\d/.test(w)))
+  ));
+}
+
+function lev(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  const m = a.length, n = b.length;
+  const row = Array.from({ length: n + 1 }, (_, i) => i);
+  for (let i = 1; i <= m; i++) {
+    let prev = row[0];
+    row[0] = i;
+    for (let j = 1; j <= n; j++) {
+      const cur = row[j];
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + cost);
+      prev = cur;
+    }
+  }
+  return row[n];
+}
+
+function tokenScore(qw, hayWords, hay) {
+  let score = 0;
+  for (const q of qw) {
+    if (hay.includes(q)) { score += q.length >= 4 ? 8 : 5; continue; }
+    let best = 99;
+    for (const h of hayWords) {
+      if (h.startsWith(q) || q.startsWith(h) && h.length >= 3) { best = 0; break; }
+      if (q.length >= 4 && h.length >= 4) best = Math.min(best, lev(q, h));
+    }
+    if (best === 0) score += 4;
+    else if (best === 1 && q.length >= 5) score += 2;
+    else return -1;
+  }
+  return score;
+}
+
+export function bookRows(prices) {
+  const rows = (prices && prices.rows) || [];
+  return rows.map((r) => {
+    const ref = String(r[1] || "");
+    const cat = catForRef(ref);
+    const found = itemById(ref.split("|")[0]);
+    return {
+      kind: "model",
+      id: "m:" + r[0],
+      bookId: r[0],
+      ref,
+      itemId: found ? found.item.id : ref.split("|")[0],
+      catId: cat.id,
+      catLabel: cat.label,
+      name: r[2],
+      lo: Number(r[3]) || 0,
+      hi: Number(r[4]) || 0,
+      date: r[6] || "",
+      url: r[7] || "",
+      note: r[8] || "",
+      liq: found ? found.item.liq : "normal",
+      hay: norm(r[2] + " " + cat.label)
+    };
+  });
+}
+
+export function catalogEntries() {
+  const out = [];
+  CATALOG.forEach((c) => c.items.forEach((it) => {
+    out.push({
+      kind: "item",
+      id: "i:" + it.id,
+      itemId: it.id,
+      ref: it.id,
+      catId: c.id,
+      catLabel: c.label,
+      name: it.name,
+      value: it.value,
+      liq: it.liq,
+      lo: 0, hi: 0, date: "", url: "", note: "",
+      hay: norm(it.name + " " + (ITEM_SYN[it.id] || "") + " " + c.label)
+    });
+  }));
+  PRICEBOOK.forEach((e) => {
+    const cat = catForRef(e[2]);
+    out.push({
+      kind: "book",
+      id: "b:" + e[0],
+      itemId: "",
+      ref: e[0],
+      catId: e[2],
+      catLabel: cat.label,
+      name: e[0],
+      value: e[1],
+      liq: e[3] || "normal",
+      lo: 0, hi: 0, date: "", url: "", note: "",
+      hay: norm(e[0] + " " + (BOOK_SYN[e[0]] || "") + " " + cat.label)
+    });
+  });
+  CATALOG.forEach((c) => {
+    out.push({
+      kind: "cat",
+      id: "c:" + c.id,
+      itemId: "",
+      ref: c.id,
+      catId: c.id,
+      catLabel: c.label,
+      name: c.label,
+      value: 0,
+      liq: "normal",
+      lo: 0, hi: 0, date: "",
+      hay: norm(c.label)
+    });
+  });
+  return out;
+}
+
+export function buildIndex(prices) {
+  return bookRows(prices).concat(catalogEntries());
+}
+
+export function search(query, index, limit) {
+  const q = norm(query);
+  if (!q) return [];
+  const qw = words(q);
+  if (!qw.length) return [];
+  const cap = limit || 12;
+  const scored = [];
+  for (const row of index) {
+    if (row.kind === "cat") continue;
+    const hayWords = words(row.hay);
+    let s = tokenScore(qw, hayWords, row.hay);
+    if (s < 0) continue;
+    if (row.hay === q || norm(row.name) === q) s += 40;
+    else if (norm(row.name).startsWith(q) || row.hay.startsWith(q)) s += 18;
+    if (row.kind === "model") s += 6;
+    if (q === "kitchenaid" && /kitchenaid|stand mixer/i.test(row.name + " " + row.hay)) s += 30;
+    scored.push({ row, s });
+  }
+  scored.sort((a, b) => b.s - a.s || a.row.name.localeCompare(b.row.name));
+  const seen = new Set();
+  const out = [];
+  for (const x of scored) {
+    const key = x.row.kind + ":" + x.row.name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(x.row);
+    if (out.length >= cap) break;
+  }
+  return out;
+}
+
+export function pickName(row) {
+  return row && row.name ? String(row.name) : "";
+}
+
+/* Query the live lookup should send. Never a leftover fragment. */
+export function lookupQuery(sel, typed) {
+  if (!sel) return String(typed || "").trim();
+  const model = String(sel.model || "").trim();
+  const name = String(sel.name || "").trim();
+  if (/kitchenaid/i.test(name) || /stand mixer/i.test(name)) {
+    return model ? ("KitchenAid " + model + " stand mixer") : "KitchenAid stand mixer";
+  }
+  if (model && name.toLowerCase().indexOf(model.toLowerCase()) < 0) return name + " " + model;
+  return name;
+}
