@@ -255,15 +255,30 @@ function offerHTML(sel, q) {
     </details>`;
 }
 
+function localClock(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, "0");
+  const ap = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return h + ":" + m + " " + ap;
+}
+
+function spotLine() {
+  const g = state.gold;
+  if (g.spotSrc === "Typed by hand") return "Typed by hand";
+  if (!(g.spotGold > 0)) return g.spotSrc || "Waiting on spot. Type it if the feed is down.";
+  const t = localClock(g.spotAt);
+  return t ? "Live spot · updated " + t : "Live spot";
+}
+
 function karatTile(k, spot, pct, on) {
-  const perG = meltPerGram(spot, k);
-  const buyG = perG * (pct / 100);
-  const metal = k[0] === "." ? "Silver" : "Gold";
+  const buyG = meltPerGram(spot, k) * (pct / 100);
   return `<button type="button" class="tap ${on ? "on" : ""}" data-karat="${k}">
     <b>${k}</b>
-    <span>${metal}</span>
-    <span class="meltG">${perG ? gramMoney(perG) + "/g melt" : "Need spot"}</span>
-    <span class="meltG">${buyG ? gramMoney(buyG) + "/g buy" : ""}</span>
+    <span class="meltG">${buyG ? gramMoney(buyG) + "/g buy" : "Need spot"}</span>
   </button>`;
 }
 
@@ -279,30 +294,31 @@ function goldHTML() {
   const goldKarats = ["10K", "14K", "18K", "22K", "24K"];
   const silverP = [".925", ".999"];
   const purity = GOLD_PURITY[g.karat] != null ? GOLD_PURITY[g.karat] : 0;
+  const summary = out.melt
+    ? "Full melt " + money(out.melt) + " · " + gramMoney(perG) + "/g · " + gramMoney(perD) + "/dwt"
+    : "Weigh it to see melt.";
   return `<div class="goldWrap">
     <div class="spotRow">
       <div class="spotWin">
         <div class="lbl">Gold / troy oz</div>
         <div class="spotNums">${g.spotGold ? money(g.spotGold) : "—"}</div>
-        <div class="metBuy">Buying <b>${pct}%</b> of melt</div>
       </div>
       <div class="spotWin">
         <div class="lbl">Silver / troy oz</div>
         <div class="spotNums">${g.spotSilver ? "$" + Number(g.spotSilver).toFixed(2) : "—"}</div>
-        <div class="metBuy">Buying <b>${pct}%</b> of melt</div>
       </div>
-      <button type="button" class="btn ghost" id="editSpot">${g.editSpot ? "Done" : "Edit spot"}</button>
+      <button type="button" class="btn ghost tiny" id="editSpot">${g.editSpot ? "Done" : "Edit spot"}</button>
     </div>
-    <p class="hint">${esc(g.spotSrc || "Waiting on spot. Type it if the feed is down.")}</p>
+    <p class="hint spotMeta">${esc(spotLine())}</p>
     ${g.editSpot ? `<div class="card row">
       <label class="lbl">Gold<input id="spotGold" class="num" inputmode="decimal" value="${g.spotGold || ""}"></label>
       <label class="lbl">Silver<input id="spotSilver" class="num" inputmode="decimal" value="${g.spotSilver || ""}"></label>
     </div>` : ""}
     <div class="card karatCard">
-      <div class="lbl">Gold karats — melt and ${pct}% buy, per gram</div>
+      <div class="lbl">Gold karats · ${pct}% buy per gram</div>
       <div class="tapGrid five">${goldKarats.map((k) => karatTile(k, g.spotGold, pct, g.karat === k)).join("")}</div>
-      <div class="lbl" style="margin-top:16px">Silver purity — melt and ${pct}% buy, per gram</div>
-      <div class="tapGrid three">${silverP.map((k) => karatTile(k, g.spotSilver, pct, g.karat === k)).join("")}</div>
+      <div class="lbl" style="margin-top:12px">Silver purity · ${pct}% buy per gram</div>
+      <div class="tapGrid silverTwo">${silverP.map((k) => karatTile(k, g.spotSilver, pct, g.karat === k)).join("")}</div>
     </div>
     <div class="goldSplit">
       <div class="card">
@@ -314,16 +330,11 @@ function goldHTML() {
         </div>
         <p class="hint">${g.karat} is ${Math.round(purity * 1000) / 10}% metal. Pull stones and clasps before you weigh.</p>
       </div>
-      <div class="meltGrid">
-        <div class="meltCard buy">
-          <div class="l">Buy at ${pct}% of melt</div>
-          <div class="v" id="goldOffer">${offer ? money(offer) : "—"}</div>
-          <button type="button" class="btn primary" id="logGold" ${offer ? "" : "disabled"}>Log Deal</button>
-        </div>
-        <div class="meltCard"><div class="l">Melt per gram</div><div class="v">${perG ? gramMoney(perG) : "—"}</div></div>
-        <div class="meltCard"><div class="l">Melt per dwt</div><div class="v">${perD ? gramMoney(perD) : "—"}</div></div>
-        <div class="meltCard"><div class="l">Full melt</div><div class="v">${out.melt ? money(out.melt) : "—"}</div></div>
-        <div class="meltCard"><div class="l">${pct}% of melt, per gram</div><div class="v">${perG ? gramMoney(perG * pct / 100) : "—"}</div></div>
+      <div class="meltCard buy">
+        <div class="l">Buy at ${pct}% of melt</div>
+        <div class="v" id="goldOffer">${offer ? money(offer) : "—"}</div>
+        <p class="goldSum" id="goldSummary">${esc(summary)}</p>
+        <button type="button" class="btn primary" id="logGold" ${offer ? "" : "disabled"}>Log Deal</button>
       </div>
     </div>
   </div>`;
@@ -686,8 +697,8 @@ export async function bootMetals() {
   if (got) {
     state.gold.spotGold = got.gold;
     state.gold.spotSilver = got.silver;
-    state.gold.spotSrc = got.source + (got.at ? " · " + got.at : "");
-    state.gold.spotAt = got.at || "";
+    state.gold.spotSrc = got.source || "Live spot";
+    state.gold.spotAt = got.at || new Date().toISOString();
   } else if (!state.gold.spotGold) {
     state.gold.spotSrc = "Spot feed did not answer. Tap Edit spot and type today's numbers.";
   }
