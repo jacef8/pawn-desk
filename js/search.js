@@ -4,6 +4,7 @@
    so the leftover "aid" never gets glued on as a model. */
 
 import { CATALOG, PRICEBOOK, ITEM_SYN, BOOK_SYN, catForRef, itemById } from "./catalog.js";
+import { soldCountFromNote } from "./pricing.js";
 
 const ALIAS = [
   [/\bkitchen\s*aid\b/g, "kitchenaid"],
@@ -83,6 +84,7 @@ export function bookRows(prices) {
       date: r[6] || "",
       url: r[7] || "",
       note: r[8] || "",
+      n: soldCountFromNote(r[8] || ""),
       liq: found ? found.item.liq : "normal",
       hay: norm(r[2] + " " + cat.label)
     };

@@ -1,11 +1,14 @@
 /* Screens for Price, Gold, Deal Log, and Setup. One workspace on Price:
    search, condition, completeness, and the offer all sit on the same
-   page. No numbered steps. */
+   page. Step labels name the order. No multi-page wizard. */
 
-import { CATALOG, COND, COMPLETE, BUY_DEFAULT, catById } from "./catalog.js";
-import { money, quote, capWhy, freshness, pawnLadder, selectionFromHit } from "./pricing.js";
+import { CATALOG, COND, COMPLETE, BUY_DEFAULT, catById, GOLD_PURITY } from "./catalog.js";
+import {
+  money, quote, capWhy, freshness, pawnLadder, selectionFromHit,
+  sourceBanner, offerReceipt, compsNeedCheck
+} from "./pricing.js";
 import { search, pickName, lookupQuery } from "./search.js";
-import { goldOffer, metalOf, r5 as goldR5 } from "./gold.js";
+import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
 import {
   loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
   exportBackup, importBackup, dealsCsv
@@ -33,13 +36,45 @@ export const state = {
   logQ: "",
   logKind: "all",
   setupMsg: "",
-  conn: null
+  conn: null,
+  build: ""
 };
 
 function esc(s) {
   return String(s == null ? "" : s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function gramMoney(n) {
+  const v = Number(n) || 0;
+  if (!(v > 0)) return "—";
+  if (v < 10) return "$" + v.toFixed(2);
+  return money(Math.round(v));
+}
+
+function stampNow() {
+  const d = new Date();
+  const day = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  let h = d.getHours();
+  const m = String(d.getMinutes()).padStart(2, "0");
+  const ap = h >= 12 ? "pm" : "am";
+  h = h % 12 || 12;
+  return day + " · " + h + ":" + m + ap;
+}
+
+export function paintTicker() {
+  const el = $("sysline");
+  if (!el) return;
+  const g = state.gold;
+  const gold = g.spotGold ? "$" + Math.round(g.spotGold).toLocaleString("en-US") : "—";
+  const silver = g.spotSilver ? "$" + Number(g.spotSilver).toFixed(2) : "—";
+  const pct = state.rates && state.rates.meltPct ? state.rates.meltPct : 72;
+  el.textContent = stampNow()
+    + " · Gold " + gold
+    + " · buying " + pct + "% of melt"
+    + " · Silver " + silver
+    + (state.build ? " · build " + state.build : "");
 }
 
 export function setTab(tab) {
@@ -51,6 +86,7 @@ export function setTab(tab) {
 export function render() {
   const view = $("view");
   if (!view) return;
+  paintTicker();
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.classList.toggle("on", b.dataset.tab === state.tab);
   });
@@ -68,18 +104,22 @@ function priceHTML() {
   const showHits = state.q && hits.length && !(sel && pickName(sel) === state.q);
   return `<div class="priceGrid">
     <div class="colMain">
-      <label class="lbl" for="q">What's on the counter?</label>
-      <div class="searchWrap">
-        <input id="q" class="search" type="search" autocomplete="off" spellcheck="false"
-          placeholder="KitchenAid, Remington 870, gold chain…" value="${esc(state.q)}">
-        ${showHits ? `<div class="hits" id="hits">${hits.map(hitHTML).join("")}</div>` : ""}
+      <div class="card">
+        <div class="stepLbl"><span>1</span><b>Pick item</b></div>
+        <label class="lbl" for="q">What's on the counter?</label>
+        <div class="searchWrap">
+          <input id="q" class="search" type="search" autocomplete="off" spellcheck="false"
+            placeholder="KitchenAid, Remington 870, gold chain…" value="${esc(state.q)}">
+          ${showHits ? `<div class="hits" id="hits">${hits.map(hitHTML).join("")}</div>` : ""}
+        </div>
+        ${sel ? itemCardHTML(sel) : emptyPickHTML()}
       </div>
       ${sel && q ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
-      ${sel ? itemCardHTML(sel) : emptyPickHTML()}
       ${sel ? condHTML(sel) : ""}
     </div>
     <aside class="offerCard" id="offerCard">
-      ${q ? offerHTML(sel, q) : `<div class="offerEmpty"><div class="offerKicker">Offer</div><p>Pick an item, tap condition, and the offer lands here.</p></div>`}
+      <div class="stepLbl"><span>3</span><b>Offer &amp; log</b></div>
+      ${q ? offerHTML(sel, q) : `<div class="offerEmpty"><div class="offerKicker">Suggested offer</div><p>Pick an item, tap condition, and the offer lands here.</p></div>`}
     </aside>
   </div>`;
 }
@@ -96,13 +136,17 @@ function hitHTML(h) {
 function emptyPickHTML() {
   const typed = state.q.trim();
   if (!typed) {
-    return `<div class="card quiet"><p>Type the item. Tap the match. Condition and what's with it stay on this screen.</p></div>`;
+    return `<p class="hint">Type the item. Tap the match. Condition and what's with it stay on this screen.</p>`;
   }
-  return `<div class="card">
+  return `<div class="itemCard" style="margin-top:12px">
     <div class="itemName">${esc(typed)}</div>
     <p class="hint">Not in the book. Look up sold prices, or type what it resells for.</p>
+    <div class="srcBanner need">
+      <div class="srcTitle">Book estimate — not checked yet</div>
+      <div class="srcNote">Click below to pull real eBay sold prices.</div>
+    </div>
     <div class="row">
-      <button type="button" class="btn" id="liveTyped">Live SoldComps Lookup</button>
+      <button type="button" class="btn accent" id="liveTyped">${state.lookupBusy ? "Looking up…" : "Check Live eBay Comps"}</button>
     </div>
     <label class="lbl" for="manualTyped">Manual Resale $</label>
     <input id="manualTyped" class="num" inputmode="decimal" placeholder="0">
@@ -118,25 +162,40 @@ function itemCardHTML(sel) {
     : sel.customResale ? money(sel.customResale)
     : sel.value ? "~" + money(Math.round(sel.value * 0.8)) : "—";
   const blind = ebayBlindReason(sel.catId, sel.itemId, sel.name);
-  return `<div class="card itemCard">
+  const ban = sourceBanner(sel, state.live);
+  const need = compsNeedCheck(sel);
+  const btnLabel = state.lookupBusy ? "Looking up…"
+    : need ? "Check Live eBay Comps" : "Re-check eBay comps";
+  const btnClass = need ? "btn accent" : "btn quiet";
+  return `<div class="itemCard" style="margin-top:14px">
     <div class="itemTop">
       <div>
         <div class="itemName" id="pickedName">${esc(sel.name)}</div>
         <div class="hint">${esc(sel.catLabel)}</div>
       </div>
-      <span class="pill ${fr.id}">${esc(fr.label)}</span>
+      <span class="pill ${need ? "need" : fr.id}">${esc(need && fr.id === "fresh" && sel.model ? "Check model" : fr.label)}</span>
     </div>
     <div class="resaleLine">Used resale <b>${esc(range)}</b></div>
     ${sel.note ? `<p class="hint">${esc(sel.note)}</p>` : ""}
-    <label class="lbl" for="model">Model / Variant <span class="opt">optional</span></label>
-    <input id="model" class="num" value="${esc(sel.model || "")}" placeholder="e.g. Artisan 5 qt">
-    <label class="lbl" for="customResale">Custom Resale $ <span class="opt">optional</span></label>
-    <input id="customResale" class="num" inputmode="decimal" value="${sel.customResale || ""}" placeholder="Leave blank to use the book">
+    <div class="srcBanner ${ban.kind}" id="srcBanner">
+      <div class="srcTitle">${esc(ban.title)}</div>
+      ${ban.note ? `<div class="srcNote">${esc(ban.note)}</div>` : ""}
+    </div>
+    <div class="pairRow">
+      <div>
+        <label class="lbl" for="model">Model / Variant <span class="opt">optional</span></label>
+        <input id="model" class="num" value="${esc(sel.model || "")}" placeholder="e.g. Artisan 5 qt">
+      </div>
+      <div>
+        <label class="lbl" for="customResale">Custom Resale $ <span class="opt">optional</span></label>
+        <input id="customResale" class="num" inputmode="decimal" value="${sel.customResale || ""}" placeholder="Leave blank to use the book">
+      </div>
+    </div>
     ${blind
       ? `<p class="hint warn">${esc(blind)}</p>`
-      : `<button type="button" class="btn" id="liveBtn">${state.lookupBusy ? "Looking up…" : "Live eBay Comps"}</button>`}
+      : `<button type="button" class="${btnClass}" id="liveBtn">${btnLabel}</button>
+         ${need ? "" : `<p class="hint mute">Already fresh — only re-check if you add a model #.</p>`}`}
     ${state.lookupMsg ? `<p class="hint">${esc(state.lookupMsg)}</p>` : ""}
-    ${state.live && state.live.n ? `<p class="hint">${state.live.n} ${state.live.basis === "sold" ? "sold" : "asking"} prices, middle half ${money(state.live.lo)}–${money(state.live.hi)}.</p>` : ""}
   </div>`;
 }
 
@@ -152,6 +211,7 @@ function condHTML(sel) {
       <b>${esc(c.label)}</b><span>${esc(c.hint)}</span></button>`;
   }).join("");
   return `<div class="card">
+    <div class="stepLbl"><span>2</span><b>Tap condition &amp; what's with it</b></div>
     <div class="lbl">Condition</div>
     <div class="tapGrid four">${conds}</div>
     <div class="lbl" style="margin-top:16px">What's with it</div>
@@ -165,6 +225,7 @@ function offerHTML(sel, q) {
   const low = loan ? q.loanLow : q.buyLow;
   const high = loan ? q.loanHigh : q.buyHigh;
   const ladder = pawnLadder(q.loan, q.charge);
+  const rec = offerReceipt(sel, q, state.mode, state.live);
   return `<div class="offerKicker">Suggested offer</div>
     <div class="modeRow">
       <button type="button" class="mode ${loan ? "on" : ""}" data-mode="loan">Pawn Loan</button>
@@ -172,6 +233,10 @@ function offerHTML(sel, q) {
     </div>
     <div class="bigOffer" id="suggested">${money(sug)}</div>
     <div class="band">Low ${money(low)} · High ${money(high)}</div>
+    <div class="receipt" id="offerReceipt">
+      <p>${esc(rec.line1)}</p>
+      <p>${esc(rec.line2)}</p>
+    </div>
     <div class="hint">${loan ? "Loan" : "Buy"} on ${money(Math.round(q.resale))} resale. ${esc(capWhy(q))}.</div>
     <label class="lbl" for="actual">Actual $ <span class="opt">optional</span></label>
     <input id="actual" class="num" inputmode="decimal" value="${esc(state.actual)}" placeholder="${sug}">
@@ -190,44 +255,76 @@ function offerHTML(sel, q) {
     </details>`;
 }
 
+function karatTile(k, spot, pct, on) {
+  const perG = meltPerGram(spot, k);
+  const buyG = perG * (pct / 100);
+  const metal = k[0] === "." ? "Silver" : "Gold";
+  return `<button type="button" class="tap ${on ? "on" : ""}" data-karat="${k}">
+    <b>${k}</b>
+    <span>${metal}</span>
+    <span class="meltG">${perG ? gramMoney(perG) + "/g melt" : "Need spot"}</span>
+    <span class="meltG">${buyG ? gramMoney(buyG) + "/g buy" : ""}</span>
+  </button>`;
+}
+
 function goldHTML() {
   const g = state.gold;
   const metal = metalOf(g.karat);
   const spot = metal === "silver" ? g.spotSilver : g.spotGold;
-  const out = goldOffer(spot, g.karat, g.weight, g.unit, state.rates.meltPct);
+  const pct = state.rates.meltPct;
+  const out = goldOffer(spot, g.karat, g.weight, g.unit, pct);
   const offer = out.grams ? goldR5(out.offer) : 0;
-  const karats = ["10K", "14K", "18K", "22K", "24K", ".925", ".999"];
+  const perG = meltPerGram(spot, g.karat);
+  const perD = meltPerDwt(spot, g.karat);
+  const goldKarats = ["10K", "14K", "18K", "22K", "24K"];
+  const silverP = [".925", ".999"];
+  const purity = GOLD_PURITY[g.karat] != null ? GOLD_PURITY[g.karat] : 0;
   return `<div class="goldWrap">
-    <div class="spotBanner">
-      <div>
-        <div class="lbl">Live spot</div>
-        <div class="spotNums">Gold ${g.spotGold ? money(g.spotGold) : "—"} · Silver ${g.spotSilver ? "$" + Number(g.spotSilver).toFixed(2) : "—"}</div>
-        <div class="hint">${esc(g.spotSrc || "Waiting on spot. Type it if the feed is down.")}</div>
+    <div class="spotRow">
+      <div class="spotWin">
+        <div class="lbl">Gold / troy oz</div>
+        <div class="spotNums">${g.spotGold ? money(g.spotGold) : "—"}</div>
+        <div class="metBuy">Buying <b>${pct}%</b> of melt</div>
+      </div>
+      <div class="spotWin">
+        <div class="lbl">Silver / troy oz</div>
+        <div class="spotNums">${g.spotSilver ? "$" + Number(g.spotSilver).toFixed(2) : "—"}</div>
+        <div class="metBuy">Buying <b>${pct}%</b> of melt</div>
       </div>
       <button type="button" class="btn ghost" id="editSpot">${g.editSpot ? "Done" : "Edit spot"}</button>
     </div>
+    <p class="hint">${esc(g.spotSrc || "Waiting on spot. Type it if the feed is down.")}</p>
     ${g.editSpot ? `<div class="card row">
       <label class="lbl">Gold<input id="spotGold" class="num" inputmode="decimal" value="${g.spotGold || ""}"></label>
       <label class="lbl">Silver<input id="spotSilver" class="num" inputmode="decimal" value="${g.spotSilver || ""}"></label>
     </div>` : ""}
-    <div class="card">
-      <div class="lbl">Karat / purity</div>
-      <div class="tapGrid four">${karats.map((k) =>
-        `<button type="button" class="tap ${g.karat === k ? "on" : ""}" data-karat="${k}"><b>${k}</b><span>${k[0] === "." ? "Silver" : "Gold"}</span></button>`
-      ).join("")}</div>
-      <div class="lbl" style="margin-top:16px">Weight</div>
-      <div class="row">
-        <input id="weight" class="num" inputmode="decimal" value="${esc(g.weight)}" placeholder="0">
-        <button type="button" class="mode ${g.unit === "g" ? "on" : ""}" data-unit="g">grams</button>
-        <button type="button" class="mode ${g.unit === "dwt" ? "on" : ""}" data-unit="dwt">dwt</button>
-      </div>
+    <div class="card karatCard">
+      <div class="lbl">Gold karats — melt and ${pct}% buy, per gram</div>
+      <div class="tapGrid five">${goldKarats.map((k) => karatTile(k, g.spotGold, pct, g.karat === k)).join("")}</div>
+      <div class="lbl" style="margin-top:16px">Silver purity — melt and ${pct}% buy, per gram</div>
+      <div class="tapGrid three">${silverP.map((k) => karatTile(k, g.spotSilver, pct, g.karat === k)).join("")}</div>
     </div>
-    <div class="offerCard goldOffer">
-      <div class="offerKicker">Melt value</div>
-      <div class="band">${out.melt ? money(out.melt) : "—"}</div>
-      <div class="offerKicker">Offer at ${state.rates.meltPct}% of melt</div>
-      <div class="bigOffer" id="goldOffer">${offer ? money(offer) : "—"}</div>
-      <button type="button" class="btn primary" id="logGold" ${offer ? "" : "disabled"}>Log Deal</button>
+    <div class="goldSplit">
+      <div class="card">
+        <div class="lbl">Weight</div>
+        <div class="row">
+          <input id="weight" class="num" inputmode="decimal" value="${esc(g.weight)}" placeholder="0">
+          <button type="button" class="mode ${g.unit === "g" ? "on" : ""}" data-unit="g">grams</button>
+          <button type="button" class="mode ${g.unit === "dwt" ? "on" : ""}" data-unit="dwt">dwt</button>
+        </div>
+        <p class="hint">${g.karat} is ${Math.round(purity * 1000) / 10}% metal. Pull stones and clasps before you weigh.</p>
+      </div>
+      <div class="meltGrid">
+        <div class="meltCard buy">
+          <div class="l">Buy at ${pct}% of melt</div>
+          <div class="v" id="goldOffer">${offer ? money(offer) : "—"}</div>
+          <button type="button" class="btn primary" id="logGold" ${offer ? "" : "disabled"}>Log Deal</button>
+        </div>
+        <div class="meltCard"><div class="l">Melt per gram</div><div class="v">${perG ? gramMoney(perG) : "—"}</div></div>
+        <div class="meltCard"><div class="l">Melt per dwt</div><div class="v">${perD ? gramMoney(perD) : "—"}</div></div>
+        <div class="meltCard"><div class="l">Full melt</div><div class="v">${out.melt ? money(out.melt) : "—"}</div></div>
+        <div class="meltCard"><div class="l">${pct}% of melt, per gram</div><div class="v">${perG ? gramMoney(perG * pct / 100) : "—"}</div></div>
+      </div>
     </div>
   </div>`;
 }
@@ -323,9 +420,6 @@ function wire() {
     q.oninput = () => {
       state.q = q.value;
       state.hits = search(state.q, state.index, 10);
-      if (state.sel && pickName(state.sel) !== state.q) {
-        /* typing again starts a new search; keep the old pick until they choose */
-      }
       render();
       const nq = $("q");
       if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); }
@@ -350,7 +444,15 @@ function wire() {
     b.onclick = () => { state.mode = b.dataset.mode; render(); };
   });
   const model = $("model");
-  if (model) model.onchange = () => { if (state.sel) state.sel.model = model.value; };
+  if (model) {
+    model.oninput = () => {
+      if (!state.sel) return;
+      state.sel.model = model.value;
+      render();
+      const n = $("model");
+      if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+    };
+  }
   const custom = $("customResale");
   if (custom) custom.onchange = () => {
     if (state.sel) { state.sel.customResale = Number(custom.value) || 0; render(); }
@@ -367,7 +469,7 @@ function wire() {
       kind: "manual", id: "manual", name: state.q.trim() || "Manual item",
       catId: "tools", catLabel: "Tools", itemId: "", ref: "",
       lo: n, hi: n, value: 0, liq: "normal", date: "", url: "", note: "Typed at the counter",
-      live: false, liveMid: 0, cond: "good", complete: "complete", customResale: n, model: ""
+      live: false, liveMid: 0, n: 0, cond: "good", complete: "complete", customResale: n, model: ""
     };
     state.q = state.sel.name;
     render();
@@ -508,7 +610,7 @@ async function runLookup(fromTyped) {
           kind: "live", id: "live", name: qtext, catId: "tools", catLabel: catById("tools").label,
           itemId: "", ref: "", lo: live.lo, hi: live.hi, value: 0, liq: "normal",
           date: new Date().toISOString().slice(0, 10), url: live.url, note: live.n + " live comps",
-          live: true, liveMid: live.mid, cond: "good", complete: "complete", customResale: 0, model: ""
+          live: true, liveMid: live.mid, n: live.n, cond: "good", complete: "complete", customResale: 0, model: ""
         };
         state.q = qtext;
       } else {
@@ -516,6 +618,7 @@ async function runLookup(fromTyped) {
         state.sel.hi = live.hi;
         state.sel.liveMid = live.mid;
         state.sel.live = true;
+        state.sel.n = live.n;
         state.sel.date = new Date().toISOString().slice(0, 10);
       }
       state.lookupMsg = live.basis === "sold"
@@ -584,9 +687,13 @@ export async function bootMetals() {
     state.gold.spotGold = got.gold;
     state.gold.spotSilver = got.silver;
     state.gold.spotSrc = got.source + (got.at ? " · " + got.at : "");
-    if (state.tab === "gold") render();
+    state.gold.spotAt = got.at || "";
   } else if (!state.gold.spotGold) {
     state.gold.spotSrc = "Spot feed did not answer. Tap Edit spot and type today's numbers.";
-    if (state.tab === "gold") render();
   }
+  render();
+}
+
+if (typeof window !== "undefined") {
+  setInterval(() => paintTicker(), 30000);
 }

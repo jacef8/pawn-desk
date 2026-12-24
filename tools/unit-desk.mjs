@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUY_DEFAULT, BUY_ITEM, CATALOG } from "../js/catalog.js";
-import { quote, buyRateFor, pawnCharge, resaleOf, freshness } from "../js/pricing.js";
+import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck } from "../js/pricing.js";
 import { buildIndex, search, pickName, lookupQuery, norm } from "../js/search.js";
 import { goldOffer, meltValue, toGrams } from "../js/gold.js";
 
@@ -109,6 +109,30 @@ ok(freshness({ date: "2026-12-20" }, "2026-12-24").id === "fresh", "a 4-day-old 
 ok(freshness({ date: "2026-09-19" }, "2026-12-24").id === "old", "a September row is an old range");
 ok(freshness({ live: true, date: "2026-01-01" }, "2026-12-24").id === "fresh", "a live lookup is fresh");
 ok(freshness(null).id === "estimate", "no row is a book estimate");
+ok(soldCountFromNote("21 eBay sales in the last 90 days") === 21, "harvest notes carry the sold count");
+ok(soldCountFromNote("Super Mag or extra barrels add") === 0, "a plain note is not a sold count");
+
+const freshSel = {
+  catId: "hunt", name: "Leupold VX-3HD", lo: 425, hi: 499, date: "2026-12-23",
+  n: 21, note: "21 eBay sales in the last 90 days", cond: "good", complete: "complete", customResale: 0
+};
+ok(compsNeedCheck(freshSel) === false, "a fresh harvest row does not demand a live check");
+ok(compsNeedCheck(Object.assign({}, freshSel, { model: "VX-3HD 4.5-14" })) === true, "a typed model asks for a live check");
+ok(/Fresh eBay comps/.test(sourceBanner(freshSel).title), "fresh banner names the comps");
+ok(/21 recent sold listings/.test(sourceBanner(freshSel).title), "fresh banner uses the harvest count");
+ok(sourceBanner({ date: "", cond: "good" }).title === "Book estimate — not checked yet", "catalog rows say the book is unchecked");
+ok(sourceBanner({ date: "2026-09-19", lo: 300, hi: 400 }).title === "Old range — over 45d", "a September row is an old range");
+
+const recSel = Object.assign({}, freshSel, { catId: "hunt", liq: "fast" });
+const recQ = quote(recSel, rates);
+const rec = offerReceipt(recSel, recQ, "loan", null);
+ok(/21 eBay sold prices/.test(rec.line1), "receipt names the sold count — " + rec.line1);
+ok(/used resale/.test(rec.line1), "receipt names the used resale — " + rec.line1);
+ok(/Good · Complete · /.test(rec.line2) && /Pawn Loan/.test(rec.line2), "receipt names condition and the loan rate — " + rec.line2);
+const recBuy = offerReceipt(recSel, recQ, "buy", null);
+ok(/Buy Outright/.test(recBuy.line2), "toggling Buy Outright rewrites the receipt — " + recBuy.line2);
+const recHand = offerReceipt(Object.assign({}, recSel, { customResale: 150 }), quote(Object.assign({}, recSel, { customResale: 150 }), rates), "loan", null);
+ok(/custom resale/.test(recHand.line1), "a typed resale is named on the receipt — " + recHand.line1);
 
 console.log("\n  gold melt");
 ok(Math.abs(toGrams(10, "dwt") - 15.5517384) < 1e-6, "10 dwt is 15.55 grams");

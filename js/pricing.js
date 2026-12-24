@@ -41,6 +41,86 @@ export function freshness(row, today) {
   return { id: "old", label: "Old range" };
 }
 
+export function soldCountFromNote(note) {
+  const s = String(note || "");
+  const m = s.match(/(\d+)\s+(?:eBay\s+)?(?:sales|sold prices|sold listings)/i)
+    || s.match(/(\d+)\s+listings/i);
+  return m ? Number(m[1]) : 0;
+}
+
+export function compsNeedCheck(sel) {
+  if (!sel) return false;
+  if (String(sel.model || "").trim()) return true;
+  return freshness(sel).id !== "fresh";
+}
+
+export function sourceBanner(sel, live) {
+  const fr = freshness(sel);
+  const n = (live && live.n) || (sel && sel.n) || soldCountFromNote(sel && sel.note);
+  const lo = (live && live.lo) || (sel && sel.lo) || 0;
+  const hi = (live && live.hi) || (sel && sel.hi) || 0;
+  const range = lo && hi ? money(lo) + "–" + money(hi) : "";
+  if (compsNeedCheck(sel) && String(sel && sel.model || "").trim() && fr.id === "fresh") {
+    return {
+      kind: "need",
+      title: "Model typed — not checked yet",
+      note: "Click below to pull real eBay sold prices."
+    };
+  }
+  if (fr.id === "fresh") {
+    const when = sel && sel.date && !sel.live ? " · " + sel.date : "";
+    const count = n ? n + " recent sold listings" : "recent sold listings";
+    return {
+      kind: "fresh",
+      title: "✓ Fresh eBay comps — based on " + count + (range ? " (" + range + ")" : "") + when,
+      note: ""
+    };
+  }
+  if (fr.id === "old") {
+    return {
+      kind: "need",
+      title: "Old range — over 45d",
+      note: "Click below to pull real eBay sold prices."
+    };
+  }
+  return {
+    kind: "need",
+    title: "Book estimate — not checked yet",
+    note: "Click below to pull real eBay sold prices."
+  };
+}
+
+export function offerReceipt(sel, q, mode, live) {
+  const resale = money(Math.round((q && q.resale) || 0));
+  let line1 = "From rough book estimate → " + resale + " used resale";
+  if (sel && sel.customResale > 0) {
+    line1 = "From your custom resale → " + resale;
+  } else if (live && live.n) {
+    const kind = live.basis === "sold" ? "eBay sold prices" : "asking prices";
+    line1 = "From " + live.n + " " + kind + " (" + money(live.lo) + "–" + money(live.hi) + ") → " + resale + " used resale";
+  } else if (sel && (sel.lo || sel.hi)) {
+    const n = sel.n || soldCountFromNote(sel.note);
+    const fr = freshness(sel);
+    const range = money(sel.lo) + "–" + money(sel.hi);
+    if (fr.id === "fresh") {
+      line1 = n
+        ? "From " + n + " eBay sold prices (" + range + ") → " + resale + " used resale"
+        : "From eBay sold prices (" + range + ") → " + resale + " used resale";
+    } else if (fr.id === "old") {
+      line1 = "From old range (" + range + ") → " + resale + " used resale";
+    } else {
+      line1 = "From rough book estimate → " + resale + " used resale";
+    }
+  }
+  const cond = (COND[sel && sel.cond] || COND.good).label;
+  const comp = (COMPLETE[sel && sel.complete] || COMPLETE.complete).label;
+  const loan = mode !== "buy";
+  const rate = loan ? ((q && q.ltv) || 0) + "% Pawn Loan" : ((q && q.buyPct) || 0) + "% Buy Outright";
+  const sug = loan ? (q && q.loan) : (q && q.buy);
+  const line2 = cond + " · " + comp + " · " + rate + " = " + money(sug || 0);
+  return { line1, line2 };
+}
+
 export function todayStr(d) {
   const x = d || new Date();
   const p = (n) => String(n).padStart(2, "0");
@@ -179,6 +259,7 @@ export function selectionFromHit(hit) {
     note: hit.note || "",
     live: !!hit.live,
     liveMid: hit.liveMid || 0,
+    n: hit.n || soldCountFromNote(hit.note),
     cond: "good",
     complete: "complete",
     customResale: 0,

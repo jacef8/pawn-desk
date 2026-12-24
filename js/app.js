@@ -4,7 +4,7 @@ import { loadPrices } from "./api.js";
 import { buildIndex } from "./search.js";
 import { state, render, setTab, bootMetals } from "./ui.js";
 
-export const APP_BUILD = "1224.0410";
+export const APP_BUILD = "1224.0445";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");
@@ -16,6 +16,7 @@ async function boot() {
   const buildEl = document.getElementById("build");
   if (buildEl) buildEl.textContent = APP_BUILD;
   state.tab = tabFromHash();
+  state.build = APP_BUILD;
   state.prices = await loadPrices();
   state.index = buildIndex(state.prices);
   document.querySelectorAll("[data-tab]").forEach((b) => {
