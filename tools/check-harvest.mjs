@@ -154,6 +154,11 @@ console.log("\n  it does not ask eBay about a gun");
   const r = await withStub({ ebay: "sold" }, [{ ref: "g7", name: "Glock 19", alias: "" }]);
   ok(r.seen.ebay === 0, `  no /ebay call for a semi-auto pistol — ${r.seen.ebay}`);
   ok(r.seen.json === 0, `  and no Claude search either — ${r.seen.json}`);
+  const ruger = await withStub({ ebay: "sold" }, [{ ref: "g6", name: "Ruger 10/22", alias: "" }]);
+  ok(ruger.seen.ebay === 0, `  no /ebay call for a Ruger 10/22 — ${ruger.seen.ebay}`);
+  ok(ruger.seen.json === 0, `  and no Claude search for the 10/22 either — ${ruger.seen.json}`);
+  const harvSrc = readFileSync(HARVEST, "utf8");
+  ok(!/truegunvalue/i.test(harvSrc), "  harvest.js does not fetch TrueGunValue; that lookup stays a clerk button");
   const q = await withStub({ ebay: "sold" }, [{ ref: "r2", name: "Honda Rancher", alias: "" }]);
   ok(q.seen.ebay === 0, `  nor for a four wheeler — ${q.seen.ebay}`);
   for (const [ref, name] of [["SKS rifle", "SKS"], ["Golf cart", "EZGO TXT"]]) {

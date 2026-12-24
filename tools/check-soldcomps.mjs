@@ -231,6 +231,9 @@ ok(r.comps.find(c => /Pro/.test(c.what)).fit === "wrong", "SoldComps marks the P
 ok(r.comps.find(c => /Bundle/.test(c.what)).fit === "wrong", "  and the bundle too");
 ok(r.comps.find(c => c.what === "Sony PlayStation 5 Disc Console").fit !== "wrong",
    "  while the disc console stays a comp");
+ok(/api\.sold-comps\.com/.test(lastUrl), "SoldComps still asks api.sold-comps.com — " + lastUrl);
+ok(!/truegunvalue/i.test(lastUrl), "SoldComps does not fetch TrueGunValue — " + lastUrl);
+ok(!/ebay\.com\/sch/i.test(lastUrl), "SoldComps does not fall through to an eBay search page — " + lastUrl);
 
 globalThis.fetch = real;
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

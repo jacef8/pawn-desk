@@ -188,6 +188,57 @@ for (const [w, h] of [[1280, 720], [1280, 800]]) {
   await page.close();
 }
 
+console.log("\n  firearm Price keeps three gun buttons in the window");
+for (const [w, h] of [[1280, 720], [1280, 800], [390, 844]]) {
+  const { page, errs } = await open({ width: w, height: h });
+  await page.fill("#q", "Ruger 10/22");
+  await page.waitForSelector("[data-pick]");
+  await page.locator("[data-pick]").first().click();
+  await page.click('[data-cond="good"]');
+  await page.click('[data-comp="complete"]');
+  const gun = await page.evaluate(() => {
+    const need = ["#trueGunValueBtn", "#gunBrokerBtn", "#gunWatcherBtn"];
+    const missing = [];
+    for (const s of need) {
+      const el = document.querySelector(s);
+      if (!el) { missing.push(s + " missing"); continue; }
+      const r = el.getBoundingClientRect();
+      if (r.right > window.innerWidth + 1 || r.left < -1) missing.push(s + " x " + Math.round(r.left) + "-" + Math.round(r.right));
+    }
+    return {
+      missing,
+      side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      pageScroll: document.documentElement.scrollHeight - document.documentElement.clientHeight
+    };
+  });
+  ok(gun.missing.length === 0, `${w}x${h} gun buttons stay in the window — ${gun.missing.join(", ") || "all visible"}`);
+  ok(gun.side <= 1, `${w}x${h} firearm Price has no side-scroll — extra ${gun.side}px`);
+  if (w >= 1280) {
+    const fit = await page.evaluate(() => {
+      const need = ["#q", "#trueGunValueBtn", "#gunBrokerBtn", "#gunWatcherBtn", '[data-cond="good"]', "#suggested", "#logDeal"];
+      const missing = [];
+      for (const s of need) {
+        const el = document.querySelector(s);
+        if (!el) { missing.push(s + " missing"); continue; }
+        const r = el.getBoundingClientRect();
+        if (r.bottom > window.innerHeight + 1 || r.top < 0) missing.push(s + " @" + Math.round(r.top) + "-" + Math.round(r.bottom));
+      }
+      return {
+        missing,
+        pageScroll: document.documentElement.scrollHeight - document.documentElement.clientHeight
+      };
+    });
+    ok(fit.missing.length === 0, `${w}x${h} firearm Price controls sit in the window — ${fit.missing.join(", ") || "all visible"}`);
+    ok(fit.pageScroll <= 1, `${w}x${h} firearm Price does not scroll the page — extra ${fit.pageScroll}px`);
+  }
+  if (await page.locator("#trueGunValueBtn").count()) {
+    await page.locator("#trueGunValueBtn").scrollIntoViewIfNeeded();
+  }
+  await page.screenshot({ path: `${ART}/layout-firearm-${w}x${h}.png` });
+  ok(errs.length === 0, `${w}x${h} no firearm page errors — ` + (errs[0] || "none"));
+  await page.close();
+}
+
 console.log("\n  offer card is the quote, not a second worksheet");
 {
   const { page, errs } = await open({ width: 1280, height: 800 });

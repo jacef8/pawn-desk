@@ -7,7 +7,7 @@ import {
   money, quote, capWhy, freshness, pawnLadder, selectionFromHit,
   sourceBanner, offerReceipt, compsNeedCheck
 } from "./pricing.js";
-import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl } from "./search.js";
+import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl } from "./search.js";
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
 import {
   loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
@@ -168,10 +168,11 @@ function itemCardHTML(sel) {
   const note = usefulNote(sel.note);
   const lookupNote = lookupNoteText();
   const gunBtns = guns ? `<div class="gunPair">
+      <a class="btn accent" id="trueGunValueBtn" href="${esc(trueGunValueUrl(sel))}" target="_blank" rel="noopener noreferrer">TrueGunValue</a>
       <a class="btn accent" id="gunBrokerBtn" href="${esc(gunBrokerUrl(sel))}" target="_blank" rel="noopener noreferrer">GunBroker</a>
       <a class="btn accent" id="gunWatcherBtn" href="${esc(gunWatcherUrl(sel))}" target="_blank" rel="noopener noreferrer">GunWatcher</a>
     </div>
-    <p class="hint">GunBroker is completed auctions. GunWatcher is sold prices.</p>` : "";
+    <p class="hint">TrueGunValue is the used sold average. GunBroker is completed auctions. GunWatcher is sold prices.</p>` : "";
   const blindNote = !guns && blind ? `<p class="hint warn">${esc(blind)}</p>` : "";
   return `<div class="itemCard" style="margin-top:10px">
     <div class="itemTop">

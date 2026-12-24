@@ -56,7 +56,7 @@ export function compsNeedCheck(sel) {
 
 function compsCue(sel) {
   if (isFirearm(sel)) {
-    return "Check GunBroker or GunWatcher below. If the book looks off, type the going price into Custom Resale $.";
+    return "Check TrueGunValue, GunBroker, or GunWatcher below. If the book looks off, type the going price into Custom Resale $.";
   }
   if (sel && ebayBlindReason(sel.catId, sel.itemId, sel.name)) {
     return "eBay cannot price this one. Type what it resells for into Custom Resale $.";

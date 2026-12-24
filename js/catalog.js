@@ -941,7 +941,7 @@ export const EBAY_CANNOT_ITEM = {
 };
 
 export const EBAY_CANNOT = {
-  "guns": "eBay does not sell firearms, so a search for one comes back as parts. GunBroker completed auctions and GunWatcher sold prices are the real comp.",
+  "guns": "eBay does not sell firearms, so a search for one comes back as parts. TrueGunValue used sold averages, GunBroker completed auctions and GunWatcher sold prices are the real comp.",
   "rolling": "Nobody ships a quad, a side-by-side or a golf cart, so eBay only ever lists their parts. Price it off your own sales and what the dealers near you are asking."
 };
 
