@@ -1871,9 +1871,10 @@ function dealPanelHTML(x){
     <div class="dealRows">
       <div class="dRow tot"><span>If he runs to the last day \u2014 day 60${P.typed?" on "+money(P.amt):""}</span><b>${money(m2)}</b></div>
     </div>
+    <details class="fold" id="clockFold"><summary class="foldLine">Day 30 and day 60</summary>
     <div class="rbDay60">Day 30 the ticket matures, day 60 it is forfeit. Sixty
       days is as long as he can take and as long as your money is out \u2014 that
-      is the whole clock, not a guess.</div>
+      is the whole clock, not a guess.</div></details>
     ${/* THE CONSERVATIVE-VS-AGGRESSIVE LIST, PUT BACK.
           Reported from the counter: "we used to have a conservative vs
           aggressive offer list." It was not deleted - it is the Low /
@@ -1915,6 +1916,7 @@ function railHTML(x){
     look:'<circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/>',
     log :'<path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6"/>',
     add :'<path d="M12 5v14M5 12h14"/>',
+    swap:'<path d="M4 7h11l-3-3M20 17H9l3 3"/>',
     ev  :'<path d="M3 17l5-6 4 4 5-7 4 5"/>',
     lend:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
     math:'<path d="M4 18V9M10 18V5M16 18v-6M2 21h20"/>'
@@ -1946,8 +1948,8 @@ function railHTML(x){
       ${thin?`<div class="railNo"><b>Walk away.</b> It will not clear the ${money(x.buyFloor)} you want out of it &mdash; not as a buy, and not as a loan you end up owning.</div>`:""}
       <div class="acts">
         ${act("look",findBusy?"Looking\u2026":"Look up",I.look,canLook&&!findBusy)}
-        ${act("log","Log it",I.log,true)}
         ${act("new","Another",I.add,true)}
+        ${act("change","Change item",I.swap,true)}
       </div>
       ${/* IT WAS NOT THAT THE BUTTON DID NOTHING - IT WAS THAT IT SAID
             NOTHING. Reported from the counter: "the lookup button doesn't
@@ -2413,7 +2415,7 @@ function ticketHTML(x){
      said the same sentence again in different words, on every step of
      every run. Where the strip is on screen, one of them is enough. */
   if(!priceReady(x))return deskRail()?"":`<div class="card unchecked">
-    <span class="label">7 &middot; Pawn loan &mdash; the cash you lend him</span>
+    <span class="label">Pawn loan</span>
     <div class="cardHint" style="margin-top:0">No loan figure yet. The run still needs
       <b style="color:var(--ink)">${esc(needList(x))}</b> &mdash; each one moves the number,
       and a figure quoted without them is a guess wearing a dollar sign.</div>
@@ -2423,7 +2425,7 @@ function ticketHTML(x){
      for a wheelbarrow - so the card says the same thing the numbers strip
      says rather than quoting a figure nobody should write. */
   if(x.buyTooThin)return `<div class="card unchecked">
-    <span class="label">7 &middot; Pawn loan &mdash; the cash you lend him</span>
+    <span class="label">Pawn loan</span>
     <div class="tagWarn" style="border-left-color:var(--bad);background:var(--bad-wash);color:var(--bad-ink)">
       <b>Walk away.</b> It resells for about ${money(x.resale)}, and clearing the
       ${money(x.buyFloor)} you want out of a deal leaves ${money(x.buy)} to offer.
@@ -2441,8 +2443,8 @@ function ticketHTML(x){
      What the rail cannot say stays: a check that failed, a missing title,
      which model the price came from, and the reasoning behind the cap. */
   if(deskRail())return `<div class="card${x.checked?"":" unchecked"}">
-    <span class="label">7 &middot; Pawn loan &mdash; the detail</span>
-    ${(st.model||st.detail)?`<div class="cardHint" style="margin-top:0">Pricing: <b style="color:var(--ink)">${[st.model,st.detail].filter(Boolean).map(esc).join(" \u00b7 ")}</b></div>`:""}
+    <span class="label">How the math works</span>
+    ${pricingWhat(x)?`<div class="cardHint" style="margin-top:0">Pricing: <b style="color:var(--ink)">${esc(pricingWhat(x))}</b></div>`:""}
     ${x.spec&&x.spec.stop?`<div class="tagWarn" style="border-left-color:var(--bad);background:var(--bad-wash);color:var(--bad-ink)"><b>NO TITLE &mdash; NO DEAL.</b> Don't negotiate around a missing title, at any price.</div>`:""}
     ${/* The rail carries GO LOW / SUGGESTED / GO HIGH as three figures now,
           restored there after it went missing from the wide layout. This
@@ -2452,10 +2454,10 @@ function ticketHTML(x){
     ${ticketDetailHTML(x)}
   </div>${paybackHTML(x)}`;
   return `<div class="card${x.checked?"":" unchecked"}">
-    <span class="label">7 &middot; Pawn loan &mdash; the cash you lend him</span>
+    <span class="label">Pawn loan</span>
     ${x.checked?"":`<div class="mkNo" style="margin-bottom:6px"><b>Nothing looked up yet.</b> This is a built-in figure for a typical one, not a sale anybody made. Check the sold prices and it will change.</div>`}
     ${gauge(x.ltv/100,"Lend him",money(x.target),x.checked?"pawn loan":"estimate","gi")}
-    ${(st.model||st.detail)?`<div class="cardHint" style="text-align:center;margin-top:2px">Pricing: <b style="color:var(--ink)">${[st.model,st.detail].filter(Boolean).map(esc).join(" · ")}</b></div>`:""}
+    ${pricingWhat(x)?`<div class="cardHint" style="text-align:center;margin-top:2px">Pricing: <b style="color:var(--ink)">${esc(pricingWhat(x))}</b></div>`:""}
     ${x.spec&&x.spec.stop?`<div class="tagWarn" style="border-left-color:var(--bad);background:var(--bad-wash);color:var(--bad-ink)"><b>NO TITLE — NO DEAL.</b> Don't negotiate around a missing title, at any price.</div>`:""}
     <div class="tiles" style="grid-template-columns:1fr 1fr 1fr;margin-top:4px">
       <div class="widget"><div class="l">Low loan</div><div class="v">${money(x.low)}</div></div>
@@ -2495,7 +2497,7 @@ function pawnRateHTML(){
 }
 function paybackHTML(x){
   return `<details class="card foldCard"${st.openPayback?" open":""} id="paybackFold">
-    <summary><span class="label" style="margin:0">8 &middot; After the money moves</span><span class="foldSub">what it costs him to get it back, and the day it becomes ours</span></summary>
+    <summary><span class="label" style="margin:0">Day 30 and day 60</span><span class="foldSub">what it costs him to get it back, and the day it becomes ours</span></summary>
     ${pawnRateHTML()}
     ${/* THE SCHEDULE WAS FOR A LOAN HE MIGHT NOT BE MAKING.
           "i think there should be some way to see the interest schedule
@@ -5268,13 +5270,13 @@ function renderItem(){
     const tab=done?itemTab():"item";
     const body=!done
       ? `${askHTML(x)}<div id="ticket">${ticketHTML(x)}</div>${leftRef}${camRef}${logRef}`
-      : tab==="pawn" ? `<div id="ticket">${ticketHTML(x)}</div>${struckHTML(x)}`
-      : tab==="sale" ? `${saleTabHTML(x)}${struckHTML(x)}${logRef}`
+      : tab==="pawn" ? `<div id="ticket">${ticketHTML(x)}</div>${deskRail()?"":struckHTML(x)}`
+      : tab==="sale" ? `${saleTabHTML(x)}${deskRail()?"":struckHTML(x)}${logRef}`
       : `${askHTML(x)}${leftRef}${camRef}`;
     return omniHTML()
       +(deskWide()
-        ? (pin=>`<div class="rail"><div id="pin">${pin}</div>${weightHTML(x)}${railGuardHTML(x,pin)}${railComps?compsCardHTML(x):""}</div>`)(pinHTML(x))
-          +`<div class="colQ">${done?itemTabsHTML():""}${body}</div>`
+        ? (pin=>`<div class="rail"><div id="pin">${pin}</div>${done&&priceReady(x)&&x.checked?struckHTML(x):""}${weightHTML(x)}${railGuardHTML(x,pin)}${railComps?compsCardHTML(x):""}</div>`)(pinHTML(x))
+          +`<div class="colQ">${stepStripHTML()}${itemBannerHTML(x)}${done?itemTabsHTML()+(itemTab()==="item"?condQuickHTML(x):""):""}${body}</div>`
         : `<div id="pin">${pinHTML(x)}</div>`+weightHTML(x)
           +(done?itemTabsHTML():"")+body);
   }
@@ -5412,8 +5414,8 @@ function wireItem(){
     const a=b.dataset.dact;
     if(a==="look"){ try{ priceFind(null,true); }catch(e){} return; }
     if(a==="log"){ st.mode="log"; render(); return; }
-    if(a==="new"){ const n=document.getElementById("pinNew"); if(n)n.click();
-                   else { st.picked=false; st.omniDone=""; st.market=null; render(); } return; }
+    if(a==="new"||a==="change"){ const n=document.getElementById("pinNew"); if(n)n.click();
+                   else startOver(); return; }
   });
   v.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{
     /* Typing something the lists don't carry parks you on a custom item and
@@ -5751,6 +5753,8 @@ function wireItem(){
   wireBookSearch();
   wireLogButton();
   wireOmni();
+  const ch=document.getElementById("bannerChange"); if(ch)ch.onclick=()=>startOver();
+  const rf=document.getElementById("bannerRefresh"); if(rf)rf.onclick=()=>{ try{ priceFind(null,true); }catch(e){} };
   wireShots();
   wirePawnRate();
 }
@@ -8072,7 +8076,12 @@ function compQuery(x){
     ? [makeIfMissing(st.brandTyped,st.model), st.model, st.detail||"", specQuery()]
     : [makeIfMissing(st.brandTyped||"",st.model||""), st.model||"",
        displayName(x).replace(/\s*—.*$/,""), st.detail||"", specQuery()];
-  return bits.map(s=>String(s).trim()).filter(Boolean).join(" ").slice(0,120);
+  const q=bits.map(s=>String(s).trim()).filter(Boolean).join(" ").slice(0,120);
+  /* A named KitchenAid with no model number is still a KitchenAid mixer,
+     not the word "Aid" and not a bare "Stand mixer". */
+  if(/stand mixer/i.test(displayName(x))&&/kitchenaid/i.test((st.brandTyped||"")+" "+displayName(x)))
+    return ["KitchenAid","stand mixer",st.detail||"",specQuery()].map(s=>String(s).trim()).filter(Boolean).join(" ").slice(0,120);
+  return q;
 }
 /* GunWatcher looks a gun up by model name. The category word the keyword
    searches want - "Pump shotgun" on the end of "Remington 870 Express" - only
@@ -9254,7 +9263,7 @@ const BOOK_SYN={"Reciprocating saw":"sawzall saws all recip saw",
  "Gimbal / pocket camera":"osmo gimbal pocket camera ronin stabilizer action cam","Smartwatch \u2014 Apple / Galaxy":"smartwatch smart watch apple watch galaxy watch fitbit","Handheld game console":"handheld",
  "Gaming desktop PC":"desktop pc computer tower","Air rifle / pellet gun":"bb gun pellet air rifle",
  "AK-pattern rifle":"ak ak47 ak-47","Deer feeder — barrel":"feeder","Cellular game camera":"cellular trail cam cell cam",
- "Fish finder":"depth finder sonar","Stand mixer — KitchenAid class":"kitchenaid mixer","Log splitter":"wood splitter",
+ "Fish finder":"depth finder sonar","Stand mixer — KitchenAid class":"kitchenaid mixer kitchen aid mixer kitchen aid stand mixer","Log splitter":"wood splitter",
  "Truck rims & tires — set":"wheels rims tires","Two-way radios — pair":"walkie talkie radios",
  "Wristwatch — quartz, name brand":"watch wristwatch","Inverter generator — 2kW":"inverter generator genny",
  "Gun safe":"safe","Climbing tree stand":"treestand tree stand climber","Ladder stand":"treestand tree stand",
@@ -9300,6 +9309,10 @@ const EXTRA_BRANDS=[
  ["Honda","rolling",["r2","UTV / side-by-side","Dirt bike"]],["Yamaha","rolling",["r2","UTV / side-by-side","Dirt bike","Golf cart"]],
  ["Suzuki","rolling",["r2","Dirt bike"]],["KTM","rolling",["Dirt bike"]],["Club Car","rolling",["Golf cart"]],
  ["EZGO","rolling",["Golf cart"]],["Humminbird","hunt",["Fish finder"]],["Lowrance","hunt",["Fish finder"]],
+ /* KitchenAid is already an appliance make, so typing the name listed
+    ranges and washers and never the mixer, which lives on the tools
+    shelf. The mixer is the thing that walks in. */
+ ["KitchenAid","tools",["Stand mixer — KitchenAid class"]],
  /* DJI was mapped to "Camera drone" outright, so every DJI thing became a
     drone - and Osmo is not one. Osmo is the gimbal and pocket-camera line,
     Ronin and RS are gimbals, Mic is a microphone; the drones are Mavic,
@@ -9310,7 +9323,11 @@ const EXTRA_BRANDS=[
  ["Howa","guns",["g3"]],["Mossberg","guns",null]];
 const BRAND_ALIAS=[[/\bsmith\s*(and|&|n)\s*wesson\b/,"smith & wesson"],[/\bsig\b(?!\s*sauer)/,"sig sauer"],
  [/\bh\s*&\s*k\b/,"heckler & koch"],[/\b(jd|deere)\b/,"john deere"],[/\bez\s*-?\s*go\b|\be\s*-\s*z\s*-\s*go\b/,"ezgo"],
- [/\bcan\s*am\b/,"can-am"],[/\bhi\s*point\b/,"hi-point"],[/\bkel\s*tec\b/,"kel-tec"],[/\bharbor\s*freight\b/,"harbor freight"]];
+ [/\bcan\s*am\b/,"can-am"],[/\bhi\s*point\b/,"hi-point"],[/\bkel\s*tec\b/,"kel-tec"],[/\bharbor\s*freight\b/,"harbor freight"],
+ /* "kitchen aid" is how the counter types KitchenAid. Left as two words,
+    "kitchen" prefix-matches the mixer row and "aid" is leftover, and
+    leftover used to become the model. The desk then priced "Aid". */
+ [/\bkitchen\s+aid\b/,"kitchenaid"]];
 const BRAND_IDX=(function(){
   const m=new Map();
   const add=(name,cat,tier,items)=>{
@@ -9397,6 +9414,7 @@ const BRAND_FIRST={"weed eater":["p2"],"glock":["g7"],"sig sauer":["g7"],"canik"
     not reported: "sonos" alone still missed after the keywords were widened,
     because a make the desk RECOGNISES never reaches the keyword list. */
  "sonos":["e6"],
+ "kitchenaid":["Stand mixer — KitchenAid class"],
  "apple":["e4","e3","e2"],"nintendo":["e5","e5c","e5d","Handheld game console"],"xbox":["e5"],"sega":["e5c"],"gibson":["m2","m1"],"martin":["m1"],"taylor":["m1"],
  "fender":["m2","m3","Bass guitar"],"squier":["m2","Bass guitar"],"epiphone":["m2"],"marshall":["m3"],"mesa boogie":["m3"],"orange":["m3"]};
 function brandEntry(name){ const k=String(name||"").toLowerCase(); return BRAND_IDX.find(b=>b.name.toLowerCase()===k)||null; }
@@ -9854,7 +9872,15 @@ function _omniRows(q){
      which is how a projector ends up answering for earbuds. */
   let strong=false;
   if(P.raw.length<2)return {P,rows};
-  const model=[P.modelLabel].concat(P.modelLabel?[]:P.left.map(w=>pretty(w))).filter(Boolean).join(" ");
+  /* LEFTOVER IS NOT A MODEL UNLESS IT LOOKS LIKE ONE.
+     Unmatched words used to be glued on as the model, every row, so
+     typing "kitchen aid" left "aid" and every match carried model "Aid".
+     Picking the mixer then wrote "Aid" into the box, into Pricing, and
+     into the SoldComps query. A model number has a digit in it. A leftover
+     word with no digit is a make the book does not know, or a fragment,
+     and leftoverMake already keeps a make. */
+  const leftModel=P.left.some(w=>/\d/.test(w))?P.left.map(w=>pretty(w)).join(" "):"";
+  const model=[P.modelLabel].concat(P.modelLabel?[]:[leftModel]).filter(Boolean).join(" ");
   const KEEP=/^(impact|hammer|digital|pro|max|plus|lite|oled|slim|xl|compact|magnum)$/;
   const detail=P.detail.concat(P.modelLabel?P.left:[]).concat(P.words.filter(w=>KEEP.test(w))).join(" ");
   const base={brand:P.brand,model,detail,spec:P.spec,cond:P.cond,complete:P.complete};
@@ -10078,7 +10104,7 @@ function _omniRows(q){
     else OMNI_IDX.forEach(e=>{ const s=score(e,false); if(s)sc.push({e,s:s+(inBrand(e)?3:0)}); });
     sc.sort((a,b)=>b.s-a.s||a.e.name.length-b.e.name.length).forEach(x=>add(x.e));
   } else if(P.brandCats.length&&!P.modelItem){
-    (BRAND_FIRST[P.brand.toLowerCase()]||[]).forEach(ref=>add(findEntry(ref)));
+    (BRAND_FIRST[P.brand.toLowerCase()]||[]).forEach(ref=>{ add(findEntry(ref)); if(rows.length)strong=true; });
     const order={hi:0,mid:1,lo:2};
     const only=BRAND_ONLY[String(P.brand||"").toLowerCase()];
     P.brandCats.slice().sort((a,b)=>order[a.tier]-order[b.tier]).forEach(c=>{
@@ -10153,6 +10179,49 @@ function omniHintHTML(){
   return `Try <b>${esc(START_TRY[0])}</b>, <b>${esc(START_TRY[1])}</b>, <b>${esc(START_TRY[4])}</b> or <b>${esc(START_TRY[5])}</b>.`;
 }
 const SEARCH_SVG=`<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="var(--accent-ink)" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="var(--accent-ink)" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+function counterStep(){
+  if(!st.picked&&!st.needItem)return 1;
+  try{ if(runFinished(calcItem()))return 3; }catch(e){}
+  return 2;
+}
+function stepStripHTML(){
+  if(window.PHONE)return "";
+  const at=counterStep();
+  const steps=[[1,"Item"],[2,"Condition"],[3,"Offer"]];
+  return `<div class="stepStrip" aria-label="Three steps">${steps.map(([n,lab])=>
+    `<span class="stepPip${at===n?" on":at>n?" done":""}"><b>${n}</b> ${lab}</span>`).join("")}</div>`;
+}
+function itemBannerHTML(x){
+  if(!st.picked||!x)return "";
+  const m=x.market;
+  const range=(m&&m.lo>0&&m.hi>0)?`${money(m.lo)}\u2013${money(m.hi)} resale`:`about ${money(Math.round(x.resale||0))} resale`;
+  const cond=(st.condSet&&COND_WORDS[st.cond])?COND_WORDS[st.cond][0]:"";
+  return `<div class="itemBanner" id="itemBanner">
+    <div class="ibMain">
+      <div class="ibName">${esc(pricingWhat(x)||displayName(x))}</div>
+      <div class="ibMeta">${esc(range)}${cond?` \u00b7 ${esc(cond)}`:""}</div>
+    </div>
+    <div class="ibActs">
+      <button type="button" class="ghostBtn" id="bannerChange">Change item</button>
+      ${(typeof CAP!=="undefined"&&CAP.sample&&!lookBlind(x))?`<button type="button" class="ghostBtn" id="bannerRefresh">Refresh</button>`:""}
+    </div>
+  </div>`;
+}
+function condQuickHTML(x){
+  if(!st.picked||window.PHONE)return "";
+  if(!runFinished(x))return "";
+  const conds=(typeof condList==="function")?condList(x.item.id):CONDITIONS;
+  return `<div class="card condQuick" id="condQuick">
+    <span class="label">Condition and completeness</span>
+    <div class="cardHint" style="margin-top:0">What shape is it in?</div>
+    <div class="askOpts">${conds.map(c=>`<button type="button" class="askOpt${st.condSet&&c.id===st.cond?" on":""}" data-cond="${c.id}"><span class="askT">${esc(c.label)}</span></button>`).join("")}</div>
+    <div class="cardHint">Anything missing?</div>
+    <div class="askOpts">
+      <button type="button" class="askOpt${st.completeSet&&st.complete?" on":""}" data-comp="1"><span class="askT">All there</span></button>
+      <button type="button" class="askOpt${st.completeSet&&!st.complete?" on":""}" data-comp="0"><span class="askT">Something missing</span></button>
+    </div>
+  </div>`;
+}
 function omniHTML(){
   /* WITH A RUN LIVE, THE X IS NOT "CLEAR THE TEXT" - IT IS THE WAY OUT.
      "how do i back out back to the beginning?", asked looking at the
@@ -10475,8 +10544,42 @@ function leftoverMake(q,rowName){
   const had=new Set(words(rowName));
   const left=words(q).filter(w=>!had.has(w)&&!stop.has(w)&&w.length>2&&!/^\d+$/.test(w));
   if(!left.length)return "";
+  /* A fragment of a make already in the row is not a second make.
+     "kitchen aid" against "Stand mixer — KitchenAid class" used to leave
+     "Kitchen Aid", and "aid" alone left "Aid". */
+  const rowFlat=words(rowName).join("");
+  const kept=left.filter(w=>rowFlat.indexOf(w)<0);
+  if(!kept.length)return "";
   /* One or two words at most: a make, not a sentence. */
-  return left.slice(0,2).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+  return kept.slice(0,2).map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(" ");
+}
+/* What the search box shows after a pick. The chosen row's own name,
+   never the typed fragment glued on the front. */
+function pickedBoxText(r){
+  if(!r)return "";
+  if(r.kind==="mp"&&r.mp)return String(r.mp[2]||"").slice(0,80);
+  const brand=String(r.brand||"").trim();
+  const model=String(r.model||"").trim();
+  const name=String(r.name||"").trim();
+  const bits=[];
+  if(brand&&name.toLowerCase().indexOf(brand.toLowerCase())<0)bits.push(brand);
+  if(model&&name.toLowerCase().indexOf(model.toLowerCase())<0)bits.push(model);
+  if(name)bits.push(name);
+  return bits.join(" ").slice(0,80);
+}
+/* The name the price and the lookup are actually about. */
+function pricingWhat(x){
+  const brand=String(st.brandTyped||"").trim();
+  const model=String(st.model||"").trim();
+  const detail=String(st.detail||"").trim();
+  const name=displayName(x||calcItem()).replace(/\s*[—–].*$/,"").trim();
+  const bits=[];
+  if(brand)bits.push(brand);
+  if(model&&(/\d/.test(model)||model.split(/\s+/).length>1))bits.push(model);
+  if(detail&&bits.join(" ").toLowerCase().indexOf(detail.toLowerCase())<0)bits.push(detail);
+  const sofar=bits.join(" ").toLowerCase();
+  if(name&&sofar.indexOf(name.toLowerCase())<0)bits.push(name);
+  return bits.join(" ").replace(/\s+/g," ").trim();
 }
 function omniPick(r){
   if(!r||r.kind==="sold")return;
@@ -10572,8 +10675,8 @@ function omniPick(r){
   /* Leave the chosen thing in the box. Emptying it and saying underneath what
      was filled in meant reading a sentence to learn what the box could have
      just shown. Clicking it selects the lot, so typing still replaces. */
-  st.omniQ=[r.brand||"",r.model||"",r.name||""].map(t=>String(t).trim()).filter(Boolean).join(" ").slice(0,80);
-  st.omniDone=[r.brand,r.model,r.name].filter(Boolean).join(" ");
+  st.omniQ=pickedBoxText(Object.assign({},r,{brand:st.brandTyped||r.brand,model:st.model,name:r.name||displayName(calcItem())}));
+  st.omniDone=st.omniQ;
   /* LAND ON THE FIRST THING IT DOES NOT KNOW.
      Picking "dewalt dcd791 drill" out of the box opened on "1 of 7 - What
      make is it?" with DeWalt already read off the name, and a wheelbarrow
@@ -12495,7 +12598,7 @@ function fakeHoldHTML(F){
     : F.verdict==="unsure"
     ? `<b>Not proven.</b> ${F.unsure} check${F.unsure===1?" is":"s are"} unresolved. Price only what you can verify today, not the name.`
     : `<b>Authenticity not proven.</b> ${F.done} of ${F.n} checks answered on the ${esc(F.sh.title.toLowerCase())} sheet. Work the spotting-fakes card first &mdash; a fake is not worth a share of the real one, it is worth nothing. This is not about the price: that is looked up and sitting on the right.`;
-  return `<div class="card unchecked"><span class="label">7 &middot; Pawn loan &mdash; the cash you lend him</span>
+  return `<div class="card unchecked"><span class="label">Pawn loan</span>
     ${gauge(0,"Lend him","&mdash;",F.verdict==="fail"?"failed the check":"authenticity not proven","gi")}
     <div class="mkNo" style="margin-top:6px">${t}</div></div>`;
 }
@@ -12536,7 +12639,7 @@ function say(msg,kind){
       String(msg||"").length>54?4600:3000);
   }catch(e){}
 }
-const APP_BUILD="1223.2212";
+const APP_BUILD="1224.0334";
 let BUILD=APP_BUILD;
 async function readBuild(){
   try{

@@ -1743,6 +1743,91 @@ console.log("\n  a measured item does not ask for the make, and a filled dot mea
   ok(perr.length === 0, "  no page errors" + (perr.length ? ": " + perr[0] : ""));
 }
 
+/* The finished desk used to stretch one quote across steps 7 and 8, with
+   Log it and Log this deal both on screen. A novice needs the item, the
+   condition, and one place to write the deal down. */
+console.log("\n  kitchen aid on the desk, and a finished quote a novice can follow");
+{
+  const pg = await browser.newPage({viewport:{width:1280, height:800}}); await pinClock(pg);
+  const perr = []; pg.on("pageerror", e => perr.push(String(e)));
+  await pg.goto(BASE + "/index.html", {waitUntil:"networkidle"});
+  await pg.waitForTimeout(600);
+  const typed = await pg.evaluate(() => {
+    startOver();
+    const inp = document.getElementById("omniIn");
+    st.omniQ = "kitchen aid";
+    if (inp) { inp.value = "kitchen aid"; inp.dispatchEvent(new Event("input")); }
+    omniShow();
+    const rows = [...document.querySelectorAll("#omniList .omniRow")].map(b => b.innerText.replace(/\s+/g, " ").trim());
+    return {rows, firstMixer: rows.findIndex(t => /Stand mixer/i.test(t))};
+  });
+  ok(typed.firstMixer >= 0, "kitchen aid lists the stand mixer — " + typed.rows.slice(0, 4).join(" | "));
+  await pg.evaluate(() => {
+    const R = omniRows("kitchen aid");
+    const row = (R.rows || []).find(x => /Stand mixer/i.test(x.name || ""));
+    if (row) omniPick(row);
+  });
+  await pg.waitForTimeout(200);
+  const picked = await pg.evaluate(() => ({
+    input: (document.getElementById("omniIn") || {}).value,
+    model: st.model, brand: st.brandTyped,
+    pricing: typeof pricingWhat === "function" ? pricingWhat(calcItem()) : "",
+    query: compQuery(calcItem()),
+    banner: (document.getElementById("itemBanner") || {}).innerText || "",
+    steps: (document.querySelector(".stepStrip") || {}).innerText || ""
+  }));
+  ok(!/^Aid\b/.test(picked.input) && /Stand mixer/.test(picked.input),
+     `  picking it replaces the box — "${picked.input}"`);
+  ok(!picked.model, `  model is not Aid — "${picked.model}"`);
+  ok(/KitchenAid/i.test(picked.pricing) && /mixer/i.test(picked.pricing),
+     `  Pricing is the mixer — "${picked.pricing}"`);
+  ok(/kitchenaid/i.test(picked.query) && /mixer/i.test(picked.query),
+     `  SoldComps would search the mixer — "${picked.query}"`);
+  ok(/Item/.test(picked.steps) && /Condition/.test(picked.steps) && /Offer/.test(picked.steps),
+     "  the desk shows three steps — " + picked.steps.replace(/\s+/g, " "));
+  ok(/Stand mixer|KitchenAid/i.test(picked.banner),
+     "  and a banner names the chosen item — " + picked.banner.replace(/\s+/g, " "));
+
+  const done = await pg.evaluate(() => {
+    const x = calcItem();
+    st.cond = "good"; st.condSet = true; st.complete = true; st.completeSet = true;
+    st.brandSet = true; st.mpNone = true;
+    (SPEC_CHOICES[st.itemId] || []).forEach((g, gi) => { st.specSel[st.itemId + ":" + gi] = specBase(g); });
+    st.market = {kind:"found", key:mkKey(), mid:120, lo:80, hi:160, n:12, sold:12,
+                 note:"12 sold", conf:"h", date:"2026-12-20", basis:"sold"};
+    st.worthNone = false;
+    const q = askQueue(calcItem());
+    st.askAt = Math.max(0, q.length - 1); st.askEdit = false; st.itemTab = "pawn";
+    render();
+    const text = document.body.innerText;
+    return {
+      finished: runFinished(calcItem()),
+      logs: document.querySelectorAll("#logDeal").length,
+      logIt: [...document.querySelectorAll("button")].filter(b => /^Log it$/i.test(b.textContent.trim())).length,
+      step7: /7\s*[·.]\s*Pawn loan/i.test(text),
+      step8: /8\s*[·.]\s*After the money/i.test(text),
+      math: /How the math works|cushion, fee/i.test(text),
+      clock: /Day 30 and day 60/i.test(text),
+      pawn: /Pawn loan/i.test(text),
+      buy: /Buy it outright|Buy outright/i.test(text)
+    };
+  });
+  ok(done.finished, "  answering the mixer finishes the run");
+  ok(done.logs === 1, `  one Log this deal button — ${done.logs}`);
+  ok(done.logIt === 0, `  and no second Log it — ${done.logIt}`);
+  ok(!done.step7 && !done.step8, "  the finished screen is not numbered 7 and 8");
+  ok(done.math && done.clock, "  math and the day-30/60 clock are still reachable");
+  const named = await pg.evaluate(() => {
+    st.itemTab = "item"; render();
+    const text = document.body.innerText;
+    return {pawn: /Pawn loan/i.test(text), buy: /Buy it outright|Buy outright/i.test(text),
+            snippet: text.replace(/\s+/g, " ").slice(0, 240)};
+  });
+  ok(named.pawn && named.buy, "  pawn loan and buy outright are both named — " + named.snippet);
+  ok(perr.length === 0, "  no page errors" + (perr.length ? ": " + perr[0] : ""));
+  await pg.close();
+}
+
 ok(!errs.length, "no page errors" + (errs.length ? ": " + errs[0] : ""));
 await browser.close();
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

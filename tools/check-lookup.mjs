@@ -476,6 +476,89 @@ console.log("\n  guns never go to eBay");
   await page.close();
 }
 
+/* Typing "kitchen aid" used to leave the word "Aid" as the model. The
+   box then read "Aid Stand mixer — KitchenAid class", Pricing said Aid,
+   and SoldComps searched "KitchenAid Aid" — a $39 pile of parts, not a
+   mixer. Selecting the row has to replace the box, and the lookup has
+   to ask for a KitchenAid stand mixer. */
+console.log("\n  kitchen aid picks the mixer, not the word Aid");
+{
+  const page = await browser.newPage({viewport:{width:1280, height:900}});
+  const errs = [];
+  page.on("pageerror", e => errs.push(String(e)));
+  const asked = [];
+  await page.route("**/*", async route => {
+    const u = route.request().url();
+    if (!u.startsWith(SVC)) return route.continue();
+    const path = new URL(u).pathname;
+    const json = (code, body) => route.fulfill({status:code, contentType:"application/json",
+      headers:{"access-control-allow-origin":"*","access-control-allow-headers":"content-type,x-pawn-token"},
+      body:JSON.stringify(body)});
+    if (path === "/limits") return json(200, {ok:true, images:{mediaTypes:["image/jpeg"],maxCount:4,maxBytes:5242880}});
+    if (path === "/sync")   return json(200, {ok:true, mode:"memory", rows:[]});
+    if (path === "/ebay" || path === "/json") {
+      let q = "";
+      try { q = new URL(u).searchParams.get("q") || ""; } catch (e) {}
+      if (!q) {
+        try { const b = route.request().postDataJSON(); q = (b && (b.q || b.query || b.keywords)) || ""; } catch (e) {}
+      }
+      asked.push({path, q, body: route.request().postData() || ""});
+      return json(200, {ok:true, basis:"sold", source:"soldcomps",
+        comps:Array.from({length:10}, (_,i) => ({price:80+i*8, what:"KitchenAid stand mixer", where:"eBay", basis:"sold"}))});
+    }
+    return json(404, {ok:false});
+  });
+  await page.addInitScript(([srv, tok]) => {
+    localStorage.setItem("pawndesk_server", srv);
+    localStorage.setItem("pawndesk_token", tok);
+  }, [SVC, "t"]);
+  await page.goto(BASE + "/index.html", {waitUntil:"networkidle"});
+  const r = await page.evaluate(() => {
+    const pick = (q) => {
+      startOver();
+      st.omniQ = q;
+      const R = omniRows(q) || {};
+      const row = (R.rows || []).find(x => /Stand mixer/i.test(x.name || ""));
+      if (row) omniPick(row);
+      const x = calcItem();
+      return {
+        found: !!row,
+        modelOnRow: row && row.model,
+        input: (document.getElementById("omniIn") || {}).value || st.omniQ,
+        model: st.model, brand: st.brandTyped, detail: st.detail,
+        pricing: typeof pricingWhat === "function" ? pricingWhat(x) : "",
+        query: compQuery(x),
+        label: (document.body.innerText.match(/Pricing:\s*([^\n]+)/) || [])[1] || ""
+      };
+    };
+    return {
+      aid: pick("kitchen aid"),
+      mixer: pick("kitchenaid mixer"),
+      spaced: pick("kitchen aid mixer"),
+      parseAid: omniParse("kitchen aid")
+    };
+  });
+  ok(r.aid.found, "typing kitchen aid still finds the stand mixer");
+  ok(!r.aid.modelOnRow && !r.aid.model,
+     `  the leftover word is not stored as the model — row "${r.aid.modelOnRow}", state "${r.aid.model}"`);
+  ok(r.aid.input === "Stand mixer — KitchenAid class" || /^KitchenAid Stand mixer/.test(r.aid.input),
+     `  the box is the chosen item, not a typed fragment — "${r.aid.input}"`);
+  ok(!/\bAid\b/.test(r.aid.input) || /KitchenAid/.test(r.aid.input),
+     "  and the box does not start with Aid");
+  ok(!/^Aid\b/.test(r.aid.input),
+     `  specifically, it does not start with Aid — "${r.aid.input}"`);
+  ok(/KitchenAid/i.test(r.aid.pricing) && /mixer/i.test(r.aid.pricing) && !/^Aid$/i.test(r.aid.pricing),
+     `  Pricing names the mixer — "${r.aid.pricing}"`);
+  ok(/kitchenaid/i.test(r.aid.query) && /mixer/i.test(r.aid.query) && !/\bAid\b/.test(r.aid.query.replace(/KitchenAid/ig, "")),
+     `  the lookup asks for a KitchenAid mixer — "${r.aid.query}"`);
+  ok(r.mixer.query === r.aid.query && r.spaced.query === r.aid.query,
+     `  kitchenaid mixer and kitchen aid mixer ask the same thing — "${r.mixer.query}" / "${r.spaced.query}"`);
+  ok(r.parseAid.brand === "KitchenAid" && !(r.parseAid.left || []).includes("aid"),
+     `  the parser reads KitchenAid, not a leftover aid — brand ${r.parseAid.brand}, left ${(r.parseAid.left||[]).join(",")}`);
+  ok(!errs.length, "  no page errors" + (errs.length ? ": " + errs[0] : ""));
+  await page.close();
+}
+
 await browser.close();
 console.log(fails ? "\n  " + fails + " FAILED\n" : "\n  all passed\n");
 process.exit(fails ? 1 : 0);
