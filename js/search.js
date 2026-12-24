@@ -3,7 +3,7 @@
    name. "kitchen aid" is KitchenAid before anything else looks at it,
    so the leftover "aid" never gets glued on as a model. */
 
-import { CATALOG, PRICEBOOK, ITEM_SYN, BOOK_SYN, catForRef, itemById } from "./catalog.js";
+import { CATALOG, PRICEBOOK, ITEM_SYN, BOOK_SYN, catForRef, itemById, isFirearm } from "./catalog.js";
 import { soldCountFromNote } from "./pricing.js";
 
 const ALIAS = [
@@ -191,4 +191,32 @@ export function lookupQuery(sel, typed) {
   }
   if (model && name.toLowerCase().indexOf(model.toLowerCase()) < 0) return name + " " + model;
   return name;
+}
+
+export function gunSearchQuery(sel) {
+  return lookupQuery(sel, sel && sel.name);
+}
+
+/* GunWatcher drops the slash in 10/22 and lands on Mark IV pistols. 1022
+   is the name that actually returns 10/22 sold prices. Measured 24 Dec
+   2026: itemName=ruger+10%2F22 came back as Mark IV, itemName=ruger+1022
+   came back as 10/22 carbines. */
+export function gunWatcherQuery(q) {
+  return String(q || "").replace(/\b10\s*\/\s*22\b/gi, "1022");
+}
+
+export { isFirearm };
+
+export function gunWatcherUrl(sel) {
+  const model = String(sel && sel.model || "").trim();
+  const book = String(sel && sel.url || "");
+  if (!model && /gunwatcher\.com/i.test(book)) return book;
+  const q = gunWatcherQuery(gunSearchQuery(sel));
+  return "https://gunwatcher.com/gun-value-sold-information/market-price?itemName="
+    + encodeURIComponent(q).replace(/%20/g, "+");
+}
+
+export function gunBrokerUrl(sel) {
+  const q = gunSearchQuery(sel);
+  return "https://www.gunbroker.com/All/search/completed?Keywords=" + encodeURIComponent(q);
 }

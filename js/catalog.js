@@ -941,7 +941,7 @@ export const EBAY_CANNOT_ITEM = {
 };
 
 export const EBAY_CANNOT = {
-  "guns": "eBay does not sell firearms, so a search for one comes back as parts — latches, barrels, stocks. Use the GunBroker and GunWatcher buttons above: completed auctions there are the real comp.",
+  "guns": "eBay does not sell firearms, so a search for one comes back as parts. GunBroker completed auctions and GunWatcher sold prices are the real comp.",
   "rolling": "Nobody ships a quad, a side-by-side or a golf cart, so eBay only ever lists their parts. Price it off your own sales and what the dealers near you are asking."
 };
 
@@ -1006,7 +1006,24 @@ export function catForRef(ref) {
   return catById("tools");
 }
 
+/* The Firearms aisle also holds a safe, a reloader, a bayonet and a pellet
+   gun. Those are not firearms, and a GunBroker search for them is the wrong
+   page. */
+const NOT_A_FIREARM = /\b(gun safe|reloading press|bayonet|military knife|air rifle|pellet gun)\b/i;
+
+export function isFirearm(sel) {
+  if (!sel || sel.catId !== "guns") return false;
+  return !NOT_A_FIREARM.test(String(sel.name || ""));
+}
+
 export function ebayBlindReason(catId, itemId, name) {
+  if (isFirearm({ catId, name })) return EBAY_CANNOT.guns;
+  if (catId === "guns" && NOT_A_FIREARM.test(String(name || ""))) {
+    if (/\bgun safe\b/i.test(name || "")) {
+      return "A gun safe does not ship, so eBay lists shelves and lock parts rather than safes. Price it locally and off the shelf record.";
+    }
+    return "";
+  }
   if (EBAY_CANNOT[catId]) return EBAY_CANNOT[catId];
   if (itemId && EBAY_CANNOT_ITEM[itemId]) return EBAY_CANNOT_ITEM[itemId];
   const n = String(name || "");

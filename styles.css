@@ -248,6 +248,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 
 .goldWrap, .setupWrap { display: grid; gap: 10px; min-width: 0; }
 .pairRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 8px; }
+.gunPair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.gunPair .btn { width: 100%; margin-top: 0; text-decoration: none; color: var(--on-accent); }
 .pairRow .lbl { margin-top: 0; }
 .spotRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 10px; align-items: center; }
 .spotWin { border-radius: var(--r); padding: 10px 14px; }

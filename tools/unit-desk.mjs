@@ -4,9 +4,9 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { BUY_DEFAULT, BUY_ITEM, CATALOG } from "../js/catalog.js";
+import { BUY_DEFAULT, BUY_ITEM, CATALOG, ebayBlindReason } from "../js/catalog.js";
 import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck } from "../js/pricing.js";
-import { buildIndex, search, pickName, lookupQuery, norm } from "../js/search.js";
+import { buildIndex, search, pickName, lookupQuery, norm, isFirearm, gunBrokerUrl, gunWatcherUrl } from "../js/search.js";
 import { goldOffer, meltValue, toGrams } from "../js/gold.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -122,6 +122,47 @@ ok(/Fresh eBay comps/.test(sourceBanner(freshSel).title), "fresh banner names th
 ok(/21 recent sold listings/.test(sourceBanner(freshSel).title), "fresh banner uses the harvest count");
 ok(sourceBanner({ date: "", cond: "good" }).title === "Book estimate — not checked yet", "catalog rows say the book is unchecked");
 ok(sourceBanner({ date: "2026-09-19", lo: 300, hi: 400 }).title === "Old range — over 45d", "a September row is an old range");
+ok(/Click below to pull real eBay sold prices/.test(sourceBanner({ date: "2026-09-19", lo: 300, hi: 400 }).note),
+   "an old mixer still asks for eBay sold prices");
+
+const gunSel = {
+  catId: "guns", itemId: "g6", name: "Ruger 10/22",
+  lo: 215, hi: 300, date: "2026-09-19",
+  url: "https://gunwatcher.com/gun-value-sold-information/market-price?itemName=ruger+10%2F22+carbine",
+  note: "Walnut, older or stainless higher", cond: "good", complete: "complete", customResale: 0, model: ""
+};
+ok(isFirearm(gunSel), "a Ruger 10/22 is a firearm");
+ok(!isFirearm({ catId: "guns", name: "Gun safe" }), "a gun safe is not a firearm");
+ok(!isFirearm({ catId: "tools", name: "Stand mixer — KitchenAid class" }), "a mixer is not a firearm");
+ok(!!ebayBlindReason("guns", "g6", "Ruger 10/22"), "eBay is still blind on a firearm");
+const gunBan = sourceBanner(gunSel);
+ok(gunBan.title === "Old range — over 45d", "an old gun row is still an old range — " + gunBan.title);
+ok(!/eBay/i.test(gunBan.note), "a firearm banner never asks for eBay — " + gunBan.note);
+ok(/GunBroker/.test(gunBan.note) && /GunWatcher/.test(gunBan.note),
+   "a firearm banner points at GunBroker and GunWatcher — " + gunBan.note);
+ok(/Custom Resale/.test(gunBan.note), "a firearm banner says where to type the going price — " + gunBan.note);
+const gunModelBan = sourceBanner(Object.assign({}, gunSel, { model: "Takedown" }));
+ok(!/eBay/i.test(gunModelBan.note), "typing a gun model still does not ask for eBay — " + gunModelBan.note);
+const tvBan = sourceBanner({ catId: "elec", itemId: "e1", name: "Television", date: "", cond: "good" });
+ok(!/eBay sold prices/.test(tvBan.note), "a TV banner does not ask for eBay sold prices — " + tvBan.note);
+ok(/Custom Resale/.test(tvBan.note), "a TV banner says to type the resale — " + tvBan.note);
+const quadBan = sourceBanner({ catId: "rolling", itemId: "r1", name: "ATV / four wheeler", date: "", cond: "good" });
+ok(!/eBay sold prices/.test(quadBan.note), "a quad banner does not ask for eBay sold prices — " + quadBan.note);
+
+const gb = gunBrokerUrl(gunSel);
+ok(/gunbroker\.com\/All\/search\/completed\?Keywords=/.test(gb), "GunBroker opens completed auctions — " + gb);
+ok(/Ruger/.test(decodeURIComponent(gb)) && /10/.test(decodeURIComponent(gb)), "GunBroker searches the item name — " + gb);
+const gw = gunWatcherUrl(gunSel);
+ok(gw === gunSel.url, "GunWatcher uses the book page when no model is typed — " + gw);
+const gwModel = gunWatcherUrl(Object.assign({}, gunSel, { model: "Takedown" }));
+ok(/gunwatcher\.com/.test(gwModel), "GunWatcher still opens with a model typed — " + gwModel);
+ok(/Takedown/i.test(decodeURIComponent(gwModel.replace(/\+/g, " "))), "GunWatcher query includes the typed model — " + gwModel);
+ok(/1022/.test(decodeURIComponent(gwModel.replace(/\+/g, " "))) || /10(?:%2F|\/)22/i.test(gwModel),
+   "GunWatcher query still names the 10/22 — " + gwModel);
+ok(!/10(?:%2F|\/)22/i.test(gwModel) || /carbine|1022/i.test(gwModel),
+   "GunWatcher does not search a bare 10/22, which lands on Mark IV pistols — " + gwModel);
+const gbModel = gunBrokerUrl(Object.assign({}, gunSel, { model: "Takedown" }));
+ok(/Takedown/i.test(decodeURIComponent(gbModel)), "GunBroker query includes the typed model — " + gbModel);
 
 const recSel = Object.assign({}, freshSel, { catId: "hunt", liq: "fast" });
 const recQ = quote(recSel, rates);

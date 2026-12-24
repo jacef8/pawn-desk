@@ -5,7 +5,7 @@
 
 import {
   BUY_DEFAULT, BUY_ITEM, BUY_FLOOR_DEF, BUY_MULT_DEF, CATALOG_AT_GOOD,
-  COND, COMPLETE, LIQ_ADJ, PAWN_CAP, catById, catForRef, itemById
+  COND, COMPLETE, LIQ_ADJ, PAWN_CAP, catById, catForRef, itemById, ebayBlindReason, isFirearm
 } from "./catalog.js";
 
 export function money(n) {
@@ -54,25 +54,37 @@ export function compsNeedCheck(sel) {
   return freshness(sel).id !== "fresh";
 }
 
+function compsCue(sel) {
+  if (isFirearm(sel)) {
+    return "Check GunBroker or GunWatcher below. If the book looks off, type the going price into Custom Resale $.";
+  }
+  if (sel && ebayBlindReason(sel.catId, sel.itemId, sel.name)) {
+    return "eBay cannot price this one. Type what it resells for into Custom Resale $.";
+  }
+  return "Click below to pull real eBay sold prices.";
+}
+
 export function sourceBanner(sel, live) {
   const fr = freshness(sel);
   const n = (live && live.n) || (sel && sel.n) || soldCountFromNote(sel && sel.note);
   const lo = (live && live.lo) || (sel && sel.lo) || 0;
   const hi = (live && live.hi) || (sel && sel.hi) || 0;
   const range = lo && hi ? money(lo) + "–" + money(hi) : "";
+  const cue = compsCue(sel);
   if (compsNeedCheck(sel) && String(sel && sel.model || "").trim() && fr.id === "fresh") {
     return {
       kind: "need",
       title: "Model typed — not checked yet",
-      note: "Click below to pull real eBay sold prices."
+      note: cue
     };
   }
   if (fr.id === "fresh") {
     const when = sel && sel.date && !sel.live ? " · " + sel.date : "";
     const count = n ? n + " recent sold listings" : "recent sold listings";
+    const src = isFirearm(sel) ? "sold comps" : "eBay comps";
     return {
       kind: "fresh",
-      title: "✓ Fresh eBay comps — based on " + count + (range ? " (" + range + ")" : "") + when,
+      title: "✓ Fresh " + src + " — based on " + count + (range ? " (" + range + ")" : "") + when,
       note: ""
     };
   }
@@ -80,13 +92,13 @@ export function sourceBanner(sel, live) {
     return {
       kind: "need",
       title: "Old range — over 45d",
-      note: "Click below to pull real eBay sold prices."
+      note: cue
     };
   }
   return {
     kind: "need",
     title: "Book estimate — not checked yet",
-    note: "Click below to pull real eBay sold prices."
+    note: cue
   };
 }
 
@@ -103,9 +115,10 @@ export function offerReceipt(sel, q, mode, live) {
     const fr = freshness(sel);
     const range = money(sel.lo) + "–" + money(sel.hi);
     if (fr.id === "fresh") {
+      const sold = isFirearm(sel) ? "sold listings" : "eBay sold listings";
       line1 = n
-        ? "Based on " + n + " eBay sold listings (" + range + ") → " + resale + " resale"
-        : "Based on eBay sold listings (" + range + ") → " + resale + " resale";
+        ? "Based on " + n + " " + sold + " (" + range + ") → " + resale + " resale"
+        : "Based on " + sold + " (" + range + ") → " + resale + " resale";
     } else if (fr.id === "old") {
       line1 = "Based on an old range (" + range + ") → " + resale + " resale";
     } else {
