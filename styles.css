@@ -230,27 +230,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .math summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--ink); }
 .offerEmpty p { color: var(--ink-2); }
 
-.goldWrap, .setupWrap { display: grid; gap: 8px; }
+.goldWrap, .setupWrap { display: grid; gap: 12px; }
 .pairRow { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 .pairRow .lbl { margin-top: 0; }
-.spotRow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 12px; align-items: stretch; }
-.spotWin { border-radius: var(--r); padding: 12px 14px; }
-.spotWin .spotNums { font-family: Sora, sans-serif; font-size: 26px; font-weight: 800; letter-spacing: -.03em; }
-.spotWin .metBuy { margin-top: 6px; color: var(--ink-2); font-size: 14px; }
-.spotWin .metBuy b { color: var(--ink); }
-.karatCard .tap { min-height: 68px; padding: 8px; }
-.karatCard .tap span.meltG { color: var(--accent-ink); font-family: "JetBrains Mono", monospace; font-size: 12px; }
-.goldSplit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 14px; align-items: start; }
-.meltGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-@media (min-width: 861px) {
-  .meltGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .meltCard.buy { grid-column: 1 / -1; }
-}
-.meltCard { border-radius: 14px; padding: 12px; }
+.spotRow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; }
+.spotWin { border-radius: var(--r); padding: 10px 14px; }
+.spotWin .lbl { margin-bottom: 2px; }
+.spotWin .spotNums { font-family: Sora, sans-serif; font-size: 24px; font-weight: 800; letter-spacing: -.03em; }
+.spotMeta { margin: -4px 2px 0; }
+.karatCard .tap { min-height: 56px; padding: 8px 10px; }
+.karatCard .tap span.meltG { color: var(--accent-ink); font-family: "JetBrains Mono", monospace; font-size: 13px; }
+.tapGrid.silverTwo { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 420px; }
+.goldSplit { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 12px; align-items: stretch; }
+.meltCard { border-radius: 14px; padding: 14px 16px; }
 .meltCard .l { color: var(--ink-3); font-size: 13px; font-weight: 600; }
 .meltCard .v { font-family: Sora, sans-serif; font-size: 24px; font-weight: 800; margin-top: 4px; }
-.meltCard.buy { grid-column: 1 / -1; }
-.meltCard.buy .v { font-size: 40px; }
+.meltCard.buy .v { font-size: 42px; margin: 6px 0 4px; }
+.goldSum { margin: 0 0 10px; color: var(--ink-2); font-size: 14px; }
 .goldOffer { position: static; }
 
 .logList { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -296,7 +292,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
     padding: 10px 14px; margin-bottom: 4px; box-shadow: var(--raise);
   }
   .phoneOffer b { font-family: Sora, sans-serif; font-size: 28px; }
-  .spotRow, .goldSplit, .meltGrid { grid-template-columns: 1fr; }
+  .spotRow, .goldSplit { grid-template-columns: 1fr; }
+  .tapGrid.silverTwo { max-width: none; }
   .rateRow { grid-template-columns: 1fr 1fr; }
   .rateRow span { grid-column: 1 / -1; }
   .logRow { grid-template-columns: 1fr auto; }

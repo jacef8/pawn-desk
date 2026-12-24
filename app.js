@@ -12639,7 +12639,7 @@ function say(msg,kind){
       String(msg||"").length>54?4600:3000);
   }catch(e){}
 }
-const APP_BUILD="1224.0445";
+const APP_BUILD="1224.0450";
 let BUILD=APP_BUILD;
 async function readBuild(){
   try{

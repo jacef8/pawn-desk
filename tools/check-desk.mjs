@@ -129,13 +129,37 @@ console.log("\n  gold and deal log");
   await page.fill("#weight", "10");
   await page.waitForTimeout(400);
   ok(await page.locator(".spotWin").count() === 2, "gold and silver each have a spot window");
-  ok(await page.locator(".meltCard").count() >= 4, "melt breakdown cards are on the gold screen");
-  ok(/per gram/i.test(await page.locator(".goldWrap").innerText()), "gold screen shows per-gram melt");
+  const goldText = await page.locator(".goldWrap").innerText();
+  ok(!/Buying 72% of melt/.test(goldText), "spot cards no longer repeat the buy percent");
+  const spotMeta = await page.locator(".spotMeta").innerText();
+  ok(/Live spot · updated \d{1,2}:\d{2} [AP]M/.test(spotMeta),
+     "spot time is local, not a raw ISO stamp — " + spotMeta);
+  ok(!/gold-api\.com/.test(goldText) && !/T\d{2}:\d{2}:\d{2}/.test(goldText), "raw feed stamp is gone");
+  const karatBits = await page.locator('[data-karat="14K"]').innerText();
+  ok(/^14K\b/.test(karatBits.trim()) && /\/g buy/.test(karatBits) && !/\bGold\b/.test(karatBits),
+     "a karat tile is just the stamp and the buy rate — " + karatBits.replace(/\n/g, " "));
+  ok(await page.locator(".meltCard").count() === 1, "the four clipped melt boxes are gone");
+  const summary = await page.locator("#goldSummary").innerText();
+  ok(/Full melt \$/.test(summary) && /\/g/.test(summary) && /\/dwt/.test(summary),
+     "one quiet melt line sits under the offer — " + summary);
   await page.evaluate(() => window.scrollTo(0, 0));
   const goldOffer = await page.locator("#goldOffer").innerText();
   ok(/\$\d+/.test(goldOffer), "gold buy offer is on the page — " + goldOffer);
-  const goldBox = await page.locator("#goldOffer").boundingBox();
-  ok(goldBox && goldBox.y + goldBox.height <= 800, "gold buy offer sits inside the 800px desk window — y=" + (goldBox && Math.round(goldBox.y)));
+  const fit = await page.evaluate(() => {
+    const wrap = document.querySelector(".goldWrap");
+    const last = document.querySelector("#logGold");
+    const wr = wrap.getBoundingClientRect();
+    const lr = last.getBoundingClientRect();
+    return {
+      scrollH: document.documentElement.scrollHeight,
+      inner: window.innerHeight,
+      wrapBottom: Math.round(wr.bottom),
+      logBottom: Math.round(lr.bottom),
+      overflow: document.documentElement.scrollHeight > window.innerHeight + 1
+    };
+  });
+  ok(!fit.overflow && fit.logBottom <= 800 && fit.wrapBottom <= 800,
+     "the whole Gold tab fits in 1280×800 — " + JSON.stringify(fit));
   await page.screenshot({ path: ART + "/desk-gold.png", fullPage: false });
   await page.click("#logGold");
   await page.click('[data-tab="log"]');
