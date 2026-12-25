@@ -10253,7 +10253,7 @@ function omniRowHTML(r,i){
   if(r.kind==="mp"){
     const age=daysOld(r.mp[6]), old=age>MP_STALE_DAYS;
     const stamp=old?`old · ${fmtDay(r.mp[6])} · ${age}d`:`fresh · ${fmtDay(r.mp[6])}`;
-    return `<button type="button" class="omniRow${hl}" data-omni="${i}" role="option"><span class="ot"><span class="on1">${esc(r.mp[2])}</span><span class="on2">${esc(r.name)} &middot; ${esc(stamp)}</span></span><span class="ov">${money(r.mp[3])}&ndash;${money(r.mp[4])}<small>${old?"old range":"resale"}</small></span></button>`;
+    return `<button type="button" class="omniRow${hl}" data-omni="${i}" role="option"><span class="ot"><span class="on1">${esc(r.mp[2])}</span><span class="on2">${esc(r.name)} &middot; ${esc(stamp)}</span></span><span class="ov">${money(r.mp[3])}&ndash;${money(r.mp[4])}<small>${old?"needs check":"resale"}</small></span></button>`;
   }
   if(r.kind==="metal")return `<button type="button" class="omniRow${hl}" data-omni="${i}" role="option"><span class="ot"><span class="on1">Gold &amp; silver &mdash; price it by weight</span><span class="on2">${r.metal==="silver"?"Sterling .925":esc(r.karat||"Gold")} &middot; opens the scale-and-spot page</span></span><span class="ov">&rsaquo;</span></button>`;
   if(r.kind==="sold")return `<a class="omniRow sold${hl}" data-omni="${i}" role="option" href="${esc(r.url)}" target="_blank" rel="opener" referrerpolicy="no-referrer"><span class="ot"><span class="on1">Check sold prices for &ldquo;${esc(r.q)}&rdquo;</span><span class="on2">${r.guns?"GunBroker &mdash; tick Completed":"WatchCount &mdash; eBay sold"} &middot; opens a new tab</span></span><span class="ov">&#8599;</span></a>`;

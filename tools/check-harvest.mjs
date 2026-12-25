@@ -120,6 +120,11 @@ console.log("\n  sold prices come from the service, and stop it paying for a sea
   ok(!!row && /^\d{4}-\d{2}-\d{2}$/.test(row.date || ""), `  the row keeps the day it was saved — ${row && row.date}`);
   ok(!!row && /ebay\.com/.test(row.src || ""), `  the row keeps the eBay sold page — ${row && row.src}`);
   ok(!!row && /^[hml]$/.test(row.conf || ""), `  the row keeps h/m/l so Price can name the basis — ${row && row.conf}`);
+  const { pillLabel } = await import("../js/pricing.js");
+  const harvested = row ? { date: row.date, conf: row.conf, url: row.src, n: row.n, lo: row.lo, hi: row.hi } : null;
+  const harvestedPill = harvested ? pillLabel(harvested) : "";
+  ok(!!harvestedPill && /comps$/.test(harvestedPill) && !/Old range/i.test(harvestedPill),
+     `  a harvested row pills as dated comps — ${harvestedPill}`);
 }
 
 console.log("\n  an asking price is not a sale, and search is not the fallback");

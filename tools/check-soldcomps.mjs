@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { soldCompsFetch, soldCompsReady } from "../server/soldcomps.js";
 import { soldTitleNoise, fitOf, modelCodes } from "../server/ebay.js";
-import { soldCountFromNote, bookBasis, sourceBanner } from "../js/pricing.js";
+import { soldCountFromNote, bookBasis, sourceBanner, pillLabel } from "../js/pricing.js";
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok    " + m); } else { fail++; console.log("  FAIL  " + m); } };
@@ -255,6 +255,10 @@ console.log("\nsold comps: the book rows Price has to name\n");
   ok(bookBasis(sel) === "eBay sold comps" || bookBasis(sel) === "Saved market range" || /eBay/.test(bookBasis(sel)),
      "Price can name the Dec 23 basis — " + bookBasis(sel));
   ok(/Dec 23, 2026/.test(sourceBanner(sel).title), "Price can name the Dec 23 date — " + sourceBanner(sel).title);
+  ok(pillLabel(sel, null, "2026-12-24") === "Dec 23 comps",
+     "a Dec 23 harvest row pills as Dec 23 comps — " + pillLabel(sel, null, "2026-12-24"));
+  ok(!/Old range/i.test(pillLabel(sel, null, "2026-12-24") + sourceBanner(sel).title),
+     "a harvest row never pills or banners Old range");
 }
 
 console.log(`\n  ${pass} passed, ${fail} failed\n`);

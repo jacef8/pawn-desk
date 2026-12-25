@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUY_DEFAULT, BUY_ITEM, CATALOG, ebayBlindReason } from "../js/catalog.js";
-import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck, bookBasis, fmtDay, sourceName } from "../js/pricing.js";
+import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck, bookBasis, fmtDay, fmtShortDay, sourceName, pillLabel } from "../js/pricing.js";
 import { buildIndex, search, pickName, lookupQuery, norm, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind } from "../js/search.js";
 import { goldOffer, meltValue, toGrams } from "../js/gold.js";
 
@@ -106,9 +106,28 @@ const customRate = quote(mixer, Object.assign({}, rates, { buys: { tools: 20 } }
 ok(customRate.buy <= qGood.buy, "a lower custom buy rate cannot raise the offer");
 
 ok(freshness({ date: "2026-12-20" }, "2026-12-24").id === "fresh", "a 4-day-old row is fresh");
-ok(freshness({ date: "2026-09-19" }, "2026-12-24").id === "old", "a September row is an old range");
+ok(freshness({ date: "2026-09-19" }, "2026-12-24").id === "old", "a September row is past 45 days");
 ok(freshness({ live: true, date: "2026-01-01" }, "2026-12-24").id === "fresh", "a live lookup is fresh");
 ok(freshness(null).id === "estimate", "no row is a book estimate");
+ok(freshness({ date: "2026-09-19" }, "2026-12-24").label !== "Old range", "freshness no longer labels a stale row Old range");
+ok(fmtShortDay("2026-09-19") === "Sep 19", "short dates print as Sep 19");
+ok(pillLabel({ date: "2026-09-19" }, null, "2026-12-24") === "Sep 19 · needs check",
+   "a stale saved row pills the date and asks for a check — " + pillLabel({ date: "2026-09-19" }, null, "2026-12-24"));
+ok(pillLabel({ date: "2026-12-23" }, null, "2026-12-24") === "Dec 23 comps",
+   "a fresh saved row pills the date and comps — " + pillLabel({ date: "2026-12-23" }, null, "2026-12-24"));
+ok(pillLabel({ live: true, date: "2026-12-25", n: 55 }, { n: 55 }, "2026-12-25") === "Live comps",
+   "live comps pill as Live comps");
+ok(pillLabel({ date: "2026-09-19", customResale: 325 }, null, "2026-12-24") === "Custom price",
+   "a typed resale pills as Custom price");
+ok(pillLabel({ date: "" }, null, "2026-12-24") === "Category est.",
+   "a catalog fallback pills as Category est.");
+ok(pillLabel({ date: "2026-12-23", model: "VX-3HD" }, null, "2026-12-24") === "Check model",
+   "a typed model on a fresh row still pills Check model");
+{
+  const uiSrc = readFileSync(join(ROOT, "js/ui.js"), "utf8");
+  const priceSrc = readFileSync(join(ROOT, "js/pricing.js"), "utf8");
+  ok(!/Old range/.test(uiSrc + priceSrc), "Price screen source has no Old range label");
+}
 ok(soldCountFromNote("21 eBay sales in the last 90 days") === 21, "harvest notes carry the sold count");
 ok(soldCountFromNote("Super Mag or extra barrels add") === 0, "a plain note is not a sold count");
 

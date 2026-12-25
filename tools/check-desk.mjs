@@ -64,6 +64,9 @@ console.log("\n  desktop price screen");
   const estimateBanner = await page.locator("#srcBanner").innerText();
   ok(/General category estimate/.test(estimateBanner) && /Click below to pull real eBay sold prices/.test(estimateBanner),
      "a catalog mixer is marked as a general category estimate — " + estimateBanner);
+  const estimatePill = await page.locator("#freshPill").innerText();
+  ok(estimatePill === "Category est.", "a catalog mixer pills as Category est. — " + estimatePill);
+  ok(!/Old range/i.test(await page.locator(".itemCard").innerText()), "a catalog card does not say Old range");
   ok(await page.locator("#liveBtn").innerText() === "Check Live eBay Comps", "the live check is the loud button on an estimate");
   const receipt = await page.locator("#offerReceipt").innerText();
   ok(/general category estimate|custom resale|eBay sold/.test(receipt), "the offer card says where the number came from — " + receipt);
@@ -90,6 +93,9 @@ console.log("\n  desktop fresh comps");
   const banner = await page.locator("#srcBanner").innerText();
   ok(/eBay sold comps/.test(banner) && /Dec 23, 2026/.test(banner), "a harvest row names eBay sold comps and the date — " + banner);
   ok(!/starter/i.test(banner), "a harvest banner does not say starter — " + banner);
+  const freshPill = await page.locator("#freshPill").innerText();
+  ok(freshPill === "Dec 23 comps", "a harvest row pills as Dec 23 comps — " + freshPill);
+  ok(!/Old range/i.test(await page.locator("body").innerText()), "the fresh Price screen does not say Old range");
   ok(await page.locator("#liveBtn").innerText() === "Re-check eBay comps", "fresh comps mute the lookup button");
   ok(!/Already fresh/.test(await page.locator(".itemCard").innerText()), "fresh comps do not repeat a second already-fresh sentence");
   const receipt = await page.locator("#offerReceipt").innerText();
@@ -101,6 +107,37 @@ console.log("\n  desktop fresh comps");
   await page.waitForTimeout(200);
   ok(await page.locator("#liveBtn").innerText() === "Check Live eBay Comps", "typing a model makes the live check loud again");
   ok(errs.length === 0, "no errors on the fresh comps screen — " + (errs[0] || "none"));
+  await page.close();
+}
+
+console.log("\n  Browning A5 stale pill");
+{
+  const { page, errs } = await open({ width: 1280, height: 800 });
+  await page.fill("#q", "Browning A5");
+  await page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await page.locator("[data-pick]").first().click();
+  await page.click('[data-cond="good"]');
+  await page.click('[data-comp="complete"]');
+  const name = await page.locator("#pickedName").innerText();
+  ok(/Browning A5/.test(name), "Browning A5 is the picked item — " + name);
+  const pill = await page.locator("#freshPill").innerText();
+  ok(pill === "Sep 19 · needs check", "Browning A5 pills Sep 19 · needs check — " + pill);
+  ok(!/Old range/i.test(await page.locator("body").innerText()), "Browning A5 does not say Old range");
+  const pillFit = await page.evaluate(() => {
+    const el = document.querySelector("#freshPill");
+    const nameEl = document.querySelector("#pickedName");
+    if (!el || !nameEl) return { ok: false, why: "missing pill or name" };
+    const r = el.getBoundingClientRect();
+    const n = nameEl.getBoundingClientRect();
+    return {
+      ok: r.right <= window.innerWidth + 1 && r.left >= 0 && r.height <= 36 && n.right <= r.left + 1,
+      why: Math.round(r.left) + "-" + Math.round(r.right) + " h" + Math.round(r.height) + " nameRight " + Math.round(n.right)
+    };
+  });
+  ok(pillFit.ok, "Browning A5 pill stays on one line beside the name — " + pillFit.why);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: ART + "/desk-price-browning-a5.png", fullPage: false });
+  ok(errs.length === 0, "no errors on the Browning A5 screen — " + (errs[0] || "none"));
   await page.close();
 }
 
@@ -118,6 +155,9 @@ console.log("\n  firearm comps");
   const banner = await page.locator("#srcBanner").innerText();
   ok(/GunWatcher range/.test(banner) && /Sep 19, 2026/.test(banner) && /over 45d old/.test(banner),
      "the firearm banner names the GunWatcher range and the save date — " + banner);
+  const gunPill = await page.locator("#freshPill").innerText();
+  ok(gunPill === "Sep 19 · needs check", "an old gun row pills the save date and asks for a check — " + gunPill);
+  ok(!/Old range/i.test(await page.locator("body").innerText()), "the firearm Price screen does not say Old range");
   ok(!/starter/i.test(banner), "the firearm banner does not say starter — " + banner);
   ok(!/Click below to pull real eBay sold prices/.test(banner),
      "the firearm banner does not tell the clerk to pull eBay sold prices — " + banner);

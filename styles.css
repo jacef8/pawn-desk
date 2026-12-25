@@ -162,6 +162,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .card, .offerCard { border-radius: var(--r); padding: 10px 12px; min-width: 0; }
 .card.quiet { color: var(--ink-2); }
 .itemTop { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; min-width: 0; }
+.itemTop > div { min-width: 0; }
 .itemName { font-family: Sora, sans-serif; font-size: 22px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
 .resaleLine { margin-top: 10px; font-size: 16px; }
 .resaleLine b { font-family: "JetBrains Mono", monospace; }
@@ -169,6 +170,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .pill {
   display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px;
   border-radius: 999px; background: var(--well); color: var(--ink-2); font-size: 13px; font-weight: 600;
+  white-space: nowrap; flex: 0 0 auto;
 }
 .pill.fresh { color: var(--good); background: rgba(63, 214, 155, .12); }
 .pill.old, .pill.estimate, .pill.need { color: var(--warn-ink); background: var(--warn-wash); }

@@ -213,6 +213,11 @@ for (const [w, h] of [[1280, 720], [1280, 800], [390, 844]]) {
   });
   ok(gun.missing.length === 0, `${w}x${h} gun buttons stay in the window — ${gun.missing.join(", ") || "all visible"}`);
   ok(gun.side <= 1, `${w}x${h} firearm Price has no side-scroll — extra ${gun.side}px`);
+  const gunPill = await page.locator("#freshPill").innerText();
+  ok(gunPill === "Sep 19 · needs check", `${w}x${h} firearm pill is Sep 19 · needs check — ${gunPill}`);
+  const pillBox = await page.locator("#freshPill").boundingBox();
+  ok(pillBox && pillBox.height <= 36 && pillBox.x + pillBox.width <= w + 1,
+     `${w}x${h} firearm pill stays on one line inside the window`);
   if (w >= 1280) {
     const fit = await page.evaluate(() => {
       const need = ["#q", "#trueGunValueBtn", "#gunBrokerBtn", "#gunWatcherBtn", '[data-cond="good"]', "#suggested", "#logDeal"];
@@ -264,6 +269,9 @@ console.log("\n  offer card is the quote, not a second worksheet");
   const banner = await page.locator("#srcBanner").innerText();
   ok(/Live eBay sold comps/.test(banner) && /55 recent sales/.test(banner) && /\$150–\$229/.test(banner),
      "live banner names the sold comps, count and range — " + banner);
+  const livePill = await page.locator("#freshPill").innerText();
+  ok(livePill === "Live comps", "live comps pill as Live comps — " + livePill);
+  ok(!/Old range/i.test(item), "live item card does not say Old range");
   const receipt = await page.locator("#offerReceipt").innerText();
   ok(/55 live eBay sold listings/.test(receipt) && /\$180/.test(receipt), "receipt still names the comps and the resale — " + receipt);
   ok(/Good/.test(receipt) && /Complete/.test(receipt), "receipt still names condition — " + receipt);
