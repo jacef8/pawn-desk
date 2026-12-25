@@ -7,13 +7,13 @@ import {
   money, quote, capWhy, pawnLadder, selectionFromHit,
   sourceBanner, offerReceipt, compsNeedCheck, pillLabel, pillKind
 } from "./pricing.js";
-import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl } from "./search.js";
+import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind, gunLookupQuery } from "./search.js";
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
 import {
   loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
   exportBackup, importBackup, dealsCsv
 } from "./storage.js";
-import { ping, fetchSold, fetchMetals } from "./api.js";
+import { ping, fetchSold, fetchMetals, fetchGunComps } from "./api.js";
 import { ebayBlindReason } from "./catalog.js";
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +29,8 @@ export const state = {
   lookupBusy: false,
   lookupMsg: "",
   live: null,
+  limits: null,
+  gunSeq: 0,
   index: [],
   prices: { rows: [] },
   rates: loadRates(),
@@ -172,6 +174,8 @@ function itemCardHTML(sel) {
       <a class="btn accent" id="gunWatcherBtn" href="${esc(gunWatcherUrl(sel))}" target="_blank" rel="noopener noreferrer">GunWatcher</a>
     </div>
     <p class="hint">TrueGunValue is the used sold average. GunBroker is completed auctions. GunWatcher is sold prices.</p>` : "";
+  const modelLbl = guns ? "Caliber / Variant" : "Model / Variant";
+  const modelPh = guns ? "e.g. 12 ga, 20 ga, 9mm, stainless" : "e.g. Artisan 5 qt";
   const blindNote = !guns && blind ? `<p class="hint warn">${esc(blind)}</p>` : "";
   return `<div class="itemCard" style="margin-top:10px">
     <div class="itemTop">
@@ -188,8 +192,8 @@ function itemCardHTML(sel) {
     </div>
     <div class="pairRow">
       <div>
-        <label class="lbl" for="model">Model / Variant <span class="opt">optional</span></label>
-        <input id="model" class="num" value="${esc(sel.model || "")}" placeholder="e.g. Artisan 5 qt">
+        <label class="lbl" for="model">${modelLbl} <span class="opt">optional</span></label>
+        <input id="model" class="num" value="${esc(sel.model || "")}" placeholder="${esc(modelPh)}">
       </div>
       <div>
         <label class="lbl" for="customResale">Custom Resale $ <span class="opt">optional</span></label>
@@ -213,6 +217,22 @@ function lookupNoteText() {
   const msg = String(state.lookupMsg || "");
   if (!msg || msg === "Sold prices landed.") return "";
   return msg;
+}
+
+function gunCompsHTML(sel) {
+  const live = state.live;
+  if (live && live.source === "truegunvalue") {
+    const sales = (live.recentSales || []).filter((s) => !s.condition || /^used$/i.test(s.condition)).slice(0, 8);
+    const rows = sales.map((s) => {
+      const bits = [money(s.price), s.soldDate, s.caliber, s.title].filter(Boolean);
+      return `<p class="gunSale">${esc(bits.join(" · "))}</p>`;
+    }).join("");
+    const avg = live.usedAvg ? " Used avg " + money(Math.round(live.usedAvg)) + "." : "";
+    return `<p>Live TrueGunValue.${avg}${live.soldCount ? " " + live.soldCount + " sold." : ""}</p>${rows || "<p>No recent used sales on that page.</p>"}`;
+  }
+  if (state.live) return `<p>Live lookup: ${state.live.n} prices, median ${money(state.live.mid)}, basis ${esc(state.live.basis)}.</p>`;
+  if (isFirearm(sel) && state.lookupBusy) return `<p>Checking TrueGunValue...</p>`;
+  return `<p>No live lookup on this item yet.</p>`;
 }
 
 function condHTML(sel) {
@@ -275,7 +295,7 @@ function offerHTML(sel, q) {
       <p>Pawn charge ${q.pawnPct}% per 30 days, ${money(q.charge)} (never under $5, never over the 25% ceiling).</p>
       ${ladder.map((r) => `<p>${esc(r.k)}: ${money(r.due)}</p>`).join("")}
       ${sel.url ? `<p><a href="${esc(sel.url)}" target="_blank" rel="noopener">Open the comps page</a></p>` : ""}
-      ${state.live ? `<p>Live lookup: ${state.live.n} prices, median ${money(state.live.mid)}, basis ${esc(state.live.basis)}.</p>` : `<p>No live lookup on this item yet.</p>`}
+      ${gunCompsHTML(sel)}
     </details>`;
 }
 
@@ -486,6 +506,13 @@ function wire() {
       render();
       const n = $("model");
       if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
+      if (isFirearm(state.sel)) scheduleGunLookup();
+    };
+    model.onkeydown = (e) => {
+      if (e.key === "Enter" && state.sel && isFirearm(state.sel)) {
+        e.preventDefault();
+        runGunLookup();
+      }
     };
   }
   const custom = $("customResale");
@@ -613,6 +640,7 @@ function pick(hit) {
   state.ticket = "";
   state.logMoreOpen = false;
   render();
+  if (isFirearm(state.sel)) runGunLookup();
 }
 
 function clearSel() {
@@ -621,6 +649,7 @@ function clearSel() {
   state.hits = [];
   state.live = null;
   state.lookupMsg = "";
+  state.gunSeq++;
   state.actual = "";
   state.ticket = "";
   state.logMoreOpen = false;
@@ -718,6 +747,60 @@ function download(name, text, type) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+let gunTimer = 0;
+function scheduleGunLookup() {
+  clearTimeout(gunTimer);
+  gunTimer = setTimeout(() => runGunLookup(), 600);
+}
+
+async function ensureLimits() {
+  if (state.limits) return state.limits;
+  const got = await ping();
+  if (got && got.limits) state.limits = got.limits;
+  return state.limits;
+}
+
+async function runGunLookup() {
+  const sel = state.sel;
+  if (!sel || !isFirearm(sel)) return;
+  const limits = await ensureLimits();
+  if (!limits || !limits.gunComps) return;
+  const seq = ++state.gunSeq;
+  state.lookupBusy = true;
+  state.lookupMsg = "Checking TrueGunValue...";
+  render();
+  try {
+    const live = await fetchGunComps(gunLookupQuery(sel), trueGunValueKind(sel), sel.model || "");
+    if (seq !== state.gunSeq) return;
+    state.live = live;
+    const price = Number(live.suggested) || Number(live.usedAvg) || 0;
+    if (price > 0 && !(Number(state.sel.customResale) > 0)) {
+      state.sel.liveMid = price;
+      state.sel.live = true;
+      state.sel.n = live.filterMatched >= 2 ? live.filterMatched : (live.soldCount || 0);
+      state.sel.date = new Date().toISOString().slice(0, 10);
+      if (live.filteredRange && live.filterMatched >= 2) {
+        state.sel.lo = live.filteredRange.lo;
+        state.sel.hi = live.filteredRange.hi;
+      }
+    }
+    state.lookupMsg = "";
+  } catch (e) {
+    if (seq !== state.gunSeq) return;
+    state.live = null;
+    state.lookupMsg = "";
+  }
+  if (seq !== state.gunSeq) return;
+  state.lookupBusy = false;
+  render();
+}
+
+export async function bootLimits() {
+  if (!loadServer().url) return;
+  const got = await ping();
+  if (got && got.limits) state.limits = got.limits;
 }
 
 export async function bootMetals() {

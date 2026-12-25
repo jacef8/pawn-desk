@@ -16,6 +16,8 @@
  *                        answer its account-deletion challenge
  *   EBAY_DELETION_URL  — optional; the /ebay/deletion address EXACTLY as it
  *                        is typed into eBay's portal, because it is hashed
+ *   FIRECRAWL_API_KEY  — optional; enables /gun-comps, the live TrueGunValue
+ *                        firearm lookup. The key is never logged or returned.
  */
 
 import { createHash } from "node:crypto";
@@ -69,6 +71,7 @@ function spendToday(add) {
 import { syncMerge } from "./store.js";
 import { ebayComps, ebayReady } from "./ebay.js";
 import { gunProbe, gunReady, egressIPs } from "./gunbroker.js";
+import { gunCompsLookup, gunCompsReady } from "./truegunvalue.js";
 const DEFAULT_ORIGIN = "https://jacef8.github.io";
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -188,12 +191,37 @@ export async function handle({ path, method, token, body, env, signal, query }) 
     return reply(200, { ok: true, probe: await gunProbe(env, (query && query.q) || "") });
   }
 
+  /* Live TrueGunValue used averages for a named firearm. Token-gated, same
+     as /ebay. Repeat lookups of the same page are served from memory for
+     six hours so a caliber change does not spend another Firecrawl credit. */
+  if (path === "/gun-comps") {
+    if (method !== "GET") return fail("not_found", 404);
+    if (env.PAWN_TOKEN && token !== env.PAWN_TOKEN) return fail("bad_token", 403);
+    try {
+      const out = await gunCompsLookup({
+        q: query && query.q,
+        category: query && query.category,
+        variant: query && query.variant,
+        env
+      });
+      if (out.ok) {
+        const { status, ...body } = out;
+        return reply(200, body);
+      }
+      return reply(out.status || 502, { ok: false, code: out.code || "gun_comps_error" });
+    } catch (e) {
+      return fail("gun_comps_error", 502);
+    }
+  }
+
   if (path === "/limits" || path === "/") {
     /* Which model is live, said out loud. Comparing two of them is useless
        if you cannot tell from outside which one answered. */
     return reply(200, { ok: true, images: { mediaTypes: OK_TYPES, maxCount: MAX_IMAGES, maxBytes: MAX_IMAGE_BYTES },
                         ebay: ebayReady(env),
                         gunbroker: gunReady(env),
+                        gunComps: gunCompsReady(env).gunComps,
+                        gunSource: gunCompsReady(env).gunSource,
                         /* IS THE PICTURE READER GOING TO WORK AT ALL?
                             Asked from the counter - "What do I need to do to
                             get picture analysis ability turned back on" - and

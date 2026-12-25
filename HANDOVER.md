@@ -51,6 +51,7 @@ table. The short version of what has to exist on a new deployment:
 | `PAWN_TOKEN` | you invent it; the desk sends it back on every call |
 | `ALLOW_ORIGIN` | `https://jacef8.github.io` |
 | `SOLDCOMPS_KEY` | sold-comps.com → dashboard → API keys |
+| `FIRECRAWL_API_KEY` | firecrawl.dev → API keys; live TrueGunValue gun prices |
 | `EBAY_CLIENT_ID` / `EBAY_CLIENT_SECRET` | developer.ebay.com, production keyset |
 | `EBAY_VERIFY_TOKEN` / `EBAY_DELETION_URL` | needed to get the keyset switched on |
 | `DAILY_USD_CAP` | optional, default 10 |

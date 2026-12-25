@@ -256,8 +256,31 @@ export function trueGunValueSlug(q) {
     .replace(/%2F/g, "-");
 }
 
+/* A typed caliber is a filter, not a different TrueGunValue page.
+   Browning-A5-12-ga is not a record. Takedown still is. */
+export function isCaliberLike(raw) {
+  const s = String(raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (!s) return false;
+  if (/^\d+\s*(?:ga|g|gauge)$/.test(s)) return true;
+  if (/^\d+\s*mm$/.test(s) || /^\d+mm$/.test(s)) return true;
+  if (/^(?:\.?\d+\s*)?(?:lr|acp)$/.test(s) || /^\.?\d+\s*lr$/.test(s)) return true;
+  if (/sweet\s*(?:sixteen|16)/.test(s) || s === "stainless") return true;
+  if (/^\.?\d{2,3}(?:\s*(?:acp|win|wsm|special|magnum|blackout|creedmoor))?$/.test(s)) return true;
+  if (/^\.\d+/.test(s)) return true;
+  return false;
+}
+
+export function gunLookupQuery(sel) {
+  const name = String(sel && sel.name || "").trim();
+  const model = String(sel && sel.model || "").trim();
+  if (model && !isCaliberLike(model) && name.toLowerCase().indexOf(model.toLowerCase()) < 0) {
+    return name + " " + model;
+  }
+  return name;
+}
+
 export function trueGunValueUrl(sel) {
-  const q = gunSearchQuery(sel);
+  const q = isFirearm(sel) ? gunLookupQuery(sel) : gunSearchQuery(sel);
   const kind = trueGunValueKind(sel);
   return "https://truegunvalue.com/" + kind + "/" + trueGunValueSlug(q)
     + "/price-historical-value";

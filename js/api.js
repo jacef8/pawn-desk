@@ -35,6 +35,27 @@ export async function ping() {
   }
 }
 
+export async function fetchGunComps(q, category, variant) {
+  const u = base();
+  if (!u) throw Object.assign(new Error("no_server"), { code: "no_server" });
+  const params = new URLSearchParams();
+  params.set("q", String(q || "").slice(0, 120));
+  if (category) params.set("category", String(category));
+  if (variant) params.set("variant", String(variant).slice(0, 40));
+  const r = await fetch(u + "/gun-comps?" + params.toString(), {
+    headers: token() ? { "x-pawn-token": token() } : {},
+    signal: AbortSignal.timeout(45000)
+  });
+  const j = await readJson(r);
+  if (!r.ok || !j || j.ok === false) {
+    const err = new Error((j && j.code) || "lookup_failed");
+    err.code = (j && j.code) || "lookup_failed";
+    err.body = j;
+    throw err;
+  }
+  return j;
+}
+
 export async function fetchSold(q, kind) {
   const u = base();
   if (!u) throw Object.assign(new Error("no_server"), { code: "no_server" });

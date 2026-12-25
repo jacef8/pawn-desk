@@ -245,6 +245,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .btn.tiny { min-height: 36px; font-size: 13px; }
 .btn:disabled { opacity: .45; cursor: default; }
 .math { margin-top: 14px; color: var(--ink-2); font-size: 14px; }
+.gunSale { margin: 4px 0; }
 .math summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--ink); }
 .offerEmpty p { color: var(--ink-2); }
 

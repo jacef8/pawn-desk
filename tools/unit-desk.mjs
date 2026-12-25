@@ -5,8 +5,8 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUY_DEFAULT, BUY_ITEM, CATALOG, ebayBlindReason } from "../js/catalog.js";
-import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck, bookBasis, fmtDay, fmtShortDay, sourceName, pillLabel } from "../js/pricing.js";
-import { buildIndex, search, pickName, lookupQuery, norm, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind } from "../js/search.js";
+import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck, bookBasis, fmtDay, fmtShortDay, sourceName, pillLabel, gunLiveTitle } from "../js/pricing.js";
+import { buildIndex, search, pickName, lookupQuery, norm, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind, gunLookupQuery, isCaliberLike } from "../js/search.js";
 import { goldOffer, meltValue, toGrams } from "../js/gold.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -117,6 +117,16 @@ ok(pillLabel({ date: "2026-12-23" }, null, "2026-12-24") === "Dec 23 comps",
    "a fresh saved row pills the date and comps — " + pillLabel({ date: "2026-12-23" }, null, "2026-12-24"));
 ok(pillLabel({ live: true, date: "2026-12-25", n: 55 }, { n: 55 }, "2026-12-25") === "Live comps",
    "live comps pill as Live comps");
+ok(pillLabel({ live: true, date: "2026-12-25" }, { source: "truegunvalue", usedAvg: 1081.98 }, "2026-12-25") === "Live TrueGunValue",
+   "a live TrueGunValue lookup pills as Live TrueGunValue");
+ok(gunLiveTitle({ usedAvg: 1081.98, soldCount: 2389, filterMatched: 0 }) === "Live TrueGunValue · $1,081.98 used avg (2,389 sold)",
+   "the live banner names the used avg and the sold count — " + gunLiveTitle({ usedAvg: 1081.98, soldCount: 2389, filterMatched: 0 }));
+ok(gunLiveTitle({ usedAvg: 1081.98, soldCount: 2389, filterMatched: 4, filteredMedian: 1115, variantNorm: "12 gauge" })
+   === "Live TrueGunValue · 12 GAUGE · 4 recent sales",
+   "a caliber filter names the gauge and the matching sales");
+ok(sourceBanner({ catId: "guns", name: "Browning A5", customResale: 0 }, { source: "truegunvalue", usedAvg: 1081.98, soldCount: 2389, filterMatched: 0 }).title
+   === "Live TrueGunValue · $1,081.98 used avg (2,389 sold)",
+   "the firearm banner uses the live TrueGunValue title");
 ok(pillLabel({ date: "2026-09-19", customResale: 325 }, null, "2026-12-24") === "Custom price",
    "a typed resale pills as Custom price");
 ok(pillLabel({ date: "" }, null, "2026-12-24") === "Category est.",
@@ -127,6 +137,10 @@ ok(pillLabel({ date: "2026-12-23", model: "VX-3HD" }, null, "2026-12-24") === "C
   const uiSrc = readFileSync(join(ROOT, "js/ui.js"), "utf8");
   const priceSrc = readFileSync(join(ROOT, "js/pricing.js"), "utf8");
   ok(!/Old range/.test(uiSrc + priceSrc), "Price screen source has no Old range label");
+  ok(/Caliber \/ Variant/.test(uiSrc), "the firearm card labels the field Caliber / Variant");
+  ok(/e\.g\. 12 ga, 20 ga, 9mm, stainless/.test(uiSrc), "the firearm placeholder names gauges and calibers");
+  ok(/Model \/ Variant/.test(uiSrc), "non-firearm items still say Model / Variant");
+  ok(/Checking TrueGunValue/.test(uiSrc), "the firearm lookup says Checking TrueGunValue");
 }
 ok(soldCountFromNote("21 eBay sales in the last 90 days") === 21, "harvest notes carry the sold count");
 ok(soldCountFromNote("Super Mag or extra barrels add") === 0, "a plain note is not a sold count");
@@ -214,6 +228,15 @@ const tgvModel = trueGunValueUrl(Object.assign({}, gunSel, { model: "Takedown" }
 ok(/Takedown/i.test(tgvModel), "TrueGunValue query includes the typed model — " + tgvModel);
 ok(/rifle\/Ruger-10-22-Takedown\/price-historical-value$/i.test(tgvModel),
    "TrueGunValue Takedown is the rifle takedown page — " + tgvModel);
+ok(isCaliberLike("12 ga") && isCaliberLike("9mm") && isCaliberLike("stainless"), "12 ga, 9mm and stainless read as calibers");
+ok(!isCaliberLike("Takedown"), "Takedown is a model, not a caliber");
+ok(gunLookupQuery({ name: "Browning A5", model: "12 ga" }) === "Browning A5",
+   "a typed gauge does not get glued onto the TrueGunValue model name");
+ok(gunLookupQuery({ name: "Ruger 10/22", model: "Takedown" }) === "Ruger 10/22 Takedown",
+   "a typed model still rides on the TrueGunValue query");
+const tgvGauge = trueGunValueUrl({ catId: "guns", itemId: "g2", name: "Browning A5", model: "12 ga" });
+ok(/shotgun\/Browning-A5\/price-historical-value$/i.test(tgvGauge),
+   "typing 12 ga leaves the Browning A5 TrueGunValue page — " + tgvGauge);
 ok(trueGunValueKind({ itemId: "g7", name: "Glock 19" }) === "pistol", "a Glock 19 is a TrueGunValue pistol");
 ok(trueGunValueKind({ itemId: "g1", name: "Remington 870 Express" }) === "shotgun", "an 870 is a TrueGunValue shotgun");
 const tgvGlock = trueGunValueUrl({ catId: "guns", itemId: "g7", name: "Glock 19", model: "" });

@@ -18,9 +18,10 @@ Once it's running you get, on the phone and at the desk:
 It used to claim "eBay completed, Google Shopping used, and GunBroker for
 firearms, all at once, with no tab opening". Asked at the counter — "why
 cant you click these for me and get the numbers?" — and checked: the
-service contacts **three hosts and no others**, `api.anthropic.com`,
-`api.ebay.com` and `api.sold-comps.com`. There is no GunBroker code in this
-directory and there never was. There is no Google Shopping call either.
+service contacts `api.anthropic.com`, `api.ebay.com`, `api.sold-comps.com`
+and, when `FIRECRAWL_API_KEY` is set, `api.firecrawl.dev` to read
+TrueGunValue. There is no GunBroker price API in this directory. There is
+no Google Shopping call either. `/gun-comps` is the live firearm lookup.
 
 - **eBay completed** was applied for and **declined on 23 Sep 2026** —
   Marketplace Insights is "generally reserved for eBay's approved partners".

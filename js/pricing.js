@@ -71,6 +71,7 @@ export function fmtShortDay(iso) {
 export function pillLabel(sel, live, today) {
   if (!sel) return "Category est.";
   if (Number(sel.customResale) > 0) return "Custom price";
+  if (live && live.source === "truegunvalue") return "Live TrueGunValue";
   if ((live && live.n) || sel.live) return "Live comps";
   const fr = freshness(sel, today);
   if (String(sel.model || "").trim() && fr.id === "fresh") return "Check model";
@@ -83,6 +84,7 @@ export function pillLabel(sel, live, today) {
 export function pillKind(sel, live, today) {
   if (!sel) return "estimate";
   if (Number(sel.customResale) > 0) return "fresh";
+  if (live && live.source === "truegunvalue") return "fresh";
   if ((live && live.n) || sel.live) return "fresh";
   const fr = freshness(sel, today);
   if (compsNeedCheck(sel)) return "need";
@@ -173,6 +175,9 @@ export function sourceBanner(sel, live) {
       note: ""
     };
   }
+  if (live && live.source === "truegunvalue") {
+    return { kind: "fresh", title: gunLiveTitle(live), note: gunLiveNote(live) };
+  }
   const liveN = (live && live.n) || ((sel && sel.live) ? (sel.n || 0) : 0);
   if (liveN) {
     const basis = (live && live.basis) || "sold";
@@ -216,11 +221,38 @@ export function sourceBanner(sel, live) {
   };
 }
 
+function gunMoney(n) {
+  const v = Number(n) || 0;
+  if (!(v > 0)) return "";
+  return "$" + v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
+}
+
+export function gunLiveTitle(live) {
+  if (!live) return "Live TrueGunValue";
+  const sold = live.soldCount ? " (" + Number(live.soldCount).toLocaleString("en-US") + " sold)" : "";
+  if (live.filterMatched >= 2 && live.filteredMedian > 0) {
+    const gauge = String(live.variantNorm || live.variant || "").toUpperCase();
+    return "Live TrueGunValue · " + gauge + " · " + live.filterMatched + " recent sales";
+  }
+  const avg = gunMoney(live.usedAvg);
+  return "Live TrueGunValue · " + (avg ? avg + " used avg" : "used avg") + sold;
+}
+
+export function gunLiveNote(live) {
+  if (!live) return "";
+  if (String(live.variant || "").trim() && live.filterMatched < 2) {
+    return "Too few " + (live.variantNorm || live.variant) + " sales. Using the overall model average.";
+  }
+  return "";
+}
+
 export function offerReceipt(sel, q, mode, live) {
   const resale = money(Math.round((q && q.resale) || 0));
   let line1 = "From a general category estimate → " + resale + " resale";
   if (sel && sel.customResale > 0) {
     line1 = "From your custom resale → " + resale + " resale";
+  } else if (live && live.source === "truegunvalue") {
+    line1 = "From " + gunLiveTitle(live) + " → " + resale + " resale";
   } else if ((live && live.n) || (sel && sel.live && sel.n)) {
     const n = (live && live.n) || sel.n;
     const lo = (live && live.lo) || (sel && sel.lo) || 0;

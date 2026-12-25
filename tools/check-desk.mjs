@@ -46,6 +46,8 @@ console.log("\n  desktop price screen");
   const box = await page.inputValue("#q");
   ok(!/^aid\b/i.test(box), "the search box is not rewritten as Aid — " + box);
   ok(/kitchenaid|stand mixer/i.test(box), "picking replaces the box with the item name — " + box);
+  ok(/Model \/ Variant/.test(await page.locator('label[for="model"]').innerText()),
+     "a mixer still labels the field Model / Variant");
   await page.click('[data-cond="good"]');
   await page.click('[data-comp="complete"]');
   const offer = await page.locator("#suggested").innerText();
@@ -169,6 +171,11 @@ console.log("\n  firearm comps");
   const card = await page.locator(".itemCard").innerText();
   ok(!/buttons above/i.test(card), "the firearm card does not point at buttons that are above — " + card);
   ok(/TrueGunValue is the used sold average/.test(card), "the firearm card says TrueGunValue is the used sold average");
+  ok(await page.locator('label[for="model"]').innerText() === "Caliber / Variant optional"
+     || /Caliber \/ Variant/.test(await page.locator('label[for="model"]').innerText()),
+     "a firearm labels the field Caliber / Variant");
+  ok(await page.locator("#model").getAttribute("placeholder") === "e.g. 12 ga, 20 ga, 9mm, stainless",
+     "the firearm placeholder names gauges and calibers");
   ok(await page.locator("#trueGunValueBtn").count() === 1, "TrueGunValue is on the firearm card");
   ok(await page.locator("#gunBrokerBtn").count() === 1, "GunBroker is on the firearm card");
   ok(await page.locator("#gunWatcherBtn").count() === 1, "GunWatcher is on the firearm card");
@@ -407,6 +414,94 @@ console.log("\n  old storage keys still load");
   const log = await page.locator(".logList").innerText();
   ok(/Old drill/.test(log), "an old deal log row is still there");
   await page.close();
+}
+
+console.log("\n  live TrueGunValue on a Browning A5");
+{
+  const { createServer } = await import("node:http");
+  const stub = createServer((req, res) => {
+    const u = new URL(req.url, "http://127.0.0.1");
+    const cors = {
+      "access-control-allow-origin": "*",
+      "access-control-allow-headers": "content-type,x-pawn-token",
+      "access-control-allow-methods": "GET,POST,OPTIONS"
+    };
+    if (req.method === "OPTIONS") { res.writeHead(204, cors); res.end(); return; }
+    const send = (code, obj) => {
+      res.writeHead(code, { "content-type": "application/json", ...cors });
+      res.end(JSON.stringify(obj));
+    };
+    if (u.pathname === "/limits") return send(200, { ok: true, gunComps: true, gunSource: "firecrawl", ebay: { sold: true } });
+    if (u.pathname === "/gun-comps") {
+      const variant = String(u.searchParams.get("variant") || "");
+      const twelve = /12/.test(variant);
+      return send(200, {
+        ok: true, source: "truegunvalue", via: "firecrawl",
+        url: "https://truegunvalue.com/shotgun/Browning-A5/price-historical-value",
+        usedAvg: 1081.98, soldCount: 2389, suggested: twelve ? 1115 : 1081.98,
+        filterMatched: twelve ? 5 : 0, filteredMedian: twelve ? 1115 : 0,
+        filteredRange: twelve ? { lo: 705, hi: 1625 } : null,
+        variant, variantNorm: twelve ? "12 gauge" : "",
+        recentSales: [
+          { title: "12 GAUGE Used Browning 12g A5 magnum", price: 1115, condition: "Used", soldDate: "12/24/2026", caliber: "12 GAUGE" },
+          { title: "12 GAUGE Browning Light Twelve A5", price: 1425, condition: "Used", soldDate: "12/24/2026", caliber: "12 GAUGE" }
+        ]
+      });
+    }
+    send(404, { ok: false });
+  });
+  await new Promise((r) => stub.listen(0, "127.0.0.1", r));
+  const port = stub.address().port;
+  const { page, errs } = await open({ width: 1280, height: 800 });
+  await page.evaluate((p) => {
+    localStorage.setItem("pawndesk_server", "http://127.0.0.1:" + p);
+    localStorage.setItem("pawndesk_token", "t");
+  }, port);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector("#q");
+  await page.fill("#q", "Browning A5");
+  await page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await page.locator("[data-pick]").first().click();
+  await page.waitForFunction(() => /Live TrueGunValue/.test((document.getElementById("freshPill") || {}).textContent || ""), { timeout: 8000 });
+  const pill = await page.locator("#freshPill").innerText();
+  ok(pill === "Live TrueGunValue", "Browning A5 pills Live TrueGunValue — " + pill);
+  ok(!/Old range/i.test(pill), "the live firearm pill is never Old range");
+  const banner = await page.locator("#srcBanner").innerText();
+  ok(/Live TrueGunValue/.test(banner) && /\$1,081.98 used avg/.test(banner) && /2,389 sold/.test(banner),
+     "the live banner names TrueGunValue, the used avg and the sold count — " + banner);
+  const receipt = await page.locator("#offerReceipt").innerText();
+  ok(/Live TrueGunValue/.test(receipt), "the offer receipt names Live TrueGunValue — " + receipt);
+  await page.click("details.math summary");
+  const math = await page.locator("details.math").innerText();
+  ok(/12 GAUGE Used Browning/.test(math) && /\$1,115/.test(math), "recent sold comps sit in Show math — " + math.slice(0, 180));
+  await page.fill("#model", "12 ga");
+  await page.waitForTimeout(800);
+  await page.waitForFunction(() => /12 GAUGE/.test((document.getElementById("srcBanner") || {}).innerText || ""), { timeout: 8000 });
+  const filtered = await page.locator("#srcBanner").innerText();
+  ok(/12 GAUGE/.test(filtered) && /recent sales/.test(filtered), "typing 12 ga filters the live banner — " + filtered);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: ART + "/desk-price-browning-a5-live.png", fullPage: false });
+  ok(errs.length === 0, "no errors on the live Browning A5 screen — " + (errs[0] || "none"));
+  await page.close();
+
+  const phone = await open({ width: 390, height: 844 });
+  await phone.page.evaluate((p) => {
+    localStorage.setItem("pawndesk_server", "http://127.0.0.1:" + p);
+    localStorage.setItem("pawndesk_token", "t");
+  }, port);
+  await phone.page.reload({ waitUntil: "networkidle" });
+  await phone.page.waitForSelector("#q");
+  await phone.page.fill("#q", "Browning A5");
+  await phone.page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await phone.page.locator("[data-pick]").first().click();
+  await phone.page.waitForFunction(() => /Live TrueGunValue/.test((document.getElementById("freshPill") || {}).textContent || ""), { timeout: 8000 });
+  ok(/Caliber \/ Variant/.test(await phone.page.locator('label[for="model"]').innerText()),
+     "phone firearm card labels Caliber / Variant");
+  ok((await phone.page.locator("#freshPill").innerText()) === "Live TrueGunValue", "phone pills Live TrueGunValue");
+  await phone.page.screenshot({ path: ART + "/phone-price-browning-a5-live.png", fullPage: false });
+  ok(phone.errs.length === 0, "no errors on the phone live Browning A5 screen — " + (phone.errs[0] || "none"));
+  await phone.page.close();
+  stub.close();
 }
 
 await browser.close();
