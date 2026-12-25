@@ -117,6 +117,9 @@ console.log("\n  sold prices come from the service, and stop it paying for a sea
   ok(r.seen.json === 0, `  and paid for NO search — ${r.seen.json} model calls`);
   const row = Object.values(r.found)[0];
   ok(!!row && row.n >= 4, `  the row is priced off sold prices — n=${row && row.n}`);
+  ok(!!row && /^\d{4}-\d{2}-\d{2}$/.test(row.date || ""), `  the row keeps the day it was saved — ${row && row.date}`);
+  ok(!!row && /ebay\.com/.test(row.src || ""), `  the row keeps the eBay sold page — ${row && row.src}`);
+  ok(!!row && /^[hml]$/.test(row.conf || ""), `  the row keeps h/m/l so Price can name the basis — ${row && row.conf}`);
 }
 
 console.log("\n  an asking price is not a sale, and search is not the fallback");

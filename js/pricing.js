@@ -48,6 +48,74 @@ export function soldCountFromNote(note) {
   return m ? Number(m[1]) : 0;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+export function fmtDay(iso) {
+  const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return "";
+  const mon = MONTHS[Number(m[2]) - 1];
+  if (!mon) return "";
+  return mon + " " + Number(m[3]) + ", " + m[1];
+}
+
+const SOURCE_HOST = {
+  "gunwatcher.com": "GunWatcher",
+  "ebay.com": "eBay",
+  "pricecharting.com": "PriceCharting",
+  "swappa.com": "Swappa",
+  "jdpower.com": "JD Power",
+  "truegunvalue.com": "TrueGunValue",
+  "gunbroker.com": "GunBroker",
+  "underpriced.app": "Underpriced",
+  "axedb.com": "AxeDB",
+  "tractorhouse.com": "TractorHouse",
+  "opeforum.com": "OPE Forum",
+  "golfcartsearch.com": "Golf Cart Search",
+  "machinerytrader.com": "MachineryTrader",
+  "machinerypete.com": "Machinery Pete",
+  "hunttalk.com": "Hunt Talk",
+  "rokslide.com": "Rokslide",
+  "webuyguns.com": "We Buy Guns",
+  "treetrader.com": "TreeTrader",
+  "used.equipmentshare.com": "EquipmentShare",
+  "lambertpawn.com": "Lambert Pawn",
+  "in-depthoutdoors.com": "In-Depth Outdoors"
+};
+
+export function sourceName(url) {
+  const raw = String(url || "").trim();
+  if (!raw) return "";
+  let host = "";
+  try { host = new URL(raw).hostname.replace(/^www\./i, "").toLowerCase(); }
+  catch (e) {
+    const m = raw.match(/([a-z0-9.-]+\.[a-z]{2,})/i);
+    host = m ? m[1].replace(/^www\./i, "").toLowerCase() : "";
+  }
+  if (!host) return "";
+  if (SOURCE_HOST[host]) return SOURCE_HOST[host];
+  const parts = host.split(".");
+  const base = parts.length >= 2 ? parts[parts.length - 2] : parts[0];
+  return base ? base.charAt(0).toUpperCase() + base.slice(1) : "";
+}
+
+/* h / m / l plus the page the row was saved from, in words a clerk
+   can read without knowing the book codes. */
+export function bookBasis(sel) {
+  const src = sourceName(sel && sel.url);
+  const conf = String((sel && sel.conf) || "");
+  const n = (sel && sel.n) || soldCountFromNote(sel && sel.note);
+  const ebay = src === "eBay" || /ebay\.com/i.test(String((sel && sel.url) || ""));
+  if (conf === "l") return src ? src + " asking range" : "Listed asking range";
+  if (conf === "h" || (ebay && n)) {
+    if (src && src !== "eBay") return src + " sold comps";
+    return "eBay sold comps";
+  }
+  if (conf === "m") return src ? src + " range" : "Saved market range";
+  if (src) return src + " range";
+  if (ebay) return "eBay sold comps";
+  return "Saved market range";
+}
+
 export function compsNeedCheck(sel) {
   if (!sel) return false;
   if (String(sel.model || "").trim()) return true;
@@ -66,64 +134,74 @@ function compsCue(sel) {
 
 export function sourceBanner(sel, live) {
   const fr = freshness(sel);
-  const n = (live && live.n) || (sel && sel.n) || soldCountFromNote(sel && sel.note);
-  const lo = (live && live.lo) || (sel && sel.lo) || 0;
-  const hi = (live && live.hi) || (sel && sel.hi) || 0;
-  const range = lo && hi ? money(lo) + "–" + money(hi) : "";
   const cue = compsCue(sel);
-  if (compsNeedCheck(sel) && String(sel && sel.model || "").trim() && fr.id === "fresh") {
-    return {
-      kind: "need",
-      title: "Model typed — not checked yet",
-      note: cue
-    };
-  }
-  if (fr.id === "fresh") {
-    const when = sel && sel.date && !sel.live ? " · " + sel.date : "";
-    const count = n ? n + " recent sold listings" : "recent sold listings";
-    const src = isFirearm(sel) ? "sold comps" : "eBay comps";
+  if (sel && sel.customResale > 0) {
     return {
       kind: "fresh",
-      title: "✓ Fresh " + src + " — based on " + count + (range ? " (" + range + ")" : "") + when,
+      title: "Using your custom resale of " + money(sel.customResale),
       note: ""
     };
   }
-  if (fr.id === "old") {
+  const liveN = (live && live.n) || ((sel && sel.live) ? (sel.n || 0) : 0);
+  if (liveN) {
+    const basis = (live && live.basis) || "sold";
+    const lo = (live && live.lo) || (sel && sel.lo) || 0;
+    const hi = (live && live.hi) || (sel && sel.hi) || 0;
+    const range = lo && hi ? " (" + money(lo) + "–" + money(hi) + ")" : "";
+    if (basis === "sold") {
+      return {
+        kind: "fresh",
+        title: "Live eBay sold comps · " + liveN + " recent sales" + range,
+        note: ""
+      };
+    }
     return {
       kind: "need",
-      title: "Old range — over 45d",
+      title: "Live eBay asking prices · " + liveN + " listings" + range,
+      note: "Asks run high. Type a resale if you know it."
+    };
+  }
+  const modelCue = compsNeedCheck(sel) && String(sel && sel.model || "").trim() && fr.id === "fresh";
+  if (fr.id === "fresh") {
+    const when = sel && sel.date ? " · " + fmtDay(sel.date) : "";
+    return {
+      kind: modelCue ? "need" : "fresh",
+      title: bookBasis(sel) + when,
+      note: modelCue ? cue : ""
+    };
+  }
+  if (fr.id === "old") {
+    const when = sel && sel.date ? " · " + fmtDay(sel.date) : "";
+    return {
+      kind: "need",
+      title: bookBasis(sel) + when + " (over 45d old)",
       note: cue
     };
   }
   return {
     kind: "need",
-    title: "Book estimate — not checked yet",
+    title: "General category estimate",
     note: cue
   };
 }
 
 export function offerReceipt(sel, q, mode, live) {
   const resale = money(Math.round((q && q.resale) || 0));
-  let line1 = "Based on a rough book estimate → " + resale + " resale";
+  let line1 = "From a general category estimate → " + resale + " resale";
   if (sel && sel.customResale > 0) {
-    line1 = "Based on your custom resale → " + resale;
-  } else if (live && live.n) {
-    const kind = live.basis === "sold" ? "eBay sold listings" : "asking prices";
-    line1 = "Based on " + live.n + " " + kind + " (" + money(live.lo) + "–" + money(live.hi) + ") → " + resale + " resale";
+    line1 = "From your custom resale → " + resale + " resale";
+  } else if ((live && live.n) || (sel && sel.live && sel.n)) {
+    const n = (live && live.n) || sel.n;
+    const lo = (live && live.lo) || (sel && sel.lo) || 0;
+    const hi = (live && live.hi) || (sel && sel.hi) || 0;
+    const sold = !live || live.basis === "sold";
+    const kind = sold ? "live eBay sold listings" : "live eBay asking prices";
+    line1 = "From " + n + " " + kind + " (" + money(lo) + "–" + money(hi) + ") → " + resale + " resale";
   } else if (sel && (sel.lo || sel.hi)) {
-    const n = sel.n || soldCountFromNote(sel.note);
-    const fr = freshness(sel);
     const range = money(sel.lo) + "–" + money(sel.hi);
-    if (fr.id === "fresh") {
-      const sold = isFirearm(sel) ? "sold listings" : "eBay sold listings";
-      line1 = n
-        ? "Based on " + n + " " + sold + " (" + range + ") → " + resale + " resale"
-        : "Based on " + sold + " (" + range + ") → " + resale + " resale";
-    } else if (fr.id === "old") {
-      line1 = "Based on an old range (" + range + ") → " + resale + " resale";
-    } else {
-      line1 = "Based on a rough book estimate → " + resale + " resale";
-    }
+    const basis = bookBasis(sel);
+    const when = sel.date ? fmtDay(sel.date) + " " : "";
+    line1 = "From " + when + basis + " (" + range + ") → " + resale + " resale";
   }
   const cond = (COND[sel && sel.cond] || COND.good).label;
   const comp = (COMPLETE[sel && sel.complete] || COMPLETE.complete).label;
@@ -269,6 +347,7 @@ export function selectionFromHit(hit) {
     liq: hit.liq || (found && found.item.liq) || "normal",
     date: hit.date || "",
     url: hit.url || "",
+    conf: hit.conf || "",
     note: hit.note || "",
     live: !!hit.live,
     liveMid: hit.liveMid || 0,

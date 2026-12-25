@@ -62,11 +62,11 @@ console.log("\n  desktop price screen");
      "the header ticker carries gold, melt, silver and the build — " + ticker);
   ok(/LAMAR'S/i.test(await page.locator(".eyebrow").innerText()), "the header still says Lamar's");
   const estimateBanner = await page.locator("#srcBanner").innerText();
-  ok(/Book estimate/.test(estimateBanner) && /Click below to pull real eBay sold prices/.test(estimateBanner),
-     "a catalog mixer is marked as an unchecked book estimate — " + estimateBanner);
+  ok(/General category estimate/.test(estimateBanner) && /Click below to pull real eBay sold prices/.test(estimateBanner),
+     "a catalog mixer is marked as a general category estimate — " + estimateBanner);
   ok(await page.locator("#liveBtn").innerText() === "Check Live eBay Comps", "the live check is the loud button on an estimate");
   const receipt = await page.locator("#offerReceipt").innerText();
-  ok(/book estimate|used resale|custom resale|eBay sold/.test(receipt), "the offer card says where the number came from — " + receipt);
+  ok(/general category estimate|custom resale|eBay sold/.test(receipt), "the offer card says where the number came from — " + receipt);
   ok(/Good · Complete/.test(receipt), "the receipt updates with condition — " + receipt);
   await page.click('[data-mode="buy"]');
   const buyReceipt = await page.locator("#offerReceipt").innerText();
@@ -88,13 +88,15 @@ console.log("\n  desktop fresh comps");
   await page.click('[data-cond="good"]');
   await page.click('[data-comp="complete"]');
   const banner = await page.locator("#srcBanner").innerText();
-  ok(/Fresh eBay comps/.test(banner) && /sold listings/.test(banner), "a harvest row shows fresh comps — " + banner);
+  ok(/eBay sold comps/.test(banner) && /Dec 23, 2026/.test(banner), "a harvest row names eBay sold comps and the date — " + banner);
+  ok(!/starter/i.test(banner), "a harvest banner does not say starter — " + banner);
   ok(await page.locator("#liveBtn").innerText() === "Re-check eBay comps", "fresh comps mute the lookup button");
   ok(!/Already fresh/.test(await page.locator(".itemCard").innerText()), "fresh comps do not repeat a second already-fresh sentence");
   const receipt = await page.locator("#offerReceipt").innerText();
-  ok(/eBay sold/.test(receipt), "fresh receipt names the sold prices — " + receipt);
+  ok(/eBay sold/.test(receipt) && /Dec 23, 2026/.test(receipt), "fresh receipt names the sold prices and the date — " + receipt);
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: ART + "/desk-price-fresh.png", fullPage: false });
+  await page.screenshot({ path: ART + "/desk-price-leupold-fresh.png", fullPage: false });
   await page.fill("#model", "VX-3HD");
   await page.waitForTimeout(200);
   ok(await page.locator("#liveBtn").innerText() === "Check Live eBay Comps", "typing a model makes the live check loud again");
@@ -114,8 +116,14 @@ console.log("\n  firearm comps");
   ok(/10\/22/.test(name), "Ruger 10/22 is the picked item — " + name);
   ok(await page.locator("#liveBtn").count() === 0, "a firearm does not offer the eBay comps button");
   const banner = await page.locator("#srcBanner").innerText();
+  ok(/GunWatcher range/.test(banner) && /Sep 19, 2026/.test(banner) && /over 45d old/.test(banner),
+     "the firearm banner names the GunWatcher range and the save date — " + banner);
+  ok(!/starter/i.test(banner), "the firearm banner does not say starter — " + banner);
   ok(!/Click below to pull real eBay sold prices/.test(banner),
      "the firearm banner does not tell the clerk to pull eBay sold prices — " + banner);
+  const gunReceipt = await page.locator("#offerReceipt").innerText();
+  ok(/Sep 19, 2026 GunWatcher range/.test(gunReceipt) && /\$215–\$300/.test(gunReceipt),
+     "the firearm receipt names the GunWatcher date and range — " + gunReceipt);
   ok(/TrueGunValue/.test(banner) && /GunBroker/.test(banner) && /GunWatcher/.test(banner),
      "the firearm banner names TrueGunValue, GunBroker and GunWatcher — " + banner);
   const card = await page.locator(".itemCard").innerText();
@@ -185,6 +193,25 @@ console.log("\n  firearm comps");
   ok(/Takedown/i.test(decodeURIComponent(gbHref2)), "typing a model updates the GunBroker search — " + gbHref2);
   ok(/Takedown/i.test(decodeURIComponent(gwHref2.replace(/\+/g, " "))), "typing a model updates the GunWatcher search — " + gwHref2);
   ok(errs.length === 0, "no errors on the firearm screen — " + (errs[0] || "none"));
+  await page.close();
+}
+
+console.log("\n  fresh DeWalt harvest row");
+{
+  const { page, errs } = await open({ width: 1280, height: 800 });
+  await page.fill("#q", "DeWalt DWE4011");
+  await page.waitForSelector("[data-pick]", { timeout: 5000 });
+  await page.locator("[data-pick]").first().click();
+  await page.click('[data-cond="good"]');
+  await page.click('[data-comp="complete"]');
+  const banner = await page.locator("#srcBanner").innerText();
+  ok(/eBay sold comps/.test(banner) && /Dec 23, 2026/.test(banner),
+     "a Dec 23 DeWalt row names eBay sold comps and the date — " + banner);
+  const receipt = await page.locator("#offerReceipt").innerText();
+  ok(/Dec 23, 2026 eBay sold comps/.test(receipt), "the DeWalt receipt names the harvest date — " + receipt);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({ path: ART + "/desk-price-dewalt-fresh.png", fullPage: false });
+  ok(errs.length === 0, "no errors on the DeWalt screen — " + (errs[0] || "none"));
   await page.close();
 }
 

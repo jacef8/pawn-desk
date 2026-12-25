@@ -261,8 +261,11 @@ console.log("\n  offer card is the quote, not a second worksheet");
   ok(/Safe range:/.test(offer), "offer card names a safe range — " + offer.split("\n").slice(0, 6).join(" | "));
   ok(!/Loan on \$/.test(offer) && !/Buy on \$/.test(offer), "the duplicate loan/buy line under the receipt is gone");
   ok(!/35% of resale/.test(offer), "the offer card does not quote the buy percent on a loan");
+  const banner = await page.locator("#srcBanner").innerText();
+  ok(/Live eBay sold comps/.test(banner) && /55 recent sales/.test(banner) && /\$150–\$229/.test(banner),
+     "live banner names the sold comps, count and range — " + banner);
   const receipt = await page.locator("#offerReceipt").innerText();
-  ok(/55/.test(receipt) && /\$180/.test(receipt), "receipt still names the comps and the resale — " + receipt);
+  ok(/55 live eBay sold listings/.test(receipt) && /\$180/.test(receipt), "receipt still names the comps and the resale — " + receipt);
   ok(/Good/.test(receipt) && /Complete/.test(receipt), "receipt still names condition — " + receipt);
   const pct = await page.evaluate(async () => {
     const ui = await import("/js/ui.js");

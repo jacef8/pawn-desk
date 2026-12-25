@@ -143,7 +143,7 @@ function emptyPickHTML() {
     <div class="itemName">${esc(typed)}</div>
     <p class="hint">Not in the book. Look up sold prices, or type what it resells for.</p>
     <div class="srcBanner need">
-      <div class="srcTitle">Book estimate — not checked yet</div>
+      <div class="srcTitle">General category estimate</div>
       <div class="srcNote">Click below to pull real eBay sold prices.</div>
     </div>
     <div class="row">

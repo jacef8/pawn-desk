@@ -81,6 +81,7 @@ export function bookRows(prices) {
       name: r[2],
       lo: Number(r[3]) || 0,
       hi: Number(r[4]) || 0,
+      conf: r[5] || "",
       date: r[6] || "",
       url: r[7] || "",
       note: r[8] || "",
@@ -104,7 +105,7 @@ export function catalogEntries() {
       name: it.name,
       value: it.value,
       liq: it.liq,
-      lo: 0, hi: 0, date: "", url: "", note: "",
+      lo: 0, hi: 0, date: "", url: "", conf: "", note: "",
       hay: norm(it.name + " " + (ITEM_SYN[it.id] || "") + " " + c.label)
     });
   }));
@@ -120,7 +121,7 @@ export function catalogEntries() {
       name: e[0],
       value: e[1],
       liq: e[3] || "normal",
-      lo: 0, hi: 0, date: "", url: "", note: "",
+      lo: 0, hi: 0, date: "", url: "", conf: "", note: "",
       hay: norm(e[0] + " " + (BOOK_SYN[e[0]] || "") + " " + cat.label)
     });
   });
