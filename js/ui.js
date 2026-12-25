@@ -4,8 +4,8 @@
 
 import { CATALOG, COND, COMPLETE, BUY_DEFAULT, catById, GOLD_PURITY } from "./catalog.js";
 import {
-  money, quote, capWhy, freshness, pawnLadder, selectionFromHit,
-  sourceBanner, offerReceipt, compsNeedCheck
+  money, quote, capWhy, pawnLadder, selectionFromHit,
+  sourceBanner, offerReceipt, compsNeedCheck, pillLabel, pillKind
 } from "./pricing.js";
 import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl } from "./search.js";
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
@@ -157,7 +157,6 @@ function emptyPickHTML() {
 }
 
 function itemCardHTML(sel) {
-  const fr = freshness(sel);
   const blind = ebayBlindReason(sel.catId, sel.itemId, sel.name);
   const guns = isFirearm(sel);
   const ban = sourceBanner(sel, state.live);
@@ -180,7 +179,7 @@ function itemCardHTML(sel) {
         <div class="itemName" id="pickedName">${esc(sel.name)}</div>
         <div class="hint">${esc(sel.catLabel)}</div>
       </div>
-      <span class="pill ${need ? "need" : fr.id}">${esc(need && fr.id === "fresh" && sel.model ? "Check model" : fr.label)}</span>
+      <span class="pill ${pillKind(sel, state.live)}" id="freshPill">${esc(pillLabel(sel, state.live))}</span>
     </div>
     ${note ? `<p class="hint">${esc(note)}</p>` : ""}
     <div class="srcBanner ${ban.kind}" id="srcBanner">

@@ -32,13 +32,13 @@ export function pawnLadder(loan, charge) {
 }
 
 export function freshness(row, today) {
-  if (!row) return { id: "estimate", label: "Book estimate" };
-  if (row.live) return { id: "fresh", label: "Fresh comps" };
+  if (!row) return { id: "estimate", label: "Category est." };
+  if (row.live) return { id: "fresh", label: "Live comps" };
   const d = String(row.date || "");
-  if (!d) return { id: "estimate", label: "Book estimate" };
+  if (!d) return { id: "estimate", label: "Category est." };
   const age = daysBetween(d, today || todayStr());
   if (age <= 45) return { id: "fresh", label: "Fresh comps" };
-  return { id: "old", label: "Old range" };
+  return { id: "old", label: "Needs check" };
 }
 
 export function soldCountFromNote(note) {
@@ -56,6 +56,37 @@ export function fmtDay(iso) {
   const mon = MONTHS[Number(m[2]) - 1];
   if (!mon) return "";
   return mon + " " + Number(m[3]) + ", " + m[1];
+}
+
+export function fmtShortDay(iso) {
+  const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return "";
+  const mon = MONTHS[Number(m[2]) - 1];
+  if (!mon) return "";
+  return mon + " " + Number(m[3]);
+}
+
+/* Short badge next to the item name. The banner under it carries the
+   source; this pill has to stay on one line beside a long name. */
+export function pillLabel(sel, live, today) {
+  if (!sel) return "Category est.";
+  if (Number(sel.customResale) > 0) return "Custom price";
+  if ((live && live.n) || sel.live) return "Live comps";
+  const fr = freshness(sel, today);
+  if (String(sel.model || "").trim() && fr.id === "fresh") return "Check model";
+  if (fr.id === "estimate") return "Category est.";
+  const day = fmtShortDay(sel.date);
+  if (fr.id === "old") return day ? day + " · needs check" : "Needs check";
+  return day ? day + " comps" : "Fresh comps";
+}
+
+export function pillKind(sel, live, today) {
+  if (!sel) return "estimate";
+  if (Number(sel.customResale) > 0) return "fresh";
+  if ((live && live.n) || sel.live) return "fresh";
+  const fr = freshness(sel, today);
+  if (compsNeedCheck(sel)) return "need";
+  return fr.id;
 }
 
 const SOURCE_HOST = {
