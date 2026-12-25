@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUY_DEFAULT, BUY_ITEM, CATALOG, ebayBlindReason } from "../js/catalog.js";
-import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck } from "../js/pricing.js";
+import { quote, buyRateFor, pawnCharge, resaleOf, freshness, soldCountFromNote, sourceBanner, offerReceipt, compsNeedCheck, bookBasis, fmtDay, sourceName } from "../js/pricing.js";
 import { buildIndex, search, pickName, lookupQuery, norm, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind } from "../js/search.js";
 import { goldOffer, meltValue, toGrams } from "../js/gold.js";
 
@@ -112,22 +112,42 @@ ok(freshness(null).id === "estimate", "no row is a book estimate");
 ok(soldCountFromNote("21 eBay sales in the last 90 days") === 21, "harvest notes carry the sold count");
 ok(soldCountFromNote("Super Mag or extra barrels add") === 0, "a plain note is not a sold count");
 
+ok(fmtDay("2026-09-19") === "Sep 19, 2026", "dates print as Sep 19, 2026");
+ok(sourceName("https://gunwatcher.com/gun-value-sold-information/market-price?itemName=ruger+10%2F22+carbine") === "GunWatcher",
+   "a GunWatcher URL is named GunWatcher");
+ok(sourceName("https://www.ebay.com/sch/i.html?_nkw=Leupold") === "eBay", "an eBay URL is named eBay");
+
 const freshSel = {
   catId: "hunt", name: "Leupold VX-3HD", lo: 425, hi: 499, date: "2026-12-23",
+  conf: "h", url: "https://www.ebay.com/sch/i.html?_nkw=Leupold%20VX-3HD&LH_Sold=1&LH_Complete=1",
   n: 21, note: "21 eBay sales in the last 90 days", cond: "good", complete: "complete", customResale: 0
 };
 ok(compsNeedCheck(freshSel) === false, "a fresh harvest row does not demand a live check");
 ok(compsNeedCheck(Object.assign({}, freshSel, { model: "VX-3HD 4.5-14" })) === true, "a typed model asks for a live check");
-ok(/Fresh eBay comps/.test(sourceBanner(freshSel).title), "fresh banner names the comps");
-ok(/21 recent sold listings/.test(sourceBanner(freshSel).title), "fresh banner uses the harvest count");
-ok(sourceBanner({ date: "", cond: "good" }).title === "Book estimate — not checked yet", "catalog rows say the book is unchecked");
-ok(sourceBanner({ date: "2026-09-19", lo: 300, hi: 400 }).title === "Old range — over 45d", "a September row is an old range");
+ok(bookBasis(freshSel) === "eBay sold comps", "an h row from eBay is eBay sold comps — " + bookBasis(freshSel));
+ok(sourceBanner(freshSel).title === "eBay sold comps · Dec 23, 2026", "fresh banner names the comps and the date — " + sourceBanner(freshSel).title);
+ok(!/starter/i.test(sourceBanner(freshSel).title), "fresh banner does not say starter");
+ok(sourceBanner({ date: "", cond: "good" }).title === "General category estimate", "catalog rows say the figure is a general category estimate");
+ok(sourceBanner({ date: "2026-09-19", lo: 300, hi: 400, conf: "m" }).title === "Saved market range · Sep 19, 2026 (over 45d old)",
+   "a September m row names the saved market range and the date — " + sourceBanner({ date: "2026-09-19", lo: 300, hi: 400, conf: "m" }).title);
 ok(/Click below to pull real eBay sold prices/.test(sourceBanner({ date: "2026-09-19", lo: 300, hi: 400 }).note),
    "an old mixer still asks for eBay sold prices");
+ok(sourceBanner({ date: "2026-09-19", lo: 400, hi: 500, conf: "l", url: "https://gunwatcher.com/x" }).title
+   === "GunWatcher asking range · Sep 19, 2026 (over 45d old)",
+   "an l row names the asking range and the source");
+ok(sourceBanner(freshSel, null).title.indexOf("Live") < 0, "a saved harvest row is not labelled live");
+const liveBan = sourceBanner({ live: true, n: 55, lo: 150, hi: 229, date: "2026-12-25" }, { n: 55, lo: 150, hi: 229, basis: "sold" });
+ok(liveBan.title === "Live eBay sold comps · 55 recent sales ($150–$229)", "live comps name the count and the range — " + liveBan.title);
+ok(sourceBanner(Object.assign({}, freshSel, { customResale: 325 })).title === "Using your custom resale of $325",
+   "a typed resale is named on the banner");
+
+const rugerHit = search("Ruger 10/22", idx, 1)[0];
+ok(rugerHit && rugerHit.conf === "m", "the book row carries its h/m/l code — " + (rugerHit && rugerHit.conf));
+ok(rugerHit && /gunwatcher\.com/.test(rugerHit.url), "the book row carries the GunWatcher page");
 
 const gunSel = {
   catId: "guns", itemId: "g6", name: "Ruger 10/22",
-  lo: 215, hi: 300, date: "2026-09-19",
+  lo: 215, hi: 300, date: "2026-09-19", conf: "m",
   url: "https://gunwatcher.com/gun-value-sold-information/market-price?itemName=ruger+10%2F22+carbine",
   note: "Walnut, older or stainless higher", cond: "good", complete: "complete", customResale: 0, model: ""
 };
@@ -136,7 +156,8 @@ ok(!isFirearm({ catId: "guns", name: "Gun safe" }), "a gun safe is not a firearm
 ok(!isFirearm({ catId: "tools", name: "Stand mixer — KitchenAid class" }), "a mixer is not a firearm");
 ok(!!ebayBlindReason("guns", "g6", "Ruger 10/22"), "eBay is still blind on a firearm");
 const gunBan = sourceBanner(gunSel);
-ok(gunBan.title === "Old range — over 45d", "an old gun row is still an old range — " + gunBan.title);
+ok(gunBan.title === "GunWatcher range · Sep 19, 2026 (over 45d old)", "an old gun row names GunWatcher and the save date — " + gunBan.title);
+ok(!/starter/i.test(gunBan.title + " " + gunBan.note), "the gun banner does not say starter");
 ok(!/eBay/i.test(gunBan.note), "a firearm banner never asks for eBay — " + gunBan.note);
 ok(/TrueGunValue/.test(gunBan.note) && /GunBroker/.test(gunBan.note) && /GunWatcher/.test(gunBan.note),
    "a firearm banner points at TrueGunValue, GunBroker and GunWatcher — " + gunBan.note);
@@ -185,13 +206,26 @@ ok(!/pistol\/Ruger-10-22/i.test(tgv), "a 10/22 is not sent to the pistol path, w
 const recSel = Object.assign({}, freshSel, { catId: "hunt", liq: "fast" });
 const recQ = quote(recSel, rates);
 const rec = offerReceipt(recSel, recQ, "loan", null);
-ok(/21 eBay sold listings/.test(rec.line1), "receipt names the sold count — " + rec.line1);
+ok(/Dec 23, 2026 eBay sold comps/.test(rec.line1), "receipt names the date and the sold comps — " + rec.line1);
+ok(/\$425–\$499/.test(rec.line1), "receipt names the saved range — " + rec.line1);
 ok(/resale/.test(rec.line1), "receipt names the used resale — " + rec.line1);
+const gunRec = offerReceipt(gunSel, quote(gunSel, rates), "loan", null);
+ok(/Sep 19, 2026 GunWatcher range/.test(gunRec.line1) && /\$215–\$300/.test(gunRec.line1),
+   "an old gun receipt names the GunWatcher date and range — " + gunRec.line1);
+ok(!/starter/i.test(gunRec.line1), "the gun receipt does not say starter");
+const liveRec = offerReceipt(
+  { catId: "tools", name: "galaxy watch ultra", lo: 150, hi: 229, live: true, liveMid: 180, n: 55, cond: "good", complete: "complete", customResale: 0 },
+  quote({ catId: "tools", lo: 150, hi: 229, live: true, liveMid: 180, n: 55, cond: "good", complete: "complete", customResale: 0 }, rates),
+  "loan",
+  { n: 55, lo: 150, hi: 229, mid: 180, basis: "sold" }
+);
+ok(/55 live eBay sold listings/.test(liveRec.line1) && /\$150–\$229/.test(liveRec.line1),
+   "a live receipt names the sold listings — " + liveRec.line1);
 ok(/Good · Complete · /.test(rec.line2) && /Pawn Loan/.test(rec.line2), "receipt names condition and the loan rate — " + rec.line2);
 const recBuy = offerReceipt(recSel, recQ, "buy", null);
 ok(/Buy Outright/.test(recBuy.line2), "toggling Buy Outright rewrites the receipt — " + recBuy.line2);
 const recHand = offerReceipt(Object.assign({}, recSel, { customResale: 150 }), quote(Object.assign({}, recSel, { customResale: 150 }), rates), "loan", null);
-ok(/custom resale/.test(recHand.line1), "a typed resale is named on the receipt — " + recHand.line1);
+ok(/From your custom resale → \$150 resale/.test(recHand.line1), "a typed resale is named on the receipt — " + recHand.line1);
 
 console.log("\n  gold melt");
 ok(Math.abs(toGrams(10, "dwt") - 15.5517384) < 1e-6, "10 dwt is 15.55 grams");
