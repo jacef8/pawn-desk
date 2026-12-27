@@ -12,7 +12,7 @@
  * checking 12 gauge and then 20 gauge does not burn a second credit.
  */
 
-const FIRECRAWL = "https://api.firecrawl.dev/v1/scrape";
+const FIRECRAWL = "https://api.firecrawl.dev/v2/scrape";
 const CACHE_MS = 6 * 60 * 60 * 1000;
 const cache = new Map();
 
@@ -229,7 +229,7 @@ function blockedMarkdown(md) {
 }
 
 export function parseTrueGunValue(md, q) {
-  const src = String(md || "").replace(/\u00a0/g, " ");
+  const src = String(md || "").replace(/\r\n?/g, "\n").replace(/\u00a0/g, " ");
   const usedNow = src.match(/and\s+\$([\d,]+(?:\.\d+)?)\s+used\b/i);
   const party = src.match(/Private Party\s*\|\s*\$([\d,]+(?:\.\d+)?)/i);
   const used12 = src.match(/12 month average price is[\s\S]{0,80}?and\s+\$([\d,]+(?:\.\d+)?)\s+used/i);

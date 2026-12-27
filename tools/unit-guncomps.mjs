@@ -31,6 +31,7 @@ ok(trueGunValueUrl("  Glock   19  ", "pistol") === "https://truegunvalue.com/pis
 
 console.log("\n  Browning A5 markdown");
 const parsed = parseTrueGunValue(md, "Browning A5");
+ok(parseTrueGunValue(md.replace(/\r?\n/g, "\r\n"), "Browning A5").recentSales.length > 0, "Windows line endings preserve sold rows");
 ok(parsed.usedAvg === 1081.98, "used avg is $1,081.98 — " + parsed.usedAvg);
 ok(parsed.used12mo === 1107.15, "12 month used avg is $1,107.15 — " + parsed.used12mo);
 ok(parsed.newAvg === 1912.5, "new avg is $1,912.50 — " + parsed.newAvg);
@@ -132,6 +133,7 @@ const env = { FIRECRAWL_API_KEY: "fc-secret-key", PAWN_TOKEN: "t" };
 const first = await gunCompsLookup({ q: "Browning A5", category: "shotgun", variant: "12 ga", env });
 ok(first.ok && first.usedAvg === 1081.98, "a blocked auto scrape retries stealth and parses — " + (first.code || first.usedAvg));
 ok(calls.length === 2, "auto then stealth is two Firecrawl calls — " + calls.length);
+ok(calls.every(call => call.url === "https://api.firecrawl.dev/v2/scrape"), "all attempts use Firecrawl v2");
 ok(calls[0].body.proxy === "auto" && calls[1].body.proxy === "stealth", "the retry uses stealth");
 ok(calls[0].body.formats[0] === "markdown" && calls[0].body.onlyMainContent === true, "the scrape asks for main-content markdown");
 ok(String(calls[0].auth || "").indexOf("fc-secret-key") >= 0, "the Firecrawl call is authorized");
