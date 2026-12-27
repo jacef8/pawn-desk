@@ -293,7 +293,7 @@ export function applyVariantFilter(parsed, variant) {
   };
 }
 
-async function firecrawlScrape(url, key, proxy, fetchImpl) {
+async function firecrawlScrape(url, key, proxy, fetchImpl, refresh) {
   const r = await fetchImpl(FIRECRAWL, {
     method: "POST",
     headers: {
@@ -304,6 +304,7 @@ async function firecrawlScrape(url, key, proxy, fetchImpl) {
       url,
       formats: ["markdown"],
       onlyMainContent: true,
+      ...(refresh ? { maxAge: 0 } : {}),
       proxy
     })
   });
@@ -324,7 +325,7 @@ function cacheSet(url, parsed) {
   cache.set(url, { at: Date.now(), parsed });
 }
 
-export async function gunCompsLookup({ q, category, variant, env, fetchImpl }) {
+export async function gunCompsLookup({ q, category, variant, env, refresh = false, fetchImpl }) {
   const key = env && env.FIRECRAWL_API_KEY && String(env.FIRECRAWL_API_KEY).trim();
   if (!key) return { ok: false, code: "no_firecrawl_key", status: 501 };
   const query = String(q || "").trim().replace(/\s+/g, " ").slice(0, 120);
@@ -333,18 +334,18 @@ export async function gunCompsLookup({ q, category, variant, env, fetchImpl }) {
   if (!url) return { ok: false, code: "bad_request", status: 400 };
 
   const fetchFn = fetchImpl || fetch;
-  let parsed = cacheGet(url);
+  let parsed = refresh ? null : cacheGet(url);
   let cached = !!parsed;
   if (!parsed) {
     let got;
     try {
-      got = await firecrawlScrape(url, key, "auto", fetchFn);
+      got = await firecrawlScrape(url, key, "auto", fetchFn, refresh);
     } catch (e) {
       return { ok: false, code: "gun_comps_error", status: 502 };
     }
     if (!got.ok || blockedMarkdown(got.markdown)) {
       try {
-        got = await firecrawlScrape(url, key, "stealth", fetchFn);
+        got = await firecrawlScrape(url, key, "stealth", fetchFn, refresh);
       } catch (e) {
         return { ok: false, code: "gun_comps_error", status: 502 };
       }

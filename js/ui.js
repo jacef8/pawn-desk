@@ -73,7 +73,12 @@ export function paintTicker() {
   const gold = g.spotGold ? "$" + Math.round(g.spotGold).toLocaleString("en-US") : "—";
   const silver = g.spotSilver ? "$" + Number(g.spotSilver).toFixed(2) : "—";
   const pct = state.rates && state.rates.meltPct ? state.rates.meltPct : 72;
-  el.textContent = stampNow()
+  const ready = state.conn?.ok && state.limits?.gunComps;
+  const status = !state.conn || state.conn.say === "Testing…" ? "Checking shop…" :
+    ready ? "Live pricing connected" : state.conn.ok ? "Firearm pricing off" : "Shop offline · Setup";
+  const dot = document.querySelector(".sys .dot");
+  if (dot) dot.classList.toggle("offline", !ready);
+  el.textContent = status + " · " + stampNow()
     + " · Gold " + gold
     + " · buying " + pct + "% of melt"
     + " · Silver " + silver
@@ -173,7 +178,7 @@ function itemCardHTML(sel) {
       <a class="btn accent" id="gunBrokerBtn" href="${esc(gunBrokerUrl(sel))}" target="_blank" rel="noopener noreferrer">GunBroker</a>
       <a class="btn accent" id="gunWatcherBtn" href="${esc(gunWatcherUrl(sel))}" target="_blank" rel="noopener noreferrer">GunWatcher</a>
     </div>
-    <p class="hint">TrueGunValue is the used sold average. GunBroker is completed auctions. GunWatcher is sold prices.</p>` : "";
+    <p class="hint">TrueGunValue is the used sold average. These links are for reference. Refresh price updates the estimate.</p>` : "";
   const modelLbl = guns ? "Caliber / Variant" : "Model / Variant";
   const modelPh = guns ? "e.g. 12 ga, 20 ga, 9mm, stainless" : "e.g. Artisan 5 qt";
   const blindNote = !guns && blind ? `<p class="hint warn">${esc(blind)}</p>` : "";
@@ -190,6 +195,10 @@ function itemCardHTML(sel) {
       <div class="srcTitle">${esc(ban.title)}</div>
       ${ban.note ? `<div class="srcNote">${esc(ban.note)}</div>` : ""}
     </div>
+    ${guns ? `<div class="gunStatus ${!state.live && !state.lookupBusy ? "warning" : ""}">
+      <span role="status">${esc((state.lookupMsg || "Checking TrueGunValue…") + (sel.customResale > 0 ? " Using custom resale." : !state.live && !state.lookupBusy ? " Using saved book price. Verify before quoting." : ""))}</span>
+      <button type="button" class="btn ghost" id="refreshGun" ${state.lookupBusy ? "disabled" : ""}>Refresh price</button>
+    </div>` : ""}
     <div class="pairRow">
       <div>
         <label class="lbl" for="model">${modelLbl} <span class="opt">optional</span></label>
@@ -197,11 +206,11 @@ function itemCardHTML(sel) {
       </div>
       <div>
         <label class="lbl" for="customResale">Custom Resale $ <span class="opt">optional</span></label>
-        <input id="customResale" class="num" inputmode="decimal" value="${sel.customResale || ""}" placeholder="Leave blank to use the book">
+        <input id="customResale" class="num" inputmode="decimal" value="${sel.customResale || ""}" placeholder="Leave blank for automatic pricing">
       </div>
     </div>
     ${guns ? gunBtns : blind ? blindNote : `<button type="button" class="${btnClass}" id="liveBtn">${btnLabel}</button>`}
-    ${lookupNote ? `<p class="hint">${esc(lookupNote)}</p>` : ""}
+    ${!guns && lookupNote ? `<p class="hint">${esc(lookupNote)}</p>` : ""}
   </div>`;
 }
 
@@ -433,11 +442,11 @@ function setupHTML() {
   }).join("");
   const pill = state.conn
     ? `<span class="pill ${state.conn.ok ? "fresh" : "old"}">${esc(state.conn.say)}</span>`
-    : `<span class="pill">Not tested</span>`;
+    : `<span class="pill">Checking connection…</span>`;
   return `<div class="setupWrap">
     <div class="card">
       <div class="lbl">Shop service</div>
-      <p class="hint">Address and token stay on this device. They never go in a backup file.</p>
+      <p class="hint">The shop address is filled in automatically. Save your token once per browser. Address and token stay on this device. They never go in a backup file.</p>
       <label class="lbl" for="srvUrl">Railway server URL</label>
       <input id="srvUrl" class="num" value="${esc(srv.url)}" placeholder="https://…">
       <label class="lbl" for="srvTok">Token</label>
@@ -445,7 +454,7 @@ function setupHTML() {
       <div class="row">
         <button type="button" class="btn" id="saveSrv">Save</button>
         <button type="button" class="btn ghost" id="testSrv">Test connection</button>
-        ${pill}
+        <span id="connectionStatus">${pill}</span>
       </div>
     </div>
     <div class="card">
@@ -498,15 +507,17 @@ function wire() {
   document.querySelectorAll("[data-mode]").forEach((b) => {
     b.onclick = () => { state.mode = b.dataset.mode; render(); };
   });
+  if ($("refreshGun")) $("refreshGun").onclick = () => runGunLookup(true);
   const model = $("model");
   if (model) {
     model.oninput = () => {
       if (!state.sel) return;
       state.sel.model = model.value;
+      if (isFirearm(state.sel)) scheduleGunLookup();
       render();
       const n = $("model");
       if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
-      if (isFirearm(state.sel)) scheduleGunLookup();
+
     };
     model.onkeydown = (e) => {
       if (e.key === "Enter" && state.sel && isFirearm(state.sel)) {
@@ -574,20 +585,19 @@ function wire() {
     b.onclick = () => { deleteDeal(b.dataset.del); render(); };
   });
 
-  const saveSrv = $("saveSrv");
-  if (saveSrv) saveSrv.onclick = () => {
-    saveServer(($("srvUrl").value || "").trim(), ($("srvTok").value || "").trim());
-    state.setupMsg = "Server saved on this device.";
-    render();
-  };
-  const testSrv = $("testSrv");
-  if (testSrv) testSrv.onclick = async () => {
-    saveServer(($("srvUrl").value || "").trim(), ($("srvTok").value || "").trim());
+  const connect = async () => {
+    const url = $("srvUrl").value.trim();
+    saveServer(url, url ? $("srvTok").value.trim() : "");
+    state.limits = null;
     state.conn = { ok: false, say: "Testing…" };
+    if (state.sel && isFirearm(state.sel)) resetGun();
     render();
-    state.conn = await ping();
-    render();
+    await bootLimits();
+    if (state.sel && isFirearm(state.sel)) await runGunLookup();
+    else render();
   };
+  if ($("saveSrv")) $("saveSrv").onclick = connect;
+  if ($("testSrv")) $("testSrv").onclick = connect;
   const saveRatesBtn = $("saveRates");
   if (saveRatesBtn) saveRatesBtn.onclick = () => {
     const rates = state.rates;
@@ -631,7 +641,12 @@ function pick(hit) {
     render();
     return;
   }
+  clearTimeout(gunTimer);
+  state.gunSeq++;
+  state.lookupBusy = false;
   state.sel = selectionFromHit(hit);
+  const {lo, hi, date, n, live, liveMid} = state.sel;
+  state.gunBook = {lo, hi, date, n, live, liveMid};
   state.q = pickName(hit);
   state.hits = [];
   state.live = null;
@@ -644,6 +659,8 @@ function pick(hit) {
 }
 
 function clearSel() {
+  clearTimeout(gunTimer);
+  state.lookupBusy = false;
   state.sel = null;
   state.q = "";
   state.hits = [];
@@ -750,33 +767,36 @@ function download(name, text, type) {
 }
 
 let gunTimer = 0;
-function scheduleGunLookup() {
+function resetGun() {
   clearTimeout(gunTimer);
+  state.gunSeq++;
+  Object.assign(state.sel, state.gunBook);
+  state.live = null;
+  state.lookupBusy = true;
+  state.lookupMsg = "Checking TrueGunValue…";
+}
+
+function scheduleGunLookup() {
+  resetGun();
   gunTimer = setTimeout(() => runGunLookup(), 600);
 }
 
-async function ensureLimits() {
-  if (state.limits) return state.limits;
-  const got = await ping();
-  if (got && got.limits) state.limits = got.limits;
-  return state.limits;
-}
-
-async function runGunLookup() {
+async function runGunLookup(refresh = false) {
   const sel = state.sel;
   if (!sel || !isFirearm(sel)) return;
-  const limits = await ensureLimits();
-  if (!limits || !limits.gunComps) return;
-  const seq = ++state.gunSeq;
-  state.lookupBusy = true;
-  state.lookupMsg = "Checking TrueGunValue...";
+  resetGun();
+  const seq = state.gunSeq;
   render();
   try {
-    const live = await fetchGunComps(gunLookupQuery(sel), trueGunValueKind(sel), sel.model || "");
+    if (refresh || !state.limits) await bootLimits();
+    if (seq !== state.gunSeq) return;
+    if (!state.limits?.gunComps) throw new Error("disabled");
+    const live = await fetchGunComps(gunLookupQuery(sel), trueGunValueKind(sel), sel.model || "", refresh);
     if (seq !== state.gunSeq) return;
     state.live = live;
     const price = Number(live.suggested) || Number(live.usedAvg) || 0;
-    if (price > 0 && !(Number(state.sel.customResale) > 0)) {
+    if (!(price > 0)) throw new Error("missing");
+    {
       state.sel.liveMid = price;
       state.sel.live = true;
       state.sel.n = live.filterMatched >= 2 ? live.filterMatched : (live.soldCount || 0);
@@ -786,21 +806,32 @@ async function runGunLookup() {
         state.sel.hi = live.filteredRange.hi;
       }
     }
-    state.lookupMsg = "";
+    state.lookupMsg = live.cached ? "Saved TrueGunValue result · up to 6 hours old" : "TrueGunValue updated";
   } catch (e) {
     if (seq !== state.gunSeq) return;
     state.live = null;
-    state.lookupMsg = "";
+    if (e.code === "bad_token") {
+      state.conn = { ok: false, say: "Check your token in Setup." };
+      state.limits = null;
+    }
+    const reason = !state.conn?.ok ? state.conn?.say : !state.limits?.gunComps ?
+      "Live firearm pricing is disabled." : "TrueGunValue lookup failed.";
+    state.lookupMsg = reason + " Live price unavailable.";
   }
-  if (seq !== state.gunSeq) return;
   state.lookupBusy = false;
   render();
 }
 
+let connectionSeq = 0;
 export async function bootLimits() {
-  if (!loadServer().url) return;
+  const id = ++connectionSeq;
   const got = await ping();
-  if (got && got.limits) state.limits = got.limits;
+  if (id !== connectionSeq) return;
+  state.conn = got;
+  const status = $("connectionStatus");
+  if (status) status.textContent = got.say;
+  state.limits = got.limits || null;
+  paintTicker();
 }
 
 export async function bootMetals() {

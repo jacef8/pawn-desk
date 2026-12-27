@@ -324,3 +324,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
   .rateRow span { grid-column: 1 / -1; }
   .logRow { grid-template-columns: minmax(0, 1fr) auto; }
 }
+
+.sys .dot.offline {background:#ffbc73;box-shadow:none}
+.gunStatus {display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:14px;color:var(--good);margin:8px 0;flex-wrap:wrap}
+.gunStatus span {flex:1 1 150px}
+.gunStatus.warning {color:#ffca91;font-weight:600}
+.gunStatus .btn {width:auto;padding:7px 12px;font-size:14px;min-height:38px}

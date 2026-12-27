@@ -202,6 +202,7 @@ export async function handle({ path, method, token, body, env, signal, query }) 
         q: query && query.q,
         category: query && query.category,
         variant: query && query.variant,
+        refresh: query && query.refresh === "1",
         env
       });
       if (out.ok) {
@@ -220,6 +221,7 @@ export async function handle({ path, method, token, body, env, signal, query }) 
     return reply(200, { ok: true, images: { mediaTypes: OK_TYPES, maxCount: MAX_IMAGES, maxBytes: MAX_IMAGE_BYTES },
                         ebay: ebayReady(env),
                         gunbroker: gunReady(env),
+                        shopAuthorized: !env.PAWN_TOKEN || token === env.PAWN_TOKEN,
                         gunComps: gunCompsReady(env).gunComps,
                         gunSource: gunCompsReady(env).gunSource,
                         /* IS THE PICTURE READER GOING TO WORK AT ALL?

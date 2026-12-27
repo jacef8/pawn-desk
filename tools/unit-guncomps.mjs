@@ -155,6 +155,13 @@ ok(viaHandle.status === 200 && viaHandle.body.ok && viaHandle.body.usedAvg === 1
 ok(viaHandle.body.cached === true, "GET /gun-comps uses the six-hour cache");
 ok(JSON.stringify(viaHandle.body).indexOf("fc-secret-key") < 0, "GET /gun-comps never echoes the key");
 
+const fresh = await handle({ path: "/gun-comps", method: "GET", token: "t",
+  query: { q: "Browning A5", category: "shotgun", refresh: "1" }, env });
+ok(fresh.body.cached === false && calls.length === 4 && calls.slice(2).every(c => c.body.maxAge === 0), "refresh bypasses both caches");
+for (const token of ["t", "wrong", ""]) {
+  const check = await handle({ path: "/limits", method: "GET", token, env });
+  ok(check.body.shopAuthorized === (token === "t"), "connection status checks shop authorization");
+}
 globalThis.fetch = realFetch;
 gunCacheClear();
 

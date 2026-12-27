@@ -21,9 +21,10 @@ export async function ping() {
   const u = base();
   if (!u) return { ok: false, code: "no_server", say: "No server address saved yet." };
   try {
-    const r = await fetch(u + "/limits", { signal: AbortSignal.timeout(12000) });
+    const r = await fetch(u + "/limits", { cache: "no-store", headers: token() ? { "x-pawn-token": token() } : {}, signal: AbortSignal.timeout(12000) });
     const j = await readJson(r);
     if (!r.ok || !j) return { ok: false, code: "bad", say: "The service answered, but not with a limits page." };
+    if (j.shopAuthorized === false) return { ok: false, code: "bad_token", say: token() ? "Token rejected. Check Setup." : "Enter the shop token in Setup." };
     const sold = j.ebay && (j.ebay.soldSource || j.ebay.sold);
     return {
       ok: true,
@@ -35,14 +36,16 @@ export async function ping() {
   }
 }
 
-export async function fetchGunComps(q, category, variant) {
+export async function fetchGunComps(q, category, variant, refresh = false) {
   const u = base();
   if (!u) throw Object.assign(new Error("no_server"), { code: "no_server" });
   const params = new URLSearchParams();
   params.set("q", String(q || "").slice(0, 120));
   if (category) params.set("category", String(category));
+  if (refresh) params.set("refresh", "1");
   if (variant) params.set("variant", String(variant).slice(0, 40));
   const r = await fetch(u + "/gun-comps?" + params.toString(), {
+    cache: "no-store",
     headers: token() ? { "x-pawn-token": token() } : {},
     signal: AbortSignal.timeout(45000)
   });

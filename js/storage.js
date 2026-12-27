@@ -69,7 +69,7 @@ export function saveRates(rates) {
 export function loadServer() {
   try {
     return {
-      url: localStorage.getItem(KEYS.server) || "",
+      url: localStorage.getItem(KEYS.server) || "https://pawn-desk-production.up.railway.app",
       token: localStorage.getItem(KEYS.token) || ""
     };
   } catch (e) {
