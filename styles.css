@@ -368,3 +368,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 #marketPhoto { background:#18202b; color:white; border:1px solid #ffffff40; border-radius:14px; max-width:min(94vw,650px) }
 #marketPhoto::backdrop { background:#060c17cf }
 #marketPhoto img { display:block; max-width:100%; max-height:60vh; margin:10px auto; min-width:min(60vw,360px); object-fit:contain }
+
+.variantActions,.variantChoices {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.variantActions .btn {width:auto;flex:1 0 auto;padding:10px 15px;min-height:44px}
+.variantChoices .modelPick {margin:0;min-height:40px}
+.srcBanner[hidden] {display:none}
+.variantAlert,.srcBanner.variantAlert {background:#392b1d;color:#ffd496;border:2px solid #eeab56;border-radius:12px;padding:12px}
+.variantAlert strong {display:block;margin-bottom:6px}

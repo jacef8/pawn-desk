@@ -73,7 +73,7 @@ export function marketHTML(m, applied, esc) {
   }).join("");
   return `<section class="market">
     <b>eBay comparisons</b>
-    ${m.exact?`<button type="button" id="backMarket" class="modelPick">← All models</button>`:""}
+    ${m.exact?.original?`<button type="button" id="backMarket" class="modelPick">← All models</button>`:""}
     ${m.groups.length>1?'<p class="hint">Few exact sales. Check the item type or model before using related results.</p>':""}
     <div class="marketTabs">${m.groups.map((g,i)=>`<button type="button" data-group="${i}" aria-pressed="${i===m.index}">${esc(g.term)} · ${g.sold.error?"—":g.sold.n} sold</button>`).join("")}</div>
     <div class="marketTabs">${[["sold","Sold · 90 days",sold],["active","Active",active]].map(([id,label,r])=>`<button type="button" data-market="${id}" aria-pressed="${m.tab===id}">${label} (${r.error?"—":r.n})</button>`).join("")}</div>

@@ -1,4 +1,4 @@
-import { marketHTML, research, subset } from "./market.js";
+import { model as modelCode, marketHTML, research, subset } from "./market.js";
 /* Screens for Price, Gold, Deal Log, and Setup. One workspace on Price:
    search, condition, completeness, and the offer all sit on the same
    page. Step labels name the order. No multi-page wizard. */
@@ -7,7 +7,7 @@ import { trend, historyData, jewelryResult } from "./metals.js";
 import { CATALOG, COND, COMPLETE, BUY_DEFAULT, catById, GOLD_PURITY } from "./catalog.js";
 import {
   money, quote, capWhy, pawnLadder, selectionFromHit,
-  sourceBanner, offerReceipt, compsNeedCheck, pillLabel, pillKind
+  sourceBanner, offerReceipt, pillLabel, pillKind
 } from "./pricing.js";
 import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind, gunLookupQuery } from "./search.js";
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
@@ -96,7 +96,7 @@ export function setTab(tab) {
 export function render() {
   const view = $("view");
   if (!view) return;
-  // The delayed lookup can redraw twice while the clerk pauses between keys.
+  // Entering edit mode redraws the card to hide the previous offer.
   // Restore only the field that still owns focus, including a mid-string edit.
   const field = document.activeElement;
   const caret = field?.id === "model" && field.value === state.sel?.model
@@ -133,9 +133,9 @@ function priceHTML() {
           ${showHits ? `<div class="hits" id="hits">${hits.map(hitHTML).join("")}</div>` : ""}
         </div>
         ${sel ? itemCardHTML(sel) : (showHits ? "" : emptyPickHTML())}
-        ${listingHTML()}
+        ${sel?.pending ? "" : listingHTML()}
       </div>
-      ${sel && q && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
+      ${sel && q && !sel.pending && !sel.unmatched && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
       ${sel ? condHTML(sel) : ""}
     </div>
     <aside class="offerCard" id="offerCard">
@@ -172,7 +172,7 @@ function wireMarket() {
       state.lookupMsg = "Clear Custom Resale before applying sold prices.";
       return;
     }
-    if (state.exact && state.sel) state.sel.model="";
+    if (state.sel) state.sel.model=m.filter || "";
     state.exact=null;
     useSales({...live,filter:m.filter},group.term);
     state.lookupMsg = "Pricing from " + group.term + " " + m.filter;
@@ -220,14 +220,39 @@ function emptyPickHTML() {
   </div>`;
 }
 
+function variantChoices(sel, guns) {
+  const choices = new Set();
+  if (guns) {
+    if (/Ruger American Rifle/i.test(sel.name)) {
+      for (const value of ["Gen 1","Gen 2","30-06","Predator","Ranch"]) choices.add(value);
+    }
+    for (const sale of state.live?.recentSales || []) {
+      if (sale.condition && !/^used$/i.test(sale.condition)) continue;
+      const caliber = String(sale.caliber || "").trim();
+      if (caliber && caliber.length <= 24) choices.add(caliber);
+      for (const match of (sale.title || "").matchAll(/\b(gen\s*(?:ii|i|[12])|predator|ranch|takedown|stainless|compact|magnum|hunter|sporting|sweet sixteen|LT-20)\b/gi))
+        choices.add(match[0]);
+    }
+  } else {
+    const market = state.market?.exact?.original || state.market;
+    for (const group of market?.groups || []) {
+      for (const listing of [...(group.sold.listings || []), ...(group.active.listings || [])]) {
+        const code = modelCode(listing.title || "");
+        if (code) choices.add(code);
+      }
+    }
+  }
+  return [...choices].slice(0,12).map(v =>
+    `<button type="button" class="modelPick" data-variant="${esc(v)}">${esc(v)}</button>`).join("");
+}
+
 function itemCardHTML(sel) {
   const blind = ebayBlindReason(sel.catId, sel.itemId, sel.name);
   const guns = isFirearm(sel);
   const ban = sourceBanner(sel, state.live);
-  const need = compsNeedCheck(sel);
-  const btnLabel = state.lookupBusy ? "Looking up…"
-    : need ? "Check Live eBay Comps" : "Re-check eBay comps";
-  const btnClass = need ? "btn accent" : "btn quiet";
+  const choices = variantChoices(sel,guns);
+  const fallback = guns && state.live?.variant && state.live.filterMatched < 2;
+  const disabled = state.lookupBusy ? "disabled" : "";
   const note = usefulNote(sel.note);
   const lookupNote = lookupNoteText();
   const gunBtns = guns ? `<div class="gunPair">
@@ -245,29 +270,36 @@ function itemCardHTML(sel) {
         <div class="itemName" id="pickedName">${esc(sel.name)}</div>
         <div class="hint">${esc(sel.catLabel)}</div>
       </div>
-      <span class="pill ${pillKind(sel, state.live)}" id="freshPill">${esc(pillLabel(sel, state.live))}</span>
+      <span class="pill ${pillKind(sel, state.live)}" id="freshPill" ${sel.pending || sel.unmatched ? "hidden" : ""}>${esc(pillLabel(sel, state.live))}</span>
     </div>
     ${note ? `<p class="hint">${esc(note)}</p>` : ""}
-    <div class="srcBanner ${ban.kind}" id="srcBanner">
+    <div class="srcBanner ${fallback ? "variantAlert" : ban.kind}" id="srcBanner" ${sel.pending || sel.unmatched ? "hidden" : ""}>
+      ${fallback ? '<strong role="alert">Too few exact matches · Overall model average</strong>' : ""}
       <div class="srcTitle">${esc(ban.title)}</div>
       ${ban.note ? `<div class="srcNote">${esc(ban.note)}</div>` : ""}
     </div>
-    ${guns ? `<div class="gunStatus ${!state.live && !state.lookupBusy ? "warning" : ""}">
+    ${guns && !sel.pending ? `<div class="gunStatus ${!state.live && !state.lookupBusy ? "warning" : ""}">
       <span role="status">${esc((state.lookupMsg || "Checking TrueGunValue…") + (sel.customResale > 0 ? " Using custom resale." : !state.live && !state.lookupBusy ? " Using saved book price. Verify before quoting." : ""))}</span>
-      <button type="button" class="btn ghost" id="refreshGun" ${state.lookupBusy ? "disabled" : ""}>Refresh price</button>
     </div>` : ""}
     <div class="pairRow">
       <div>
         <label class="lbl" for="model">${modelLbl} <span class="opt">optional</span></label>
-        <input id="model" class="num" value="${esc(sel.model || "")}" placeholder="${esc(modelPh)}">
+        <input id="model" class="num" enterkeyhint="search" autocomplete="off" value="${esc(sel.model || "")}" placeholder="${esc(modelPh)}">
       </div>
       <div>
         <label class="lbl" for="customResale">Custom Resale $ <span class="opt">optional</span></label>
         <input id="customResale" class="num" inputmode="decimal" value="${sel.customResale || ""}" placeholder="Leave blank for automatic pricing">
       </div>
     </div>
-    ${guns ? gunBtns : blind ? blindNote : `<button type="button" class="${btnClass}" id="liveBtn">${btnLabel}</button>`}
-    ${!guns && lookupNote ? `<p class="hint">${esc(lookupNote)}</p>` : ""}
+    ${guns || !blind ? `<div class="variantActions">
+      <button type="button" class="btn accent" id="searchVariant" ${disabled}>${state.lookupBusy ? "Searching…" : "Search"}</button>
+      <button type="button" class="btn ghost" id="clearVariant">Clear</button>
+      <button type="button" class="btn ghost" id="${guns ? "refreshGun" : "liveBtn"}" ${disabled}>Refresh price</button>
+    </div>
+    ${choices ? `<div class="variantChoices"><span class="hint">Quick search</span>${choices}</div>` : ""}
+    ${sel.pending ? '<p class="hint" role="status">Press Enter or Search to check this variant.</p>' : ""}` : blindNote}
+    ${guns ? gunBtns : ""}
+    ${!guns && !sel.pending && lookupNote ? `<p role="status" class="${!state.lookupBusy && /unavailable|unchanged|no matching/i.test(lookupNote) ? "variantAlert" : "hint"}">${esc(lookupNote)}</p>` : ""}
   </div>`;
 }
 
@@ -322,6 +354,8 @@ function condHTML(sel) {
 }
 
 function offerHTML(sel, q) {
+  if (sel.unmatched && !state.lookupBusy && !sel.pending && !sel.customResale) return '<p class="variantAlert">No confirmed price for this model. Search again, clear the variant or enter a custom resale value.</p>';
+  if (sel.pending) return '<p role="status">Search the new variant or clear it to see the offer.</p>';
   if (state.lookupBusy && !sel.customResale) return '<p role="status">Checking prices before calculating the offer…</p>';
   const loan = state.mode === "loan";
   const sug = loan ? q.loan : q.buy;
@@ -576,40 +610,63 @@ function wire() {
   document.querySelectorAll("[data-mode]").forEach((b) => {
     b.onclick = () => { state.mode = b.dataset.mode; render(); };
   });
-  if ($("refreshGun")) $("refreshGun").onclick = () => runGunLookup(true);
   const model = $("model");
-  if (model) {
-    model.oninput = () => {
-      if (!state.sel) return;
-      if (!isFirearm(state.sel) && state.sel.model !== model.value) {
-        state.gunSeq++;
-        state.lookupBusy = false;
-        state.market = null;
-        state.exact = null;
-        if (state.live && state.sel.kind !== "live") {
-          state.live = null;
-          Object.assign(state.sel,state.gunBook);
-          state.lookupMsg = "Model changed. Check eBay again.";
-        }
+  if (model && $("searchVariant")) {
+    const sel = state.sel;
+    const submit = (value,refresh=false) => {
+      sel.model = value.trim();
+      sel.unmatched = !isFirearm(sel) && Boolean(sel.model || sel.kind === "live");
+      if (!isFirearm(sel) && sel.kind !== "live") {
+        Object.assign(sel,state.gunBook);
+        state.live = null;
       }
-      state.sel.model = model.value;
-      if (isFirearm(state.sel)) scheduleGunLookup();
+      sel.pending = false;
+      if (isFirearm(sel)) return runGunLookup(refresh);
+      const original = state.market?.exact?.original || state.market;
+      state.exact = null;
+      const code = modelCode(sel.model);
+      const exact = code && code === sel.model.toUpperCase() ? {code,kind:sel.name,original} : null;
+      runLookup(false,exact);
+    };
+    model.oninput = () => {
+      sel.model = model.value;
+      if (sel.pending) {
+        if (isFirearm(sel)) {
+          $("trueGunValueBtn").href = trueGunValueUrl(sel);
+          $("gunBrokerBtn").href = gunBrokerUrl(sel);
+          $("gunWatcherBtn").href = gunWatcherUrl(sel);
+        }
+        return;
+      }
+      state.gunSeq++;
+      state.lookupBusy = false;
+      sel.pending = true;
       render();
     };
-    model.onkeydown = (e) => {
-      if (e.key === "Enter" && state.sel && isFirearm(state.sel)) {
+    model.onkeydown = e => {
+      if (e.key === "Enter" && !e.isComposing) {
         e.preventDefault();
-        runGunLookup();
+        if (!state.lookupBusy) submit(model.value);
       }
     };
-  }
+    $("searchVariant").onclick = () => submit(model.value);
+    $("clearVariant").onclick = () => submit("");
+    ($("refreshGun") || $("liveBtn")).onclick = () => submit(model.value,true);
+    document.querySelectorAll("[data-variant]").forEach(b => b.onclick = () => {
+      let value = b.dataset.variant;
+      if (isFirearm(sel)) {
+        const gen = /\bgen(?:eration)?[\s.-]*(ii|i|[12])\b/i;
+        const current = model.value.trim();
+        if (gen.test(value)) value = (current.replace(gen,"").trim()+" "+value).trim();
+        else if (gen.test(current)) value += " "+current.match(gen)[0];
+      }
+      submit(value);
+    });
+  } else if (model) model.oninput = () => { state.sel.model = model.value; };
   const custom = $("customResale");
   if (custom) custom.onchange = () => {
     if (state.sel) { state.sel.customResale = Number(custom.value) || 0; render(); }
   };
-  if ($("liveBtn")) $("liveBtn").disabled = state.lookupBusy;
-  const liveBtn = $("liveBtn");
-  if (liveBtn) liveBtn.onclick = () => runLookup();
   if ($("liveTyped")) $("liveTyped").disabled = state.lookupBusy;
   const liveTyped = $("liveTyped");
   if (liveTyped) liveTyped.onclick = () => runLookup(true);
@@ -735,7 +792,6 @@ function pick(hit) {
     render();
     return;
   }
-  clearTimeout(gunTimer);
   state.gunSeq++;
   state.lookupBusy = false;
   state.market = null;
@@ -755,7 +811,6 @@ function pick(hit) {
 }
 
 function clearSel() {
-  clearTimeout(gunTimer);
   state.lookupBusy = false;
   state.market = null;
   state.exact = null;
@@ -775,6 +830,7 @@ function clearSel() {
 
 function useSales(live,qtext) {
       state.live = live;
+      if (state.sel) state.sel.unmatched = false;
       if (!state.sel) {
         state.sel = {
           kind: "live", id: "live", name: qtext, catId: "tools", catLabel: catById("tools").label,
@@ -804,7 +860,7 @@ async function runLookup(fromTyped, exact=null) {
   const catId = sel ? sel.catId : "";
   const itemId = sel ? sel.itemId : "";
   const blind = ebayBlindReason(catId, itemId, qtext);
-  if (blind) { state.lookupMsg = blind; render(); return; }
+  if (blind) { state.lookupBusy = false; state.lookupMsg = blind; render(); return; }
   state.lookupBusy = true;
   state.lookupMsg = "Looking up sold prices…";
   render();
@@ -830,11 +886,11 @@ async function runLookup(fromTyped, exact=null) {
           (live.n<4?"Small sample. Verify condition and accessories.":"");
       } else {
         state.lookupMsg=exact.code+(live.error?" lookup unavailable.":" has no matching used sales.")+
-          " Previous pricing unchanged. Active prices are for reference only.";
+          " Active prices are for reference only.";
       }
     } else if (live.n>=4 && live.basis==="sold") useSales(live,qtext);
     else state.lookupMsg = live.error ? "Sold search unavailable. Check your connection or try again." :
-      "Only "+live.n+" exact sales. Pricing unchanged. Review the listings below.";
+      "Only "+live.n+" exact sales. Review the listings below.";
   }
   render();
 }
@@ -883,19 +939,12 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
-let gunTimer = 0;
 function resetGun() {
-  clearTimeout(gunTimer);
   state.gunSeq++;
   Object.assign(state.sel, state.gunBook);
   state.live = null;
   state.lookupBusy = true;
   state.lookupMsg = "Checking TrueGunValue…";
-}
-
-function scheduleGunLookup() {
-  resetGun();
-  gunTimer = setTimeout(() => runGunLookup(), 600);
 }
 
 async function runGunLookup(refresh = false) {
