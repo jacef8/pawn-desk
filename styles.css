@@ -372,7 +372,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .variantActions,.variantChoices {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .variantActions .btn {width:auto;flex:1 0 auto;padding:10px 15px;min-height:44px}
 .variantChoices .modelPick {margin:0;min-height:40px}
-.srcBanner[hidden] {display:none}
+.srcBanner[hidden],.pill[hidden] {display:none}
 .variantAlert,.srcBanner.variantAlert {background:#392b1d;color:#ffd496;border:2px solid #eeab56;border-radius:12px;padding:12px}
 .variantAlert strong {display:block;margin-bottom:6px}
 

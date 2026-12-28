@@ -200,6 +200,14 @@ function hitHTML(h) {
   </button>`;
 }
 
+function makerHelp(name,model,ar) {
+  if (ar || /^ar[ -]?15$/i.test(model.trim())) {
+    return "AR-15 is a platform. Check the manufacturer and exact model marked on the item. If " +
+      (name || "the brand") + " appears only on the optic, select Optic and enter its model separately.";
+  }
+  return "Use the manufacturer and model marked on the item.";
+}
+
 function emptyPickHTML() {
   const typed = state.q.trim();
   if (!typed) {
@@ -210,6 +218,7 @@ function emptyPickHTML() {
       <select id="arDirectory" class="num"><option value="">Choose a manufacturer or type below</option>
         ${arMakers.map(m=>`<option ${m.name===state.maker.maker?"selected":""}>${esc(m.name)}</option>`).join("")}
       </select>` : ""}
+    <p class="hint" id="makerHelp">${esc(makerHelp(state.maker.maker,state.maker.tail,state.maker.ar))}</p>
     <label class="lbl" for="makerName">Manufacturer</label>
     <input class="num" id="makerName" value="${esc(state.maker.maker)}">
     <label class="lbl" for="makerModel">Model</label>
@@ -288,6 +297,7 @@ function itemCardHTML(sel) {
       </div>
       <span class="pill ${pillKind(sel, state.live)}" id="freshPill" ${needsPrice || sel.pending || sel.unmatched ? "hidden" : ""}>${esc(pillLabel(sel, state.live))}</span>
     </div>
+    ${needsPrice && sel.entry && !state.lookupBusy ? `<button type="button" class="btn ghost" id="editMaker">Edit manufacturer or model</button>` : ""}
     ${note ? `<p class="hint">${esc(note)}</p>` : ""}
     <div class="srcBanner ${fallback ? "variantAlert" : ban.kind}" id="srcBanner" ${sel.pending || sel.unmatched ? "hidden" : ""}>
       ${fallback ? '<strong role="alert">Too few exact matches · Overall model average</strong>' : ""}
@@ -729,6 +739,7 @@ function wire() {
   if (custom) custom.onchange = () => {
     if (state.sel) { state.sel.customResale = Number(custom.value) || 0; render(); }
   };
+  if ($("editMaker")) $("editMaker").onclick = () => pick({...state.sel.entry,kind:"maker"});
   if ($("otherMaker")) $("otherMaker").onclick = () => pick({kind:"maker",maker:state.q.trim(),name:state.q.trim(),tail:""});
   const entry = $("makerModel");
   if (entry) {
@@ -736,6 +747,7 @@ function wire() {
     $("makerName").oninput = entry.oninput = () => {
       state.maker.maker = $("makerName").value.trim();
       state.maker.tail = entry.value;
+      $("makerHelp").textContent = makerHelp(state.maker.maker,entry.value,state.maker.ar);
       buttons.forEach(b => b.disabled = !entry.value.trim() || !state.maker.maker);
     };
     if ($("arDirectory")) $("arDirectory").onchange = () => {
@@ -749,7 +761,7 @@ function wire() {
       const name = state.maker.maker+" "+entry.value.trim();
       const existing = state.index.find(r => r.kind === "model" && r.name.toLowerCase() === name.toLowerCase() &&
         (itemId === "h1" ? r.catId === "hunt" : isFirearm(r) && trueGunValueKind(r) === trueGunValueKind({itemId})));
-      pick(existing || {kind:"unlisted",id:"unlisted:"+name,name,itemId,catId:itemId==="h1"?"hunt":"guns"});
+      pick(existing || {entry:{...state.maker},kind:"unlisted",id:"unlisted:"+name,name,itemId,catId:itemId==="h1"?"hunt":"guns"});
       if (itemId === "h1") runLookup(false);
     });
   }
@@ -892,6 +904,7 @@ function pick(hit) {
   state.market = null;
   state.exact = null;
   state.sel = selectionFromHit(hit);
+  if (hit.entry) state.sel.entry = hit.entry;
   const {lo, hi, date, n, live, liveMid} = state.sel;
   state.gunBook = {lo, hi, date, n, live, liveMid};
   state.q = pickName(hit);
@@ -1076,8 +1089,16 @@ async function runGunLookup(refresh = false) {
       state.conn = { ok: false, say: "Check your token in Setup." };
       state.limits = null;
     }
+    const errors = {
+      unreadable:"TrueGunValue returned no readable sale price for this entry.",
+      missing:"No usable price was returned for this entry.",
+      blocked:"The pricing site blocked this request. Try again later.",
+      firecrawl_quota:"The pricing service reached its request limit.",
+      firecrawl_auth:"The pricing service rejected its credentials.",
+      gun_comps_error:"The pricing service could not retrieve this page. Try again later."
+    };
     const reason = !state.conn?.ok ? state.conn?.say : !state.limits?.gunComps ?
-      "Live firearm pricing is disabled." : "TrueGunValue lookup failed.";
+      "Live firearm pricing is disabled." : errors[e.code] || "TrueGunValue lookup failed.";
     state.lookupMsg = reason + " Live price unavailable.";
   }
   state.lookupBusy = false;
