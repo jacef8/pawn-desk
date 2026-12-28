@@ -2,6 +2,7 @@
    search, condition, completeness, and the offer all sit on the same
    page. Step labels name the order. No multi-page wizard. */
 
+import { trend, historyData, jewelryResult } from "./metals.js";
 import { CATALOG, COND, COMPLETE, BUY_DEFAULT, catById, GOLD_PURITY } from "./catalog.js";
 import {
   money, quote, capWhy, pawnLadder, selectionFromHit,
@@ -113,7 +114,7 @@ function priceHTML() {
   return `<div class="priceGrid">
     <div class="colMain">
       <div class="card">
-        <div class="stepLbl"><span>1</span><b>Pick item</b></div>
+        <div class="stepLbl"><span>1</span><b>Pick item</b><button type="button" class="btn ghost" id="clearItem">New Item</button></div>
         <label class="lbl" for="q">What's on the counter?</label>
         <div class="searchWrap">
           <input id="q" class="search" type="search" autocomplete="off" spellcheck="false"
@@ -121,6 +122,7 @@ function priceHTML() {
           ${showHits ? `<div class="hits" id="hits">${hits.map(hitHTML).join("")}</div>` : ""}
         </div>
         ${sel ? itemCardHTML(sel) : (showHits ? "" : emptyPickHTML())}
+        ${listingHTML()}
       </div>
       ${sel && q ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
       ${sel ? condHTML(sel) : ""}
@@ -130,6 +132,16 @@ function priceHTML() {
       ${q ? offerHTML(sel, q) : `<div class="offerEmpty"><div class="offerKicker">Suggested offer</div><p>Pick an item, tap condition, and the offer lands here.</p></div>`}
     </aside>
   </div>`;
+}
+
+function listingHTML() {
+  const live = state.live;
+  if (!live?.listings?.length) return "";
+  const kind = live.basis === "sold" ? "sold" : "asking";
+  const used = live.n >= 3 && state.sel?.live && !state.sel.customResale;
+  return `<details class="matches" open><summary>${live.n} eBay ${kind} listings · ${used ? "used for pricing" : "reference only"}</summary>
+    <p class="hint">${esc(live.query)} · Median $${live.mid.toFixed(2)} · Check the model and accessories.</p>
+    <div>${live.listings.map(c=>`<p><strong>$${c.price.toFixed(2)}</strong> ${esc(c.title)}<small>${esc([c.condition,c.date].filter(Boolean).join(" · "))}</small></p>`).join("")}</div></details>`;
 }
 
 function hitHTML(h) {
@@ -296,7 +308,7 @@ function offerHTML(sel, q) {
       </div>
     </details>
     <button type="button" class="btn primary" id="logDeal">Log Deal</button>
-    <button type="button" class="btn ghost" id="clearItem">New Item</button>
+
     <details class="math">
       <summary>Show math, comps &amp; 60-day terms</summary>
       <p>Resale ${money(Math.round(q.resale))}. Loan rate ${q.ltv}%. Buy rate ${q.buyPct}%. Floor ${money(q.buyFloor)}. Multiple ${q.buyMult}×.</p>
@@ -335,6 +347,7 @@ function karatTile(k, spot, pct, on) {
   </button>`;
 }
 
+const jewelry = { gold: ["","","",""], silver: ["","","",""] };
 function goldHTML() {
   const g = state.gold;
   const metal = metalOf(g.karat);
@@ -352,14 +365,10 @@ function goldHTML() {
     : "Weigh it to see melt.";
   return `<div class="goldWrap">
     <div class="spotRow">
-      <div class="spotWin">
-        <div class="lbl">Gold / troy oz</div>
-        <div class="spotNums">${g.spotGold ? money(g.spotGold) : "—"}</div>
-      </div>
-      <div class="spotWin">
-        <div class="lbl">Silver / troy oz</div>
-        <div class="spotNums">${g.spotSilver ? "$" + Number(g.spotSilver).toFixed(2) : "—"}</div>
-      </div>
+      ${["gold","silver"].map(m=>`<button type="button" data-metal="${m}" aria-pressed="${metal===m}" class="spotWin metalChoice">
+        <span class="lbl">${m==="gold"?"Gold":"Silver"} · spot / troy oz</span>
+        <span class="spotNums">${(m==="gold"?g.spotGold:g.spotSilver)?.toLocaleString("en-US",{style:"currency",currency:"USD"}) || "—"}</span>
+      </button>`).join("")}
       <button type="button" class="btn ghost tiny" id="editSpot">${g.editSpot ? "Done" : "Edit spot"}</button>
     </div>
     <p class="hint spotMeta">${esc(spotLine())}</p>
@@ -367,12 +376,24 @@ function goldHTML() {
       <label class="lbl">Gold<input id="spotGold" class="num" inputmode="decimal" value="${g.spotGold || ""}"></label>
       <label class="lbl">Silver<input id="spotSilver" class="num" inputmode="decimal" value="${g.spotSilver || ""}"></label>
     </div>` : ""}
-    <div class="card karatCard">
-      <div class="lbl">Gold karats · ${pct}% buy per gram</div>
-      <div class="tapGrid five">${goldKarats.map((k) => karatTile(k, g.spotGold, pct, g.karat === k)).join("")}</div>
-      <div class="lbl" style="margin-top:12px">Silver purity · ${pct}% buy per gram</div>
-      <div class="tapGrid silverTwo">${silverP.map((k) => karatTile(k, g.spotSilver, pct, g.karat === k)).join("")}</div>
+    <div class="card trend" id="metalTrend">${trend(state.history,metal)}</div>
+    <div class="row">
+      <button class="mode ${!g.jewelry?"on":""}" id="meltMode">Melt</button>
+      <button class="mode ${g.jewelry?"on":""}" id="jewelMode">Jewelry resale</button>
     </div>
+    <div class="card karatCard">
+      <div class="lbl">${metal==="gold"?"Gold karats":"Silver purity"} · ${pct}% buy per gram</div>
+      <div class="tapGrid ${metal==="gold"?"five":"silverTwo"}">${(metal==="gold"?goldKarats:silverP).map(k=>karatTile(k,spot,pct,g.karat===k)).join("")}</div>
+    </div>
+    ${g.jewelry ? `<div class="card">
+      <b>Price the intact piece</b>
+      <p class="hint">Use sold pieces with similar purity, weight, maker, stones and condition. Include stone value only once. Deduct repairs and selling fees.</p>
+      <div class="jewels">${["Sold 1 $","Sold 2 $","Sold 3 $","Costs $"].map((label,i)=>`<label class="lbl">${label}<input class="num" type="number" min="0" step=".01" data-jewel="${i}" value="${esc(jewelry[metal][i])}"></label>`).join("")}</div>
+      <div role="status" id="jewelResult">${jewelryResult(jewelry[metal].slice(0,3),jewelry[metal][3],state.rates)}</div>
+      <p class="hint">Optional metal comparison · ${g.karat} net metal weight in ${g.unit}. Exclude stones.</p>
+      <input id="weight" aria-label="Net metal weight" class="num" inputmode="decimal" value="${esc(g.weight)}">
+      <p>${esc(summary)} Metal value is separate from the resale estimate.</p>
+    </div>` : `
     <div class="goldSplit">
       <div class="card">
         <div class="lbl">Weight</div>
@@ -389,7 +410,7 @@ function goldHTML() {
         <p class="goldSum" id="goldSummary">${esc(summary)}</p>
         <button type="button" class="btn primary" id="logGold" ${offer ? "" : "disabled"}>Log Deal</button>
       </div>
-    </div>
+    </div>`}
   </div>`;
 }
 
@@ -564,6 +585,21 @@ function wire() {
   document.querySelectorAll("[data-unit]").forEach((b) => {
     b.onclick = () => { state.gold.unit = b.dataset.unit; render(); };
   });
+  document.querySelectorAll("[data-metal]").forEach(b => b.onclick = () => {
+    const g = state.gold;
+    const old = metalOf(g.karat);
+    if (old === b.dataset.metal) return;
+    g[old] = {weight:g.weight,karat:g.karat};
+    Object.assign(g,g[b.dataset.metal] || {karat:old==="gold"?".925":"14K",weight:""});
+    render();
+  });
+  if ($("meltMode")) $("meltMode").onclick = () => { state.gold.jewelry=false; render(); };
+  if ($("jewelMode")) $("jewelMode").onclick = () => { state.gold.jewelry=true; render(); };
+  document.querySelectorAll("[data-jewel]").forEach(input => input.oninput = () => {
+    const values = jewelry[metalOf(state.gold.karat)];
+    values[input.dataset.jewel] = input.value;
+    $("jewelResult").innerHTML = jewelryResult(values.slice(0,3),values[3],state.rates);
+  });
   const weight = $("weight");
   if (weight) weight.oninput = () => { state.gold.weight = weight.value; render(); const w = $("weight"); if (w) { w.focus(); w.setSelectionRange(w.value.length, w.value.length); } };
   const editSpot = $("editSpot");
@@ -677,6 +713,8 @@ function clearSel() {
 
 async function runLookup(fromTyped) {
   const sel = state.sel;
+  const requested = state.q;
+  const request = ++state.gunSeq;
   const qtext = fromTyped ? state.q.trim() : lookupQuery(sel, state.q);
   if (!qtext) return;
   const catId = sel ? sel.catId : "";
@@ -688,6 +726,8 @@ async function runLookup(fromTyped) {
   render();
   try {
     const live = await fetchSold(qtext, sel ? sel.name : qtext);
+    if (request !== state.gunSeq || state.sel !== sel) return;
+    if (!sel && state.q !== requested) { state.lookupBusy = false; state.lookupMsg = ""; render(); return; }
     state.live = live;
     if (live.n >= 3 && live.mid > 0) {
       if (!state.sel) {
@@ -713,6 +753,7 @@ async function runLookup(fromTyped) {
       state.lookupMsg = "Too few sold prices. Type a resale if you know it.";
     }
   } catch (e) {
+    if (request !== state.gunSeq || state.sel !== sel) return;
     const code = e && e.code;
     state.lookupMsg = code === "no_server"
       ? "Save the shop service under Setup first."
@@ -835,6 +876,10 @@ export async function bootLimits() {
 }
 
 export async function bootMetals() {
+  historyData().then(data => {
+    state.history = data;
+    if ($("metalTrend")) $("metalTrend").innerHTML = trend(data,metalOf(state.gold.karat));
+  });
   const got = await fetchMetals();
   if (got) {
     state.gold.spotGold = got.gold;

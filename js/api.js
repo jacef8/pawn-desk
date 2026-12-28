@@ -80,10 +80,13 @@ export async function fetchSold(q, kind) {
     err.body = j;
     throw err;
   }
-  const comps = (j.comps || []).map((c) => Number(c.price != null ? c.price : c)).filter((n) => n > 0);
-  comps.sort((a, b) => a - b);
+  const listings = (j.comps || []).filter(Boolean).map(c => ({
+    price: Number(c.price ?? c), title: String(c.what || c.title || "Title unavailable"),
+    date: c.when || "", condition: c.cond || ""
+  })).filter(c => Number.isFinite(c.price) && c.price > 0).sort((a,b) => a.price-b.price);
+  const comps = listings.map(c => c.price);
   const n = comps.length;
-  const mid = n ? comps[Math.floor(n / 2)] : 0;
+  const mid = n ? (comps[Math.floor((n-1)/2)] + comps[Math.floor(n/2)]) / 2 : 0;
   const lo = n ? comps[Math.floor(n * 0.25)] : 0;
   const hi = n ? comps[Math.min(n - 1, Math.floor(n * 0.75))] : 0;
   return {
@@ -91,7 +94,7 @@ export async function fetchSold(q, kind) {
     basis: j.basis === "sold" ? "sold" : (j.basis || "asking"),
     source: j.source || "",
     warning: j.warning || "",
-    n, lo, hi, mid, comps,
+    n, lo, hi, mid, comps, listings, query:q,
     url: j.url || ""
   };
 }

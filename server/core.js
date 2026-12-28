@@ -71,6 +71,7 @@ function spendToday(add) {
 import { syncMerge } from "./store.js";
 import { ebayComps, ebayReady } from "./ebay.js";
 import { gunProbe, gunReady, egressIPs } from "./gunbroker.js";
+import { metalHistory } from "./history.js";
 import { gunCompsLookup, gunCompsReady } from "./truegunvalue.js";
 const DEFAULT_ORIGIN = "https://jacef8.github.io";
 const MAX_IMAGES = 4;
@@ -176,6 +177,12 @@ export async function handle({ path, method, token, body, env, signal, query }) 
   /* The address GunBroker's key form asks to whitelist. Only this service
      can see it, and it is the service's own public address - nothing
      secret, no key required. */
+  if (path === "/metal-history") {
+    if (method !== "GET") return fail("not_found", 404);
+    try { return reply(200, await metalHistory()); }
+    catch { return fail("history_unavailable", 503); }
+  }
+
   if (path === "/gun/ip") {
     /* Deliberately NOT token-gated: the one person who needs this is
        standing in front of GunBroker's key form in a browser, with no way

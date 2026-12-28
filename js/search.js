@@ -144,7 +144,19 @@ export function catalogEntries() {
 }
 
 export function buildIndex(prices) {
-  return bookRows(prices).concat(catalogEntries());
+  const rows = bookRows(prices).concat(catalogEntries());
+  const brands = ["Craftsman","Kobalt","DeWalt","Milwaukee","Ryobi","Makita","Bosch","Ridgid","Porter Cable","Metabo","Skil","Hercules","Bauer","Black & Decker"];
+  const types = ["drill","impact driver","impact wrench","chop saw","miter saw","table saw","circular saw","reciprocating saw","jigsaw","drill press","angle grinder","router","shop vac","torque wrench","socket set","bench grinder","tile saw","laser level","finish nail gun","band saw"];
+  for (const type of types) {
+    const base = rows.find(r => r.catId === "tools" && r.value && (type === "drill" || type === "impact driver" ? r.itemId === "t1" : r.name.toLowerCase().includes(type)));
+    if (!base) continue;
+    for (const brand of brands) {
+      const name = brand + " " + type;
+      if (rows.some(r => norm(r.name) === norm(name))) continue;
+      rows.push({...base, name, hay:norm(name), id:"tool:"+name, note:"General tool estimate. Check sold listings for the model and included accessories."});
+    }
+  }
+  return rows;
 }
 
 export function search(query, index, limit) {
