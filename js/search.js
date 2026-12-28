@@ -143,6 +143,95 @@ export function catalogEntries() {
   return out;
 }
 
+// Directory entries only suggest names. No price or rate belongs to a maker.
+const additionalAR = [
+  "Franklin Armory","Adams Arms","Alexander Arms","Alex Pro Firearms|APF","Andro Corp Industries|Andro Corp|ACI",
+  "ArmaLite|Arma Lite","Ballistic Advantage","Barrett","Battle Arms Development|BAD",
+  "Black Rain Ordnance|BRO","Blackout Defense",
+  "Caracal","Centurion Arms","Christensen Arms","Cobalt Kinetics","Core15|Core 15",
+  "Del-Ton|Del Ton|Delton|DTI","DPMS|Panther Arms|DPMS Panther Arms","DS Arms|DSA",
+  "DRD Tactical","Eagle Arms","F-1 Firearms|F1 Firearms","Faxon Firearms|Faxon",
+  "Fulton Armory","Grey Ghost Precision|GGP","Great Lakes Firearms|GLFA|Great Lakes Firearms and Ammunition",
+  "Griffin Armament","Harrington & Richardson|H&R","HM Defense","JP Enterprises|JP Rifles",
+  "Kaiser US","KE Arms","LaRue Tactical|LaRue","Lancer Systems",
+  "Les Baer","Lone Star Armory","Matrix Arms","Midwest Industries",
+  "Nemo Arms","New Frontier Armory|NFA","Nordic Components","Olympic Arms",
+  "Patriot Ordnance Factory|POF|POF USA|POF-USA","Plum Crazy","Primary Weapons Systems|PWS",
+  "Pro2A Tactical","Q LLC","Rainier Arms","Radian Weapons|Radian","Rise Armament",
+  "Roam","San Tan Tactical","Schmeisser","Seekins Precision|Seekins",
+  "Sharps Bros","Sionics Weapon Systems|Sionics","Sons of Liberty Gun Works|SOLGW",
+  "Spike's Tactical|Spikes Tactical|Spikes","Standard Manufacturing",
+  "Tactical Edge","Troy Industries|Troy","Type-A Rifles|BG Defense",
+  "V Seven","VLTOR","War Sport","White Oak Armament","Wilson Combat",
+  "Yankee Hill Machine|YHM","ZEV Technologies|ZEV","ZRODelta"
+];
+const directory = [
+  ...additionalAR,
+  "Rock River Arms|RRA|Rock River", "Palmetto State Armory|PSA|Palmetto State|Palmetto State Armoury",
+  "Primary Arms|PA Optics|Primary Arms Optics", "Smith & Wesson|S&W|Smith and Wesson|Smith Wesson",
+  "Springfield Armory|Springfield", "Heckler & Koch|HK|H&K|Heckler and Koch",
+  "Sig Sauer|Sig|SigSauer", "Fabrique Nationale|FN|FN America", "Rock Island Armory|RIA",
+  "Daniel Defense|DD", "Bravo Company Manufacturing|BCM|Bravo Company", "Lewis Machine & Tool|LMT",
+  "Aero Precision|Aero", "Anderson Manufacturing|Anderson", "Diamondback Firearms|DB Firearms",
+  "Savage Arms|Savage", "Henry Repeating Arms|Henry", "Ruger|Sturm Ruger", "Thompson/Center|T/C",
+  "American Tactical|ATI", "Kel-Tec|KelTec", "Hi-Point|Hi Point", "CZ|CZ USA", "Wilson Combat",
+  "Bear Creek Arsenal|BCA", "Radical Firearms", "Stag Arms", "Bushmaster", "Windham Weaponry",
+  "Geissele", "Noveske", "LWRC|LWRC International|LWRCI", "CMMG", "Knight's Armament|KAC", "IWI", "Century Arms",
+  "Zastava", "Arsenal", "Bergara", "Christensen Arms", "Weatherby", "Howa", "Sako", "Tikka",
+  "Kimber","Colt","Browning","Winchester","Benelli","Beretta","Remington","Marlin","Mossberg",
+  "Maverick","Glock","Taurus","Canik","Walther","Stoeger","CVA","SCCY","Tisas","Rossi","Heritage",
+  "Stevens","Franchi","TriStar","Hatsan","Girsan","Bersa","Kahr","SAR USA",
+  "North American Arms|NAA","Charter Arms","Chiappa","Uberti","Pedersoli","Traditions","Cimarron",
+  "Bul Armory","Staccato","Shadow Systems","GForce Arms","B&T","Derya","Bond Arms",
+  "Vortex|Vortex Optics","Leupold","Holosun","Trijicon","EOTech","Aimpoint","Burris","Bushnell",
+  "Athlon Optics","Nightforce","Swampfox","Steiner","Zeiss","Swarovski Optik","Nikon","Simmons",
+  "UTG","Sightmark","Vector Optics","Meprolight","Crimson Trace","Hawke","Arken Optics"
+];
+export const manufacturers = [...new Set(directory)].map(entry => {
+  const [name,...aliases] = entry.split("|");
+  return {name,keys:[name,...aliases].map(norm)};
+});
+
+const arNames = new Set([
+  ...additionalAR.map(entry=>entry.split("|")[0]),
+  "Rock River Arms","Palmetto State Armory","Smith & Wesson","Springfield Armory","Heckler & Koch",
+  "Sig Sauer","Fabrique Nationale","Daniel Defense","Bravo Company Manufacturing","Lewis Machine & Tool",
+  "Aero Precision","Anderson Manufacturing","Diamondback Firearms","Savage Arms","Ruger","American Tactical",
+  "Bear Creek Arsenal","Radical Firearms","Stag Arms","Bushmaster","Windham Weaponry","Geissele","Noveske",
+  "LWRC","CMMG","Knight's Armament","IWI","Colt","Mossberg","Remington"
+]);
+export const arMakers = manufacturers.filter(m=>arNames.has(m.name)).sort((a,b)=>a.name.localeCompare(b.name));
+
+function makerHits(raw, q, index) {
+  if (/\bar[ -]?15\b/i.test(raw)) {
+    const term = raw.replace(/\bar[ -]?15\b/i," ").trim().replace(/\s+/g," ");
+    const hits = arMakers.flatMap(m=>{
+      const key = m.keys.find(k=>norm(term)===k || norm(term).startsWith(k+" "));
+      if (!key && !m.keys.some(k=>k.startsWith(norm(term)))) return [];
+      const tail = key ? term.split(" ").slice(key.split(" ").length).join(" ") : "";
+      return [{kind:"maker",id:"ar:"+m.name,maker:m.name,name:[m.name,"AR-15",tail].filter(Boolean).join(" "),tail,ar:true,exact:!!key}];
+    });
+    hits.sort((a,b)=>Number(b.exact)-Number(a.exact));
+    if (!term || !hits.length) hits.unshift({kind:"maker",id:"ar:all",maker:term,name:"Browse AR-15 manufacturers",ar:true,tail:"",exact:true});
+    return hits;
+  }
+  if (q.length < 2) return [];
+  const hits = [];
+  for (const maker of manufacturers) {
+    const key = maker.keys.find(k => q === k || q.startsWith(k+" "));
+    if (!key && !(q.length >= 3 && maker.keys.some(k => k.startsWith(q)))) continue;
+    const tail = key ? raw.trim().replace(/\s+/g," ").split(" ").slice(key.split(" ").length).join(" ") : "";
+    const name = [maker.name,tail].filter(Boolean).join(" ");
+    const match = tail && index.find(r=>r.kind==="model" && norm(r.name)===norm(name));
+    if (match) {
+      if (norm(name)!==q) hits.push({...match,exact:true,maker:maker.name});
+      continue;
+    }
+    hits.push({kind:"maker",id:"maker:"+maker.name,name,maker:maker.name,tail,exact:!!key});
+  }
+  return hits.sort((a,b)=>Number(b.exact)-Number(a.exact) || b.maker.length-a.maker.length);
+}
+
 export function buildIndex(prices) {
   const rows = bookRows(prices).concat(catalogEntries());
   const brands = ["Craftsman","Kobalt","DeWalt","Milwaukee","Ryobi","Makita","Bosch","Ridgid","Porter Cable","Metabo","Skil","Hercules","Bauer","Black & Decker"];
@@ -187,7 +276,12 @@ export function search(query, index, limit) {
     out.push(x.row);
     if (out.length >= cap) break;
   }
-  return out;
+  const makers = makerHits(String(query),q,index);
+  if (makers.length && makers[0].exact && !out.some(r => norm(r.name)===q)) {
+    const pos = makers[0].tail && out.some(r => r.kind === "model" && norm(r.name).startsWith(q)) ? 1 : 0;
+    out.splice(pos,0,makers.shift());
+  }
+  return out.concat(makers).slice(0,cap);
 }
 
 export function pickName(row) {

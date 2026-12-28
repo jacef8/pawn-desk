@@ -38,6 +38,14 @@ async function open(viewport) {
 console.log("\n  desktop price screen");
 {
   const { page, errs } = await open({ width: 1280, height: 800 });
+  await page.fill("#q","RRA");
+  await page.locator("[data-pick]").first().click({timeout:3000});
+  ok(await page.inputValue("#makerName")==="Rock River Arms" && await page.locator('[data-type="0"]').isDisabled(),"maker alone requires a model");
+  await page.fill("#makerModel","Example");
+  await page.click('[data-type="0"]');
+  await page.waitForSelector("#searchVariant:enabled",{timeout:6000});
+  ok(await page.locator("#suggested").count()===0 && await page.locator("#logDeal").count()===0, "no unverified offer on failed lookup");
+  await page.click("#clearItem");
   await page.fill("#q", "KitchenAid");
   await page.waitForSelector("[data-pick]", { timeout: 5000 });
   const first = await page.locator("[data-pick]").first().innerText();
@@ -315,6 +323,14 @@ console.log("\n  phone firearm comps");
 console.log("\n  phone price screen");
 {
   const { page, errs } = await open({ width: 390, height: 844 });
+  await page.fill("#q","RRA");
+  await page.locator("[data-pick]").first().click({timeout:3000});
+  ok(await page.inputValue("#makerName")==="Rock River Arms" && await page.locator('[data-type="0"]').isDisabled(),"maker alone requires a model");
+  await page.fill("#makerModel","Example");
+  await page.click('[data-type="0"]');
+  await page.waitForSelector("#searchVariant:enabled",{timeout:6000});
+  ok(await page.locator("#suggested").count()===0 && await page.locator("#logDeal").count()===0, "no unverified offer on failed lookup");
+  await page.click("#clearItem");
   await page.fill("#q", "KitchenAid");
   await page.waitForSelector("[data-pick]");
   await page.locator("[data-pick]").first().click();
@@ -556,6 +572,18 @@ console.log("\n  live TrueGunValue on a Browning A5");
   await phone.page.waitForSelector("#searchVariant:enabled");
   ok(requests.length>count,"quick selection starts another lookup");
   ok(await phone.page.evaluate(()=>document.documentElement.scrollWidth<=390),"controls fit a phone");
+  await phone.page.click("#clearItem");
+  await phone.page.fill("#q","AR-15");
+  await phone.page.locator("[data-pick]").first().click();
+  await phone.page.selectOption("#arDirectory",{label:"Palmetto State Armory"},{timeout:3000});
+  ok(await phone.page.inputValue("#makerName")==="Palmetto State Armory" && await phone.page.locator("#arDirectory option").count()>60,"AR directory selects a maker on mobile");
+  await phone.page.click("#clearItem");
+  await phone.page.fill("#q","Primary Arms");
+  await phone.page.locator("[data-pick]").first().click();
+  await phone.page.fill("#makerModel","Example optic");
+  await phone.page.click('[data-type="3"]');
+  await phone.page.waitForSelector("#searchVariant:enabled",{timeout:5000});
+  ok(await phone.page.locator("#liveBtn").count()===1 && await phone.page.locator("#refreshGun").count()===0,"optics use the eBay lookup");
   await phone.page.close();
   stub.close();
 }

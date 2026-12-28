@@ -9,7 +9,7 @@ import {
   money, quote, capWhy, pawnLadder, selectionFromHit,
   sourceBanner, offerReceipt, pillLabel, pillKind
 } from "./pricing.js";
-import { search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind, gunLookupQuery } from "./search.js";
+import { arMakers, search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind, gunLookupQuery } from "./search.js";
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
 import {
   loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
@@ -135,7 +135,7 @@ function priceHTML() {
         ${sel ? itemCardHTML(sel) : (showHits ? "" : emptyPickHTML())}
         ${sel?.pending ? "" : listingHTML()}
       </div>
-      ${sel && q && !sel.pending && !sel.unmatched && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b>${resaleHTML(sel, q)}</div>` : ""}
+      ${sel && q && q.resale > 0 && !sel.pending && !sel.unmatched && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b>${resaleHTML(sel, q)}</div>` : ""}
       ${sel ? condHTML(sel) : ""}
     </div>
     <aside class="offerCard" id="offerCard">
@@ -190,6 +190,8 @@ function wireMarket() {
 }
 
 function hitHTML(h) {
+  if (h.kind === "maker") return `<button type="button" class="hit" data-pick="${esc(h.id)}">
+    <span class="hitName">${esc(h.name)}</span><span class="hitMeta">Choose type &amp; model</span></button>`;
   const range = h.lo && h.hi ? money(h.lo) + "–" + money(h.hi)
     : h.value ? "~" + money(h.value) : h.catLabel;
   return `<button type="button" class="hit" data-pick="${esc(h.id)}">
@@ -203,7 +205,20 @@ function emptyPickHTML() {
   if (!typed) {
     return `<p class="hint">Type the item. Tap the match. Condition and what's with it stay on this screen.</p>`;
   }
+  if (state.maker) return `<div class="itemCard">
+    ${state.maker.ar ? `<label class="lbl" for="arDirectory">AR-15 manufacturers</label>
+      <select id="arDirectory" class="num"><option value="">Choose a manufacturer or type below</option>
+        ${arMakers.map(m=>`<option ${m.name===state.maker.maker?"selected":""}>${esc(m.name)}</option>`).join("")}
+      </select>` : ""}
+    <label class="lbl" for="makerName">Manufacturer</label>
+    <input class="num" id="makerName" value="${esc(state.maker.maker)}">
+    <label class="lbl" for="makerModel">Model</label>
+    <input class="num" id="makerModel" value="${esc(state.maker.tail)}" placeholder="Enter the model name or number">
+    <p class="hint">Choose the item type to search for this model.</p>
+    <div class="variantActions">${["Rifle","Pistol","Shotgun","Optic"].map((t,i)=>`<button class="btn ghost" data-type="${i}" ${state.maker.tail.trim() && state.maker.maker ? "" : "disabled"}>${t}</button>`).join("")}</div>
+  </div>`;
   return `<div class="itemCard" style="margin-top:12px">
+    <button type="button" class="btn ghost" id="otherMaker">Unlisted firearm or optic</button>
     <div class="itemName">${esc(typed)}</div>
     <p class="hint">Not in the book. Look up sold prices, or type what it resells for.</p>
     <div class="srcBanner need">
@@ -249,7 +264,8 @@ function variantChoices(sel, guns) {
 function itemCardHTML(sel) {
   const blind = ebayBlindReason(sel.catId, sel.itemId, sel.name);
   const guns = isFirearm(sel);
-  const ban = sourceBanner(sel, state.live);
+  const needsPrice = sel.kind === "unlisted" && !sel.live && !sel.customResale;
+  const ban = needsPrice ? {kind:"need",title:state.lookupBusy ? "Searching…" : "No verified resale price",note:"Check the model or enter a custom resale amount."} : sourceBanner(sel, state.live);
   const choices = variantChoices(sel,guns);
   const fallback = guns && state.live?.variant && state.live.filterMatched < 2;
   const disabled = state.lookupBusy ? "disabled" : "";
@@ -270,7 +286,7 @@ function itemCardHTML(sel) {
         <div class="itemName" id="pickedName">${esc(sel.name)}</div>
         <div class="hint">${esc(sel.catLabel)}</div>
       </div>
-      <span class="pill ${pillKind(sel, state.live)}" id="freshPill" ${sel.pending || sel.unmatched ? "hidden" : ""}>${esc(pillLabel(sel, state.live))}</span>
+      <span class="pill ${pillKind(sel, state.live)}" id="freshPill" ${needsPrice || sel.pending || sel.unmatched ? "hidden" : ""}>${esc(pillLabel(sel, state.live))}</span>
     </div>
     ${note ? `<p class="hint">${esc(note)}</p>` : ""}
     <div class="srcBanner ${fallback ? "variantAlert" : ban.kind}" id="srcBanner" ${sel.pending || sel.unmatched ? "hidden" : ""}>
@@ -279,7 +295,7 @@ function itemCardHTML(sel) {
       ${ban.note ? `<div class="srcNote">${esc(ban.note)}</div>` : ""}
     </div>
     ${guns && !sel.pending ? `<div class="gunStatus ${!state.live && !state.lookupBusy ? "warning" : ""}">
-      <span role="status">${esc((state.lookupMsg || "Checking TrueGunValue…") + (sel.customResale > 0 ? " Using custom resale." : !state.live && !state.lookupBusy ? " Using saved book price. Verify before quoting." : ""))}</span>
+      <span role="status">${esc((state.lookupMsg || "Checking TrueGunValue…") + (sel.customResale > 0 ? " Using custom resale." : !needsPrice && !state.live && !state.lookupBusy ? " Using saved book price. Verify before quoting." : ""))}</span>
     </div>` : ""}
     <div class="pairRow">
       <div>
@@ -371,6 +387,7 @@ function offerHTML(sel, q) {
   if (sel.unmatched && !state.lookupBusy && !sel.pending && !sel.customResale) return '<p class="variantAlert">No confirmed price for this model. Search again, clear the variant or enter a custom resale value.</p>';
   if (sel.pending) return '<p role="status">Search the new variant or clear it to see the offer.</p>';
   if (state.lookupBusy && !sel.customResale) return '<p role="status">Checking prices before calculating the offer…</p>';
+  if (sel.kind === "unlisted" && !(q.resale > 0)) return '<p role="status">A verified price or custom resale amount is needed for an offer.</p>';
   const loan = state.mode === "loan";
   const sug = loan ? q.loan : q.buy;
   const low = loan ? q.loanLow : q.buyLow;
@@ -628,6 +645,7 @@ function wire() {
   const q = $("q");
   if (q) {
     q.oninput = () => {
+      state.maker = null;
       state.q = q.value;
       if (!state.sel) state.market = null;
       state.hits = search(state.q, state.index, 10);
@@ -711,6 +729,30 @@ function wire() {
   if (custom) custom.onchange = () => {
     if (state.sel) { state.sel.customResale = Number(custom.value) || 0; render(); }
   };
+  if ($("otherMaker")) $("otherMaker").onclick = () => pick({kind:"maker",maker:state.q.trim(),name:state.q.trim(),tail:""});
+  const entry = $("makerModel");
+  if (entry) {
+    const buttons = document.querySelectorAll("[data-type]");
+    $("makerName").oninput = entry.oninput = () => {
+      state.maker.maker = $("makerName").value.trim();
+      state.maker.tail = entry.value;
+      buttons.forEach(b => b.disabled = !entry.value.trim() || !state.maker.maker);
+    };
+    if ($("arDirectory")) $("arDirectory").onchange = () => {
+      $("makerName").value = $("arDirectory").value;
+      entry.oninput();
+      entry.focus();
+    };
+    buttons.forEach(b => b.onclick = () => {
+      if (!entry.value.trim() || !state.maker.maker) return;
+      const itemId = [state.maker.ar ? "g5" : "g10","g7","g2","h1"][Number(b.dataset.type)];
+      const name = state.maker.maker+" "+entry.value.trim();
+      const existing = state.index.find(r => r.kind === "model" && r.name.toLowerCase() === name.toLowerCase() &&
+        (itemId === "h1" ? r.catId === "hunt" : isFirearm(r) && trueGunValueKind(r) === trueGunValueKind({itemId})));
+      pick(existing || {kind:"unlisted",id:"unlisted:"+name,name,itemId,catId:itemId==="h1"?"hunt":"guns"});
+      if (itemId === "h1") runLookup(false);
+    });
+  }
   if ($("liveTyped")) $("liveTyped").disabled = state.lookupBusy;
   const liveTyped = $("liveTyped");
   if (liveTyped) liveTyped.onclick = () => runLookup(true);
@@ -830,6 +872,15 @@ function wire() {
 }
 
 function pick(hit) {
+  if (hit.kind === "maker") {
+    clearSel();
+    state.maker = hit;
+    state.q = hit.maker || 'AR-15';
+    render();
+    (hit.ar && !hit.maker ? $("arDirectory") : $("makerModel"))?.focus();
+    return;
+  }
+  state.maker = null;
   if (hit.kind === "cat") {
     state.q = hit.name;
     state.hits = search(hit.name, state.index, 10);
@@ -855,6 +906,7 @@ function pick(hit) {
 }
 
 function clearSel() {
+  state.maker = null;
   state.lookupBusy = false;
   state.market = null;
   state.exact = null;

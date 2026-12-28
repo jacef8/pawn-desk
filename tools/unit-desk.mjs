@@ -51,6 +51,13 @@ const gun = search("Remington 870", idx, 8);
 ok(gun.length && /870/.test(gun[0].name), "Remington 870 finds a book row — " + (gun[0] && gun[0].name));
 ok(gun[0].kind === "model", "a named gun comes from the 559-row book");
 
+for (const [query,expected] of [["RRA","Rock River Arms"],["PSA","Palmetto State Armory"],["Primary Arms","Primary Arms"],["PSA Dagger","Palmetto State Armory Dagger"],["HK","Heckler & Koch"]]) {
+  const hit = search(query,idx,1)[0];
+  ok(hit?.kind==="maker" && hit.name===expected && !hit.value, query+" finds the maker without inventing a price");
+}
+for (const [query,expected] of [["AR15","ar:all"],["AR-15","ar:all"],["AR 15","ar:all"],["PSA AR15","ar:Palmetto State Armory"],["AR15 Rock River","ar:Rock River Arms"],["BCM AR-15","ar:Bravo Company Manufacturing"]]) {
+  ok(search(query,idx,1)[0]?.id===expected,query+" finds "+expected);
+}
 const miss = search("zzzz-not-a-thing", idx, 8);
 ok(miss.length === 0, "nonsense returns no fake match");
 
