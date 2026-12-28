@@ -272,6 +272,8 @@ export function trueGunValueSlug(q) {
    Browning-A5-12-ga is not a record. Takedown still is. */
 export function isCaliberLike(raw) {
   const s = String(raw || "").trim().toLowerCase().replace(/\s+/g, " ");
+  if (/\bgen(?:eration)?[\s.-]*(ii|i|[12])\b/.test(s)) return true;
+  if (/^\.?30\s*[-–—]?\s*(06|30)$/.test(s)) return true;
   if (!s) return false;
   if (/^\d+\s*(?:ga|g|gauge)$/.test(s)) return true;
   if (/^\d+\s*mm$/.test(s) || /^\d+mm$/.test(s)) return true;

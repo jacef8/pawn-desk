@@ -138,7 +138,7 @@ ok(pillLabel({ date: "2026-12-23", model: "VX-3HD" }, null, "2026-12-24") === "C
   const priceSrc = readFileSync(join(ROOT, "js/pricing.js"), "utf8");
   ok(!/Old range/.test(uiSrc + priceSrc), "Price screen source has no Old range label");
   ok(/Caliber \/ Variant/.test(uiSrc), "the firearm card labels the field Caliber / Variant");
-  ok(/e\.g\. 12 ga, 20 ga, 9mm, stainless/.test(uiSrc), "the firearm placeholder names gauges and calibers");
+  ok(/e\.g\. 30-06 Gen 2, 12 ga, 9mm/.test(uiSrc), "the firearm placeholder names gauges and calibers");
   ok(/Model \/ Variant/.test(uiSrc), "non-firearm items still say Model / Variant");
   ok(/Checking TrueGunValue/.test(uiSrc), "the firearm lookup says Checking TrueGunValue");
 }
@@ -229,6 +229,9 @@ ok(/Takedown/i.test(tgvModel), "TrueGunValue query includes the typed model — 
 ok(/rifle\/Ruger-10-22-Takedown\/price-historical-value$/i.test(tgvModel),
    "TrueGunValue Takedown is the rifle takedown page — " + tgvModel);
 ok(isCaliberLike("12 ga") && isCaliberLike("9mm") && isCaliberLike("stainless"), "12 ga, 9mm and stainless read as calibers");
+for (const model of ["30-06", "Gen2", "30-06 Gen II", "Gen 2 30-06"]) {
+  ok(gunLookupQuery({ name: "Ruger American Rifle", model }) === "Ruger American Rifle", model + " filters the base page");
+}
 ok(!isCaliberLike("Takedown"), "Takedown is a model, not a caliber");
 ok(gunLookupQuery({ name: "Browning A5", model: "12 ga" }) === "Browning A5",
    "a typed gauge does not get glued onto the TrueGunValue model name");
