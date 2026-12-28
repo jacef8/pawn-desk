@@ -62,7 +62,7 @@ export async function fetchGunComps(q, category, variant, refresh = false) {
 export async function fetchSold(q, kind) {
   const u = base();
   if (!u) throw Object.assign(new Error("no_server"), { code: "no_server" });
-  const body = JSON.stringify({ q: String(q || "").slice(0, 120), limit: 40, kind: kind || "", via: "soldcomps" });
+  const body = JSON.stringify({ q: String(q || "").slice(0, 120), limit: 40, kind: kind || "", via: "soldcomps", showThin: true });
   const headers = { "content-type": "application/json", "x-pawn-token": token() };
   const tryPath = async (path) => {
     const r = await fetch(u + path, {
@@ -80,10 +80,19 @@ export async function fetchSold(q, kind) {
     err.body = j;
     throw err;
   }
-  const listings = (j.comps || []).filter(Boolean).map(c => ({
+  const rows = (j.comps || []).filter(Boolean).map(c => ({
     price: Number(c.price ?? c), title: String(c.what || c.title || "Title unavailable"),
     date: c.when || "", condition: c.cond || ""
   })).filter(c => Number.isFinite(c.price) && c.price > 0).sort((a,b) => a.price-b.price);
+  const excluded = [];
+  const listings = rows.filter(c => {
+    const drill = /\bdrill\b/i.test(q) && !/\b(bits?|press|chuck|attachment|index)\b/i.test(q);
+    const saw = /\b(chop|mit[e]r|mitre) saw\b/i.test(q);
+    const part = (drill && /\b(bits?|drill index|attachment only|replacement chuck|drill press|countersink|forstner)\b/i.test(c.title)) ||
+      (saw && /\b(miter table|bracket|gauge guide|assembly|replacement|saw stand|blade guard|fence|switch|parts only)\b|^table\s*-/i.test(c.title));
+    if (part) excluded.push(c);
+    return !part;
+  });
   const comps = listings.map(c => c.price);
   const n = comps.length;
   const mid = n ? (comps[Math.floor((n-1)/2)] + comps[Math.floor(n/2)]) / 2 : 0;
@@ -94,7 +103,7 @@ export async function fetchSold(q, kind) {
     basis: j.basis === "sold" ? "sold" : (j.basis || "asking"),
     source: j.source || "",
     warning: j.warning || "",
-    n, lo, hi, mid, comps, listings, query:q,
+    n, lo, hi, mid, comps, listings, excluded, query:q,
     url: j.url || ""
   };
 }

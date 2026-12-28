@@ -457,7 +457,7 @@ export { ELEC_PART };
  * what an asking price is worth against a sale - and the ladder, by
  * design, will not give it the worse answer when it can give the better
  * one. A measurement needs both. */
-export async function ebayComps({ q, limit, kind, env, signal, via }) {
+export async function ebayComps({ q, limit, kind, env, signal, via, showThin = false }) {
   const query = String(q || "").trim().slice(0, 120);
   const kinds = kindWords(kind);
   if (!query) return { ok: false, code: "bad_request" };
@@ -478,7 +478,7 @@ export async function ebayComps({ q, limit, kind, env, signal, via }) {
     try {
       const got = await soldCompsFetch({ q: query, limit: n, kind, env, signal });
       const usable = got.comps.filter((c) => c.fit !== "part" && c.fit !== "lot" && c.fit !== "wrong");
-      if (usable.length >= MIN_SOLD) {
+      if (usable.length >= MIN_SOLD || (showThin && only === "soldcomps")) {
         const bits = [];
         if (got.skipped.newStock) bits.push(got.skipped.newStock + " new");
         if (got.skipped.stale) bits.push(got.skipped.stale + " over 90 days old");

@@ -26,3 +26,11 @@ const sold = await fetchSold("Craftsman drill");
 assert.equal(sold.mid,70);
 assert.deepEqual(sold.listings.map(r=>r.title),["Model A","Model B","Model C","Model D"]);
 console.log("Tool search, metal history, jewelry math, eBay evidence passed");
+globalThis.fetch = async ()=>Response.json({ok:true,basis:"sold",comps:[
+  {what:"Craftsman 20V Drill Driver",price:50},{what:"Craftsman Drill Bit Set",price:8},
+  {what:"Craftsman Drill Index",price:9},{what:"Craftsman Drill Driver Attachment Only",price:10}
+]});
+const tools = await fetchSold("Craftsman drill");
+assert.equal(tools.excluded.length,3);
+assert.equal(tools.mid,50);
+assert.equal((await fetchSold("drill bit set")).n,4);

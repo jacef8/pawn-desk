@@ -264,7 +264,7 @@ export async function handle({ path, method, token, body, env, signal, query }) 
       /* `via` is for tools/calibrate-asks.mjs only - it forces one rung of
          the source ladder so the same query can be priced both ways. */
       const out = await ebayComps({ q: body.q, limit: body.limit, kind: body.kind,
-                                    via: body.via, env, signal });
+                                    via: body.via, showThin: body.showThin === true, env, signal });
       if (out.ok) return reply(200, out);
       /* Pass eBay's own error name back. It is not a secret - it is
          invalid_client or invalid_scope - and it is the difference between

@@ -124,7 +124,7 @@ function priceHTML() {
         ${sel ? itemCardHTML(sel) : (showHits ? "" : emptyPickHTML())}
         ${listingHTML()}
       </div>
-      ${sel && q ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
+      ${sel && q && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
       ${sel ? condHTML(sel) : ""}
     </div>
     <aside class="offerCard" id="offerCard">
@@ -135,13 +135,16 @@ function priceHTML() {
 }
 
 function listingHTML() {
-  const live = state.live;
-  if (!live?.listings?.length) return "";
+  const live = state.reference || state.live;
+  if (!live?.listings || (!live.n && !live.excluded.length)) return "";
   const kind = live.basis === "sold" ? "sold" : "asking";
-  const used = live.n >= 3 && state.sel?.live && !state.sel.customResale;
+  const used = live === state.live && live.n >= 4 && state.sel?.live && !state.sel.customResale;
   return `<details class="matches" open><summary>${live.n} eBay ${kind} listings · ${used ? "used for pricing" : "reference only"}</summary>
-    <p class="hint">${esc(live.query)} · Median $${live.mid.toFixed(2)} · Check the model and accessories.</p>
-    <div>${live.listings.map(c=>`<p><strong>$${c.price.toFixed(2)}</strong> ${esc(c.title)}<small>${esc([c.condition,c.date].filter(Boolean).join(" · "))}</small></p>`).join("")}</div></details>`;
+    <p class="hint">${esc(live.query)}${live.n ? ` · Median $${live.mid.toFixed(2)}` : ""} · Check the model and accessories.</p>
+    <div>${live.listings.map(c=>`<p><strong>$${c.price.toFixed(2)}</strong> ${esc(c.title)}<small>${esc([c.condition,c.date].filter(Boolean).join(" · "))}</small></p>`).join("")}</div>
+    ${live.excluded.length ? `<details><summary>${live.excluded.length} possible accessories excluded</summary>
+      ${live.excluded.map(c=>`<p>$${c.price.toFixed(2)} · ${esc(c.title)}</p>`).join("")}</details>` : ""}
+  </details>`;
 }
 
 function hitHTML(h) {
@@ -277,6 +280,7 @@ function condHTML(sel) {
 }
 
 function offerHTML(sel, q) {
+  if (state.lookupBusy && !sel.customResale) return '<p role="status">Checking prices before calculating the offer…</p>';
   const loan = state.mode === "loan";
   const sug = loan ? q.loan : q.buy;
   const low = loan ? q.loanLow : q.buyLow;
@@ -367,7 +371,7 @@ function goldHTML() {
     <div class="spotRow">
       ${["gold","silver"].map(m=>`<button type="button" data-metal="${m}" aria-pressed="${metal===m}" class="spotWin metalChoice">
         <span class="lbl">${m==="gold"?"Gold":"Silver"} · spot / troy oz</span>
-        <span class="spotNums">${(m==="gold"?g.spotGold:g.spotSilver)?.toLocaleString("en-US",{style:"currency",currency:"USD"}) || "—"}</span>
+        <span class="spotNums">${((m==="gold"?g.spotGold:g.spotSilver)||null)?.toLocaleString("en-US",{style:"currency",currency:"USD"}) || "—"}</span>
       </button>`).join("")}
       <button type="button" class="btn ghost tiny" id="editSpot">${g.editSpot ? "Done" : "Edit spot"}</button>
     </div>
@@ -533,6 +537,16 @@ function wire() {
   if (model) {
     model.oninput = () => {
       if (!state.sel) return;
+      if (!isFirearm(state.sel) && state.sel.model !== model.value) {
+        state.gunSeq++;
+        state.lookupBusy = false;
+        state.reference = null;
+        if (state.live && state.sel.kind !== "live") {
+          state.live = null;
+          Object.assign(state.sel,state.gunBook);
+          state.lookupMsg = "Model changed. Check eBay again.";
+        }
+      }
       state.sel.model = model.value;
       if (isFirearm(state.sel)) scheduleGunLookup();
       render();
@@ -680,6 +694,7 @@ function pick(hit) {
   clearTimeout(gunTimer);
   state.gunSeq++;
   state.lookupBusy = false;
+  state.reference = null;
   state.sel = selectionFromHit(hit);
   const {lo, hi, date, n, live, liveMid} = state.sel;
   state.gunBook = {lo, hi, date, n, live, liveMid};
@@ -697,6 +712,7 @@ function pick(hit) {
 function clearSel() {
   clearTimeout(gunTimer);
   state.lookupBusy = false;
+  state.reference = null;
   state.sel = null;
   state.q = "";
   state.hits = [];
@@ -715,6 +731,7 @@ async function runLookup(fromTyped) {
   const sel = state.sel;
   const requested = state.q;
   const request = ++state.gunSeq;
+  state.reference = null;
   const qtext = fromTyped ? state.q.trim() : lookupQuery(sel, state.q);
   if (!qtext) return;
   const catId = sel ? sel.catId : "";
@@ -728,8 +745,9 @@ async function runLookup(fromTyped) {
     const live = await fetchSold(qtext, sel ? sel.name : qtext);
     if (request !== state.gunSeq || state.sel !== sel) return;
     if (!sel && state.q !== requested) { state.lookupBusy = false; state.lookupMsg = ""; render(); return; }
-    state.live = live;
-    if (live.n >= 3 && live.mid > 0) {
+    if (live.n >= 4 && live.mid > 0) {
+      state.reference = null;
+      state.live = live;
       if (!state.sel) {
         state.sel = {
           kind: "live", id: "live", name: qtext, catId: "tools", catLabel: catById("tools").label,
@@ -750,7 +768,9 @@ async function runLookup(fromTyped) {
         ? "Sold prices landed."
         : "These are asking prices, not sales. Treat them high.";
     } else {
-      state.lookupMsg = "Too few sold prices. Type a resale if you know it.";
+      state.reference = live;
+      state.lookupMsg = "Only " + live.n + " matching sales. Need four to update pricing. " +
+        (/chop saw/i.test(qtext) ? "For woodworking models, try a miter saw search." : "Check the model or enter a resale.");
     }
   } catch (e) {
     if (request !== state.gunSeq || state.sel !== sel) return;
