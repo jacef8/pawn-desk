@@ -135,7 +135,7 @@ function priceHTML() {
         ${sel ? itemCardHTML(sel) : (showHits ? "" : emptyPickHTML())}
         ${sel?.pending ? "" : listingHTML()}
       </div>
-      ${sel && q && !sel.pending && !sel.unmatched && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b></div>` : ""}
+      ${sel && q && !sel.pending && !sel.unmatched && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b>${resaleHTML(sel, q)}</div>` : ""}
       ${sel ? condHTML(sel) : ""}
     </div>
     <aside class="offerCard" id="offerCard">
@@ -353,6 +353,13 @@ function condHTML(sel) {
   </div>`;
 }
 
+function resaleHTML(sel, q) {
+  const source = sel.customResale > 0 ? "Custom resale" :
+    state.live?.variant && state.live.filterMatched < 2 ? "Overall model average" : "";
+  return `<div class="anticipated"><span>Anticipated resale${source ? `<small>${source}</small>` : ""}</span>
+    <strong>${money(Math.round(q.resale))}</strong></div>`;
+}
+
 function offerHTML(sel, q) {
   if (sel.unmatched && !state.lookupBusy && !sel.pending && !sel.customResale) return '<p class="variantAlert">No confirmed price for this model. Search again, clear the variant or enter a custom resale value.</p>';
   if (sel.pending) return '<p role="status">Search the new variant or clear it to see the offer.</p>';
@@ -370,6 +377,7 @@ function offerHTML(sel, q) {
     </div>
     <div class="bigOffer" id="suggested">${money(sug)}</div>
     <div class="band">Safe range: ${money(low)}–${money(high)}</div>
+    ${resaleHTML(sel, q)}
     <div class="receipt" id="offerReceipt">
       <p>${esc(rec.line1)}</p>
       <p>${esc(rec.line2)}</p>
