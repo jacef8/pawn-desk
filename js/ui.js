@@ -317,20 +317,24 @@ function lookupNoteText() {
   return msg;
 }
 
+function detailRows(rows) {
+  return `<dl class="detailRows">${rows.map(([label,value]) =>
+    `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`;
+}
+
 function gunCompsHTML(sel) {
   const live = state.live;
-  if (live && live.source === "truegunvalue") {
-    const sales = (live.recentSales || []).filter((s) => !s.condition || /^used$/i.test(s.condition)).slice(0, 8);
-    const rows = sales.map((s) => {
-      const bits = [money(s.price), s.soldDate, s.caliber, s.title].filter(Boolean);
-      return `<p class="gunSale">${esc(bits.join(" · "))}</p>`;
-    }).join("");
-    const avg = live.usedAvg ? " Used avg " + money(Math.round(live.usedAvg)) + "." : "";
-    return `<p>Live TrueGunValue.${avg}${live.soldCount ? " " + live.soldCount + " sold." : ""}</p>${rows || "<p>No recent used sales on that page.</p>"}`;
-  }
-  if (state.live) return `<p>Live lookup: ${state.live.n} prices, median ${money(state.live.mid)}, basis ${esc(state.live.basis)}.</p>`;
-  if (isFirearm(sel) && state.lookupBusy) return `<p>Checking TrueGunValue...</p>`;
-  return `<p>No live lookup on this item yet.</p>`;
+  if (!live) return "<p>No live lookup on this item yet.</p>";
+  const gun = live.source === "truegunvalue";
+  const sales = gun ? (live.recentSales || []).filter(s => !s.condition || /^used$/i.test(s.condition)) : live.listings || [];
+  const heading = gun ? "Recent used sales · All variants" : live.basis === "sold" ? "eBay sold listings" : "eBay asking prices";
+  const rows = sales.slice(0,8).map(s => {
+    const title = String(s.title || "").trim();
+    const caliber = s.caliber && !title.toLowerCase().includes(s.caliber.toLowerCase()) ? s.caliber : "";
+    return `<li><div><strong>${money(s.price)}</strong><span>${esc(s.soldDate || s.date || "")}</span></div>
+      ${esc([caliber,title].filter(Boolean).join(" · "))}</li>`;
+  }).join("");
+  return rows ? `<strong>${heading}</strong><ul class="saleRows">${rows}</ul>` : "<p>No individual sales available.</p>";
 }
 
 function condHTML(sel) {
@@ -378,10 +382,11 @@ function offerHTML(sel, q) {
     <div class="bigOffer" id="suggested">${money(sug)}</div>
     <div class="band">Safe range: ${money(low)}–${money(high)}</div>
     ${resaleHTML(sel, q)}
-    <div class="receipt" id="offerReceipt">
-      <p>${esc(rec.line1)}</p>
-      <p>${esc(rec.line2)}</p>
-    </div>
+    <dl class="offerFactors">
+      <div><dt>Condition</dt><dd>${esc((COND[sel.cond] || COND.good).label)}</dd></div>
+      <div><dt>Accessories</dt><dd>${esc((COMPLETE[sel.complete] || COMPLETE.complete).label)}</dd></div>
+      <div><dt>${loan ? "Loan" : "Buy"} rate</dt><dd>${loan ? q.ltv : q.buyPct}%</dd></div>
+    </dl>
     <details class="logMore"${state.logMoreOpen || state.actual || state.ticket ? " open" : ""}>
       <summary>Log with custom amount or ticket #</summary>
       <div class="logMoreGrid">
@@ -398,11 +403,27 @@ function offerHTML(sel, q) {
     <button type="button" class="btn primary" id="logDeal">Log Deal</button>
 
     <details class="math">
-      <summary>Show math, comps &amp; 60-day terms</summary>
-      <p>Resale ${money(Math.round(q.resale))}. Loan rate ${q.ltv}%. Buy rate ${q.buyPct}%. Floor ${money(q.buyFloor)}. Multiple ${q.buyMult}×.</p>
-      <p>Buy ${money(q.buy)} capped by ${esc(capWhy(q))}. Loan ${money(q.loan)}, never above the buy.</p>
-      <p>Pawn charge ${q.pawnPct}% per 30 days, ${money(q.charge)} (never under $5, never over the 25% ceiling).</p>
-      ${ladder.map((r) => `<p>${esc(r.k)}: ${money(r.due)}</p>`).join("")}
+      <summary>Offer calculation</summary>
+      <div id="offerReceipt">
+        <p>${esc(rec.line1.split(" → ")[0].replace(/^From /,""))}</p>
+        ${detailRows([
+          ["Loan rate", q.ltv+"%"], ["Buy rate", q.buyPct+"%"],
+          ["Minimum margin",money(q.buyFloor)], ["Target multiple",q.buyMult+"×"],
+          ["Buy limited by",capWhy(q)], ["Buy outright", money(q.buy)],
+          ["Loan (up to buy amount)",money(q.loan)]
+        ])}
+      </div>
+    </details>
+    <details class="math" id="terms">
+      <summary>60-day pawn terms</summary>
+      ${detailRows([
+        ["Rate per 30 days",q.pawnPct+"%"],["Charge limits","$5 min · 25% max"],
+        ["Charge per 30 days",money(q.charge)],
+        ...ladder.map(r => [r.k,money(r.due)])
+      ])}
+    </details>
+    <details class="math" id="comparables">
+      <summary>Comparable sales</summary>
       ${sel.url ? `<p><a href="${esc(sel.url)}" target="_blank" rel="noopener">Open the comps page</a></p>` : ""}
       ${gunCompsHTML(sel)}
     </details>`;
