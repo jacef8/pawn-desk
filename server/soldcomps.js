@@ -75,19 +75,21 @@ export async function soldCompsFetch({ q, limit, kind, env, signal }) {
 
   /* Counted, not silently dropped: a run where most of the sample was new
      stock is a run worth knowing about before the price lands on a ticket. */
+  const rejected = [];
   const skipped = { newStock: 0, stale: 0, badPrice: 0 };
 
   const comps = [];
   for (const it of items) {
     const price = Number(it.soldPrice);
-    if (!(price > 0)) { skipped.badPrice++; continue; }
+    const reject = reason => rejected.push({title:String(it.title || "").slice(0,300),reason});
+    if (!(price > 0)) { reject("Missing sold price"); skipped.badPrice++; continue; }
 
     const cid = Number(it.conditionId);
-    if (!USED_IDS.has(cid)) { skipped.newStock++; continue; }
+    if (!USED_IDS.has(cid)) { reject("Outside used conditions"); skipped.newStock++; continue; }
 
     const when = String(it.endedAt || "").slice(0, 10);
     const t = when ? Date.parse(when + "T12:00:00Z") : NaN;
-    if (!Number.isFinite(t) || t < cutoff) { skipped.stale++; continue; }
+    if (!Number.isFinite(t) || t < cutoff) { reject("Older than 90 days or missing date"); skipped.stale++; continue; }
 
     comps.push({
       price,
@@ -112,5 +114,5 @@ export async function soldCompsFetch({ q, limit, kind, env, signal }) {
         ? it.thumbnailUrl.slice(0, 300) : "",
     });
   }
-  return { comps, skipped, seen: items.length };
+  return { comps, skipped, rejected, seen: items.length };
 }

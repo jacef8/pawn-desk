@@ -416,11 +416,16 @@ async function askingComps(q, limit, env, signal, kinds) {
       where: "eBay",
       basis: "asking",
       fit: fitOf(it.title, wanted, kinds, q),
+      img: it.image?.imageUrl || it.thumbnailImages?.[0]?.imageUrl || "",
+      auction: !!it.currentBidPrice,
       bids: bids || 0,
       cond: it.condition || "",
       url: it.itemWebUrl || "",
     };
-  }).filter((c) => c.price > 0 && keep(c.what));
+  }).map(c => {
+    if (c.price > 0 && keep(c.what)) return c;
+    return {...c,fit:"part",reason:!c.price?"Missing price":!c.what?"Missing title":"Title flagged: "+c.what.match(JUNK)[0]};
+  });
 }
 
 /* What the service hands back. One query in, a list of comps out, and a
@@ -484,6 +489,7 @@ export async function ebayComps({ q, limit, kind, env, signal, via, showThin = f
         if (got.skipped.stale) bits.push(got.skipped.stale + " over 90 days old");
         return withBands({
           ok: true, basis: "sold", source: "soldcomps", q: query,
+          ...(showThin ? {rejected:got.rejected || []} : {}),
           warning: bits.length ? "set aside " + bits.join(" and ") : undefined,
         }, got.comps);
       }
@@ -552,7 +558,10 @@ function withBands(head, all) {
     if (c.fit === "part" || c.fit === "lot" || c.fit === "wrong") { dropped[c.fit]++; return false; }
     return true;
   });
-  return { ...head, comps, bands: split(comps), dropped, found: all.length };
+  const reasons = {part:"Part or accessory",lot:"Multiple items in one listing",wrong:"Different model"};
+  const rejected = [...(head.rejected || []), ...all.filter(c => Object.hasOwn(reasons,c.fit))
+    .map(c => ({title:c.what, reason:c.reason || reasons[c.fit]}))];
+  return { ...head, comps, rejected, bands: split(comps), dropped, found: all.length };
 }
 
 /* For the tests and for /limits, so the counter can see which kind of number

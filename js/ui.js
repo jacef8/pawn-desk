@@ -1,3 +1,4 @@
+import { marketHTML, research, subset } from "./market.js";
 /* Screens for Price, Gold, Deal Log, and Setup. One workspace on Price:
    search, condition, completeness, and the offer all sit on the same
    page. Step labels name the order. No multi-page wizard. */
@@ -14,7 +15,7 @@ import {
   loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
   exportBackup, importBackup, dealsCsv
 } from "./storage.js";
-import { ping, fetchSold, fetchMetals, fetchGunComps } from "./api.js";
+import { ping, fetchMetals, fetchGunComps } from "./api.js";
 import { ebayBlindReason } from "./catalog.js";
 
 const $ = (id) => document.getElementById(id);
@@ -135,16 +136,42 @@ function priceHTML() {
 }
 
 function listingHTML() {
-  const live = state.reference || state.live;
-  if (!live?.listings || (!live.n && !live.excluded.length)) return "";
-  const kind = live.basis === "sold" ? "sold" : "asking";
-  const used = live === state.live && live.n >= 4 && state.sel?.live && !state.sel.customResale;
-  return `<details class="matches" open><summary>${live.n} eBay ${kind} listings · ${used ? "used for pricing" : "reference only"}</summary>
-    <p class="hint">${esc(live.query)}${live.n ? ` · Median $${live.mid.toFixed(2)}` : ""} · Check the model and accessories.</p>
-    <div>${live.listings.map(c=>`<p><strong>$${c.price.toFixed(2)}</strong> ${esc(c.title)}<small>${esc([c.condition,c.date].filter(Boolean).join(" · "))}</small></p>`).join("")}</div>
-    ${live.excluded.length ? `<details><summary>${live.excluded.length} possible accessories excluded</summary>
-      ${live.excluded.map(c=>`<p>$${c.price.toFixed(2)} · ${esc(c.title)}</p>`).join("")}</details>` : ""}
-  </details>`;
+  return marketHTML(state.market, state.sel?.customResale ? null : state.live, esc);
+}
+
+function wireMarket() {
+  const m = state.market;
+  if (!m) return;
+  const group = m.groups[m.index];
+  const bind = (selector,fn) => document.querySelectorAll(selector).forEach(b => b.onclick = () => {
+    const pos = $("view").scrollTop;
+    fn(b.dataset);
+    render();
+    $("view").scrollTop = pos;
+  });
+  bind("[data-group]", d => { m.index=Number(d.group); m.filter=""; m.tab="sold"; });
+  bind("[data-market]", d => { m.tab=d.market; });
+  bind("[data-code]", d => { m.filter=d.code; });
+  bind("#applyMarket", () => {
+    const live = subset(group.sold,m.filter);
+    if (live.n < 4 || live.basis !== "sold") return;
+    if (state.sel?.customResale) {
+      state.lookupMsg = "Clear Custom Resale before applying sold prices.";
+      return;
+    }
+    useSales({...live,filter:m.filter},group.term);
+    state.lookupMsg = "Pricing from " + group.term + " " + m.filter;
+  });
+  document.querySelectorAll("[data-photo]").forEach(b=>b.onclick=()=>{
+    const c=subset(group[m.tab],m.filter).listings[Number(b.dataset.photo)];
+    const dlg=$("marketPhoto");
+    dlg.querySelector("img").src=c.img;
+    dlg.querySelector("p").textContent=c.title+" · $"+c.price.toFixed(2);
+    dlg.showModal();
+  });
+  document.querySelectorAll(".marketItem img").forEach(img=>img.onerror=()=>{
+    img.parentElement.replaceWith(document.createTextNode("No photo"));
+  });
 }
 
 function hitHTML(h) {
@@ -504,10 +531,12 @@ function setupHTML() {
 }
 
 function wire() {
+  wireMarket();
   const q = $("q");
   if (q) {
     q.oninput = () => {
       state.q = q.value;
+      if (!state.sel) state.market = null;
       state.hits = search(state.q, state.index, 10);
       render();
       const nq = $("q");
@@ -540,7 +569,7 @@ function wire() {
       if (!isFirearm(state.sel) && state.sel.model !== model.value) {
         state.gunSeq++;
         state.lookupBusy = false;
-        state.reference = null;
+        state.market = null;
         if (state.live && state.sel.kind !== "live") {
           state.live = null;
           Object.assign(state.sel,state.gunBook);
@@ -565,8 +594,10 @@ function wire() {
   if (custom) custom.onchange = () => {
     if (state.sel) { state.sel.customResale = Number(custom.value) || 0; render(); }
   };
+  if ($("liveBtn")) $("liveBtn").disabled = state.lookupBusy;
   const liveBtn = $("liveBtn");
   if (liveBtn) liveBtn.onclick = () => runLookup();
+  if ($("liveTyped")) $("liveTyped").disabled = state.lookupBusy;
   const liveTyped = $("liveTyped");
   if (liveTyped) liveTyped.onclick = () => runLookup(true);
   const useManual = $("useManualTyped");
@@ -694,7 +725,7 @@ function pick(hit) {
   clearTimeout(gunTimer);
   state.gunSeq++;
   state.lookupBusy = false;
-  state.reference = null;
+  state.market = null;
   state.sel = selectionFromHit(hit);
   const {lo, hi, date, n, live, liveMid} = state.sel;
   state.gunBook = {lo, hi, date, n, live, liveMid};
@@ -712,7 +743,7 @@ function pick(hit) {
 function clearSel() {
   clearTimeout(gunTimer);
   state.lookupBusy = false;
-  state.reference = null;
+  state.market = null;
   state.sel = null;
   state.q = "";
   state.hits = [];
@@ -727,26 +758,7 @@ function clearSel() {
   if (q) q.focus();
 }
 
-async function runLookup(fromTyped) {
-  const sel = state.sel;
-  const requested = state.q;
-  const request = ++state.gunSeq;
-  state.reference = null;
-  const qtext = fromTyped ? state.q.trim() : lookupQuery(sel, state.q);
-  if (!qtext) return;
-  const catId = sel ? sel.catId : "";
-  const itemId = sel ? sel.itemId : "";
-  const blind = ebayBlindReason(catId, itemId, qtext);
-  if (blind) { state.lookupMsg = blind; render(); return; }
-  state.lookupBusy = true;
-  state.lookupMsg = "Looking up sold prices…";
-  render();
-  try {
-    const live = await fetchSold(qtext, sel ? sel.name : qtext);
-    if (request !== state.gunSeq || state.sel !== sel) return;
-    if (!sel && state.q !== requested) { state.lookupBusy = false; state.lookupMsg = ""; render(); return; }
-    if (live.n >= 4 && live.mid > 0) {
-      state.reference = null;
+function useSales(live,qtext) {
       state.live = live;
       if (!state.sel) {
         state.sel = {
@@ -764,22 +776,37 @@ async function runLookup(fromTyped) {
         state.sel.n = live.n;
         state.sel.date = new Date().toISOString().slice(0, 10);
       }
-      state.lookupMsg = live.basis === "sold"
-        ? "Sold prices landed."
-        : "These are asking prices, not sales. Treat them high.";
-    } else {
-      state.reference = live;
-      state.lookupMsg = "Only " + live.n + " matching sales. Need four to update pricing. " +
-        (/chop saw/i.test(qtext) ? "For woodworking models, try a miter saw search." : "Check the model or enter a resale.");
-    }
-  } catch (e) {
-    if (request !== state.gunSeq || state.sel !== sel) return;
-    const code = e && e.code;
-    state.lookupMsg = code === "no_server"
-      ? "Save the shop service under Setup first."
-      : "Lookup failed. Type a resale, or try again.";
-  }
+}
+
+async function runLookup(fromTyped) {
+  const sel = state.sel;
+  const requested = state.q;
+  const request = ++state.gunSeq;
+  state.market = null;
+  const qtext = fromTyped ? state.q.trim() : lookupQuery(sel, state.q);
+  if (!qtext) return;
+  const catId = sel ? sel.catId : "";
+  const itemId = sel ? sel.itemId : "";
+  const blind = ebayBlindReason(catId, itemId, qtext);
+  if (blind) { state.lookupMsg = blind; render(); return; }
+  state.lookupBusy = true;
+  state.lookupMsg = "Looking up sold prices…";
+  render();
+  const valid = () => request === state.gunSeq && state.sel === sel && (sel || state.q===requested);
+  const market = await research(qtext, valid, term => {
+    state.lookupMsg = "Checking eBay for " + term + "…";
+    render();
+  });
+  if (request !== state.gunSeq) return;
   state.lookupBusy = false;
+  state.lookupMsg = "";
+  if (valid() && market) {
+    state.market=market;
+    const live=market.groups[0].sold;
+    if (live.n>=4 && live.basis==="sold") useSales(live,qtext);
+    else state.lookupMsg = live.error ? "Sold search unavailable. Check your connection or try again." :
+      "Only "+live.n+" exact sales. Pricing unchanged. Review the listings below.";
+  }
   render();
 }
 
