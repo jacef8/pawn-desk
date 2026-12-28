@@ -90,8 +90,17 @@ export async function fetchSold(q, kind, via = "soldcomps") {
     const saw = /\b(chop|mit[e]r|mitre) saw\b/i.test(q);
     const part = (drill && /\b(bits?|drill index|attachment only|replacement chuck|drill press|countersink|forstner)\b/i.test(c.title)) ||
       (saw && /\b(miter table|bracket|gauge guide|assembly|replacement|saw stand|blade guard|fence|switch|parts only)\b|^table\s*-/i.test(c.title));
-    if (part) excluded.push({...c,reason:"Possible tool accessory or part"});
-    return !part;
+    const brand=q.match(/^(kobalt|craftsman|dewalt|makita|milwaukee|bosch|ryobi|ridgid|metabo|skil|hercules|bauer)\b/i)?.[1];
+    let reason="";
+    if (part) reason="Possible tool accessory or part";
+    if (saw && /\b(off of|slide bar|lock handle|portable table|screw|TPI|reciprocating|saw blade only|stand only)\b/i.test(c.title))
+      reason="Accessory, part or different saw type";
+    if (saw && /^new\b/i.test(c.title)) reason="Title says new despite used condition";
+    if (brand && !new RegExp("\\b"+brand+"\\b","i").test(c.title)) reason="Requested brand missing from title";
+    if (saw && brand && c.title.search(/\bsaw\b/i)>=0 && c.title.search(/\bsaw\b/i)<c.title.toLowerCase().indexOf(brand.toLowerCase()))
+      reason="Brand appears after saw name. Check for a mixed-brand set.";
+    if (reason) excluded.push({...c,reason});
+    return !reason;
   });
   return summarize(listings, {basis:j.basis || (via === "browse" ? "asking" : "sold"),
     source:j.source || "",warning:j.warning || "", excluded,query:q,url:j.url || ""});

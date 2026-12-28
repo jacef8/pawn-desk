@@ -16,7 +16,9 @@ export function alternatives(q) {
 }
 
 export function model(title) {
-  return (title.replace(/\b(?:model|item|tools|kobalt)\s+/gi,"").match(/\b(?:[a-z]{1,6}[- ]?\d{3,6}[a-z]{0,3}(?:-\d{1,3})?|\d{3,4}-\d{2}|\d{3}\.\d{5,7}|\d{6,8})\b/i)?.[0] || "").toUpperCase();
+  const clean=title.replace(/\b\d+\s*(?:v|volts?|watts?|w|amps?|rpm)\b/gi," ");
+  const codes=clean.match(/\b(?:[a-z]{1,6}-?\d{3,6}[a-z]{0,3}(?:-\d{1,3})?|[a-z]{1,5} \d{3,5}[a-z]{1,3}(?:-\d{1,3})?|\d{3,4}-\d{2}|\d{3}\.\d{5,7}|\d{6,8})\b/gi) || [];
+  return (codes.find(c=>!/^TDW\d/i.test(c)) || "").toUpperCase();
 }
 
 export async function research(q, valid, progress) {
@@ -30,7 +32,7 @@ export async function research(q, valid, progress) {
     };
     const [sold,active] = await Promise.all([get("soldcomps"),get("browse")]);
     groups.push({term,sold,active});
-    if (sold.error || (term === q && sold.n >= 4)) break;
+    if (sold.error==="bad_token" || (term === q && sold.n >= 4)) break;
   }
   const best = groups.reduce((a,b)=>b.sold.n>a.sold.n || (b.sold.n===a.sold.n && b.active.n>a.active.n) ? b:a);
   return {groups, index:groups.indexOf(best), tab:best.sold.n?"sold":"active", filter:""};
@@ -38,8 +40,7 @@ export async function research(q, valid, progress) {
 
 export function subset(result, code) {
   if (!code) return result;
-  const normalized = s=>s.toUpperCase().replace(/[^A-Z0-9]/g,"");
-  const matches = c=>normalized(c.title).includes(normalized(code));
+  const matches = c=>model(c.title)===code;
   return summarize(result.listings.filter(matches),{...result,excluded:result.excluded.concat(
     result.listings.filter(c=>!matches(c)).map(c=>({...c,reason:"Selected model code missing"})))});
 }
@@ -49,7 +50,7 @@ export function marketHTML(m, applied, esc) {
   const group=m.groups[m.index];
   const sold=subset(group.sold,m.filter), active=subset(group.active,m.filter);
   const current=m.tab==="sold"?sold:active;
-  const priced=applied?.query===group.term && (applied?.filter || "")===m.filter;
+  const priced=applied===group.sold || (applied?.query===group.term && (applied?.filter || "")===m.filter);
   const rows=current.listings.map((c,i)=>{
     const code=model(c.title);
     const tag=m.tab==="sold"?"Sold":c.auction?"Current bid":"Asking";
@@ -63,7 +64,7 @@ export function marketHTML(m, applied, esc) {
   return `<section class="market">
     <b>eBay comparisons</b>
     ${m.groups.length>1?'<p class="hint">Few exact sales. Check the item type or model before using related results.</p>':""}
-    <div class="marketTabs">${m.groups.map((g,i)=>`<button type="button" data-group="${i}" aria-pressed="${i===m.index}">${esc(g.term)} · ${g.sold.n} sold</button>`).join("")}</div>
+    <div class="marketTabs">${m.groups.map((g,i)=>`<button type="button" data-group="${i}" aria-pressed="${i===m.index}">${esc(g.term)} · ${g.sold.error?"—":g.sold.n} sold</button>`).join("")}</div>
     <div class="marketTabs">${[["sold","Sold · 90 days",sold],["active","Active",active]].map(([id,label,r])=>`<button type="button" data-market="${id}" aria-pressed="${m.tab===id}">${label} (${r.error?"—":r.n})</button>`).join("")}</div>
     ${m.filter?`<button type="button" class="modelPick" data-code="">${esc(m.filter)} · Clear filter ×</button>`:""}
     <p class="hint">${current.error?"Search unavailable. Try again.":m.tab==="active"?"Used listings · Asking prices and bids are for reference only.":sold.n?`Median $${sold.mid.toFixed(2)} · ${priced?"Used for pricing":sold.n<4?"Reference only. Four sales required.":"Review before applying"}`:"No matching used sales."}</p>

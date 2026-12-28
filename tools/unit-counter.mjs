@@ -22,7 +22,7 @@ globalThis.localStorage = {getItem:()=>null};
 globalThis.fetch = async ()=> Response.json({ok:true,basis:"sold",comps:[
   {what:"Model B",price:60},{what:"Model C",price:80},{what:"Model A",price:40},{what:"Model D",price:100},{what:"Invalid",price:0}
 ]});
-const sold = await fetchSold("Craftsman drill");
+const sold = await fetchSold("drill");
 assert.equal(sold.mid,70);
 assert.deepEqual(sold.listings.map(r=>r.title),["Model A","Model B","Model C","Model D"]);
 console.log("Tool search, metal history, jewelry math, eBay evidence passed");
