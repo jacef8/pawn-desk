@@ -96,6 +96,11 @@ export function setTab(tab) {
 export function render() {
   const view = $("view");
   if (!view) return;
+  // The delayed lookup can redraw twice while the clerk pauses between keys.
+  // Restore only the field that still owns focus, including a mid-string edit.
+  const field = document.activeElement;
+  const caret = field?.id === "model" && field.value === state.sel?.model
+    ? [field.selectionStart, field.selectionEnd, field.selectionDirection] : null;
   paintTicker();
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.classList.toggle("on", b.dataset.tab === state.tab);
@@ -105,6 +110,11 @@ export function render() {
   else if (state.tab === "setup") view.innerHTML = setupHTML();
   else view.innerHTML = priceHTML();
   wire();
+  const model = $("model");
+  if (caret && model) {
+    model.focus({preventScroll:true});
+    model.setSelectionRange(...caret);
+  }
 }
 
 function priceHTML() {
@@ -585,9 +595,6 @@ function wire() {
       state.sel.model = model.value;
       if (isFirearm(state.sel)) scheduleGunLookup();
       render();
-      const n = $("model");
-      if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); }
-
     };
     model.onkeydown = (e) => {
       if (e.key === "Enter" && state.sel && isFirearm(state.sel)) {
