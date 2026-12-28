@@ -151,7 +151,10 @@ function wireMarket() {
   });
   bind("[data-group]", d => { m.index=Number(d.group); m.filter=""; m.tab="sold"; });
   bind("[data-market]", d => { m.tab=d.market; });
-  bind("[data-code]", d => { m.filter=d.code; });
+  document.querySelectorAll("[data-code]").forEach(b => b.onclick = () => {
+    runLookup(!state.sel,{code:b.dataset.code,kind:m.exact?.kind || group.term,original:m.exact?.original || m});
+  });
+  bind("#backMarket", () => { state.market=m.exact.original; });
   bind("#applyMarket", () => {
     const live = subset(group.sold,m.filter);
     if (live.n < 4 || live.basis !== "sold") return;
@@ -159,6 +162,8 @@ function wireMarket() {
       state.lookupMsg = "Clear Custom Resale before applying sold prices.";
       return;
     }
+    if (state.exact && state.sel) state.sel.model="";
+    state.exact=null;
     useSales({...live,filter:m.filter},group.term);
     state.lookupMsg = "Pricing from " + group.term + " " + m.filter;
   });
@@ -570,6 +575,7 @@ function wire() {
         state.gunSeq++;
         state.lookupBusy = false;
         state.market = null;
+        state.exact = null;
         if (state.live && state.sel.kind !== "live") {
           state.live = null;
           Object.assign(state.sel,state.gunBook);
@@ -726,6 +732,7 @@ function pick(hit) {
   state.gunSeq++;
   state.lookupBusy = false;
   state.market = null;
+  state.exact = null;
   state.sel = selectionFromHit(hit);
   const {lo, hi, date, n, live, liveMid} = state.sel;
   state.gunBook = {lo, hi, date, n, live, liveMid};
@@ -744,6 +751,7 @@ function clearSel() {
   clearTimeout(gunTimer);
   state.lookupBusy = false;
   state.market = null;
+  state.exact = null;
   state.sel = null;
   state.q = "";
   state.hits = [];
@@ -778,12 +786,13 @@ function useSales(live,qtext) {
       }
 }
 
-async function runLookup(fromTyped) {
+async function runLookup(fromTyped, exact=null) {
   const sel = state.sel;
   const requested = state.q;
+  if (!exact && state.exact && sel?.model===state.exact.code) exact=state.exact;
   const request = ++state.gunSeq;
   state.market = null;
-  const qtext = fromTyped ? state.q.trim() : lookupQuery(sel, state.q);
+  const qtext = exact?.kind || (fromTyped ? state.q.trim() : lookupQuery(sel, state.q));
   if (!qtext) return;
   const catId = sel ? sel.catId : "";
   const itemId = sel ? sel.itemId : "";
@@ -796,14 +805,27 @@ async function runLookup(fromTyped) {
   const market = await research(qtext, valid, term => {
     state.lookupMsg = "Checking eBay for " + term + "…";
     render();
-  });
+  }, exact);
   if (request !== state.gunSeq) return;
   state.lookupBusy = false;
   state.lookupMsg = "";
   if (valid() && market) {
     state.market=market;
     const live=market.groups[0].sold;
-    if (live.n>=4 && live.basis==="sold") useSales(live,qtext);
+    if (exact) {
+      if (live.n>0 && live.mid>0 && live.basis==="sold") {
+        live.exactCode=exact.code;
+        useSales(live,qtext);
+        state.exact=exact;
+        state.sel.model=exact.code;
+        state.lookupMsg=exact.code+" · "+live.n+" matching sale"+(live.n===1?"":"s")+". "+
+          (state.sel.customResale?"Custom resale still controls the offer. ":"Resale and offer updated. ")+
+          (live.n<4?"Small sample. Verify condition and accessories.":"");
+      } else {
+        state.lookupMsg=exact.code+(live.error?" lookup unavailable.":" has no matching used sales.")+
+          " Previous pricing unchanged. Active prices are for reference only.";
+      }
+    } else if (live.n>=4 && live.basis==="sold") useSales(live,qtext);
     else state.lookupMsg = live.error ? "Sold search unavailable. Check your connection or try again." :
       "Only "+live.n+" exact sales. Pricing unchanged. Review the listings below.";
   }

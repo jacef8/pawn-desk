@@ -259,7 +259,7 @@ export function offerReceipt(sel, q, mode, live) {
     const hi = (live && live.hi) || (sel && sel.hi) || 0;
     const sold = !live || live.basis === "sold";
     const kind = sold ? "live eBay sold listings" : "live eBay asking prices";
-    line1 = "From " + n + " " + kind + " (" + money(lo) + "–" + money(hi) + ") → " + resale + " resale";
+    line1 = "From " + (live?.exactCode ? live.exactCode + " · " : "") + n + " " + kind + " (" + money(lo) + "–" + money(hi) + ") → " + resale + " resale";
   } else if (sel && (sel.lo || sel.hi)) {
     const range = money(sel.lo) + "–" + money(sel.hi);
     const basis = bookBasis(sel);

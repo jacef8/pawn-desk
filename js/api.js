@@ -86,8 +86,8 @@ export async function fetchSold(q, kind, via = "soldcomps") {
   })).filter(c => Number.isFinite(c.price) && c.price > 0).sort((a,b) => a.price-b.price);
   const excluded = [...(j.rejected || [])];
   const listings = rows.filter(c => {
-    const drill = /\bdrill\b/i.test(q) && !/\b(bits?|press|chuck|attachment|index)\b/i.test(q);
-    const saw = /\b(chop|mit[e]r|mitre) saw\b/i.test(q);
+    const drill = /\bdrill\b/i.test(kind || q) && !/\b(bits?|press|chuck|attachment|index)\b/i.test(q);
+    const saw = /\b(chop|mit[e]r|mitre) saw\b/i.test(kind || q);
     const part = (drill && /\b(bits?|drill index|attachment only|replacement chuck|drill press|countersink|forstner)\b/i.test(c.title)) ||
       (saw && /\b(miter table|bracket|gauge guide|assembly|replacement|saw stand|blade guard|fence|switch|parts only)\b|^table\s*-/i.test(c.title));
     const brand=q.match(/^(kobalt|craftsman|dewalt|makita|milwaukee|bosch|ryobi|ridgid|metabo|skil|hercules|bauer)\b/i)?.[1];

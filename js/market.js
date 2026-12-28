@@ -21,13 +21,21 @@ export function model(title) {
   return (codes.find(c=>!/^TDW\d/i.test(c)) || "").toUpperCase();
 }
 
-export async function research(q, valid, progress) {
+export function exactQuery(term, code) {
+  const brand=term.match(/^(?:kobalt|craftsman|dewalt|makita|milwaukee|bosch|ryobi|ridgid|metabo|skil|hercules|bauer|porter cable|black & decker)\b/i);
+  return brand ? brand[0]+" "+code : code;
+}
+
+export async function research(q, valid, progress, exact=null) {
   const groups = [];
-  for (const term of [q,...alternatives(q)]) {
+  for (const term of (exact ? [exactQuery(q,exact.code)] : [q,...alternatives(q)])) {
     if (!valid()) return;
     progress(term);
     const get = async via => {
-      try { return await fetchSold(term,term,via); }
+      try {
+        const found=await fetchSold(term,exact?.kind || term,via);
+        return exact ? subset(found,exact.code) : found;
+      }
       catch(e) { return {error:e.code || "unavailable",listings:[],excluded:[],n:0}; }
     };
     const [sold,active] = await Promise.all([get("soldcomps"),get("browse")]);
@@ -35,12 +43,14 @@ export async function research(q, valid, progress) {
     if (sold.error==="bad_token" || (term === q && sold.n >= 4)) break;
   }
   const best = groups.reduce((a,b)=>b.sold.n>a.sold.n || (b.sold.n===a.sold.n && b.active.n>a.active.n) ? b:a);
-  return {groups, index:groups.indexOf(best), tab:best.sold.n?"sold":"active", filter:""};
+  return {exact,groups, index:groups.indexOf(best), tab:best.sold.n?"sold":"active", filter:""};
 }
 
 export function subset(result, code) {
   if (!code) return result;
-  const matches = c=>model(c.title)===code;
+  const pattern=code.toUpperCase().split(/[^A-Z0-9]+/).join("[ .-]*");
+  const re=new RegExp("(?:^|[^A-Z0-9])"+pattern+"(?![A-Z0-9])","i");
+  const matches = c=>re.test(c.title);
   return summarize(result.listings.filter(matches),{...result,excluded:result.excluded.concat(
     result.listings.filter(c=>!matches(c)).map(c=>({...c,reason:"Selected model code missing"})))});
 }
@@ -57,17 +67,18 @@ export function marketHTML(m, applied, esc) {
     return `<article class="marketItem">
       ${c.img?`<button type="button" data-photo="${i}" aria-label="Enlarge photo ${i+1}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(c.img)}" alt="Listing photo"></button>`:'<small>No photo</small>'}
       <div><strong>${tag} $${c.price.toFixed(2)}</strong>
-        ${code?`<button class="modelPick" type="button" data-code="${esc(code)}">Match ${esc(code)}</button>`:""}
+        ${code?`<button class="modelPick" type="button" data-code="${esc(code)}">Search ${esc(code)}</button>`:""}
         <div>${esc(c.title)}</div><small>${esc([c.condition,c.date].filter(Boolean).join(" · "))}</small>
       </div></article>`;
   }).join("");
   return `<section class="market">
     <b>eBay comparisons</b>
+    ${m.exact?`<button type="button" id="backMarket" class="modelPick">← All models</button>`:""}
     ${m.groups.length>1?'<p class="hint">Few exact sales. Check the item type or model before using related results.</p>':""}
     <div class="marketTabs">${m.groups.map((g,i)=>`<button type="button" data-group="${i}" aria-pressed="${i===m.index}">${esc(g.term)} · ${g.sold.error?"—":g.sold.n} sold</button>`).join("")}</div>
     <div class="marketTabs">${[["sold","Sold · 90 days",sold],["active","Active",active]].map(([id,label,r])=>`<button type="button" data-market="${id}" aria-pressed="${m.tab===id}">${label} (${r.error?"—":r.n})</button>`).join("")}</div>
-    ${m.filter?`<button type="button" class="modelPick" data-code="">${esc(m.filter)} · Clear filter ×</button>`:""}
-    <p class="hint">${current.error?"Search unavailable. Try again.":m.tab==="active"?"Used listings · Asking prices and bids are for reference only.":sold.n?`Median $${sold.mid.toFixed(2)} · ${priced?"Used for pricing":sold.n<4?"Reference only. Four sales required.":"Review before applying"}`:"No matching used sales."}</p>
+
+    <p class="hint">${current.error?"Search unavailable. Try again.":m.tab==="active"?"Used listings · Asking prices and bids are for reference only.":sold.n?`Median $${sold.mid.toFixed(2)} · ${priced?"Used for pricing":m.exact?"Reference only.":sold.n<4?"Reference only. Four sales required.":"Review before applying"}`:"No matching used sales."}</p>
     ${!priced && sold.n>=4 && m.tab==="sold"?'<button type="button" class="btn accent" id="applyMarket">Use these sold prices</button>':""}
     <div class="marketRows">${rows || (current.error?"":"No listings in this group.")}</div>
     ${current.excluded.length?`<details><summary>Excluded (${current.excluded.length})</summary>${current.excluded.map(c=>`<p><b>${esc(c.reason)}</b> · ${esc(c.title)}</p>`).join("")}</details>`:""}

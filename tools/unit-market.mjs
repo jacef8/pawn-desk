@@ -36,3 +36,20 @@ const {fetchSold}=await import("../js/api.js");
 const active=await fetchSold("Kobalt miter saw","","browse");
 assert.equal(active.n,2);
 assert.equal(active.excluded.length,4);
+const exactCalls=[];
+globalThis.fetch=async (_,opts)=>{
+  const {q,via}=JSON.parse(opts.body);
+  exactCalls.push([q,via]);
+  return Response.json({ok:true,basis:via==="browse"?"asking":"sold",comps:[
+    {what:"Kobalt SM1816LW 10 inch miter saw",price:via==="browse"?990:190},
+    {what:"Kobalt 1234567 saw SM1816LW",price:250},
+    {what:"Kobalt SM1816LWX",price:50},
+    {what:"Kobalt SM1816LW blade guard",price:10}
+  ]});
+};
+const exact=await research("Kobalt miter saw",()=>true,()=>{},{code:"SM1816LW",kind:"Kobalt miter saw"});
+assert.deepEqual(exactCalls,[["Kobalt SM1816LW","soldcomps"],["Kobalt SM1816LW","browse"]]);
+assert.equal(exact.groups[0].sold.n,2);
+assert.equal(exact.groups[0].sold.mid,220);
+assert.equal(exact.groups[0].active.mid,620);
+console.log("Exact searches, part removal, suffix rejection and sold median passed");
