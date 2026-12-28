@@ -162,6 +162,13 @@ for (const token of ["t", "wrong", ""]) {
   const check = await handle({ path: "/limits", method: "GET", token, env });
   ok(check.body.shopAuthorized === (token === "t"), "connection status checks shop authorization");
 }
+const variantSale = {caliber:".30-06 Springfield",title:"Ruger American Generation II"};
+for (const name of ["Gen2","Gen 2","Gen II","30-06 Gen 2","Gen II .30-06"]) {
+  ok(saleMatchesVariant(variantSale,name),name+" matches a generation and caliber in separate fields");
+}
+ok(!saleMatchesVariant(variantSale,"Gen I"),"Gen I excludes Gen II");
+ok(!saleMatchesVariant(variantSale,"Gen II 270"),"generation alone cannot satisfy combined filter");
+ok(!saleMatchesVariant({caliber:"30-06",title:"Ruger American"},"30-06 Gen 2"),"missing generation is not a match");
 globalThis.fetch = realFetch;
 gunCacheClear();
 

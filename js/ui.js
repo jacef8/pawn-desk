@@ -237,7 +237,7 @@ function itemCardHTML(sel) {
     </div>
     <p class="hint">TrueGunValue is the used sold average. These links are for reference. Refresh price updates the estimate.</p>` : "";
   const modelLbl = guns ? "Caliber / Variant" : "Model / Variant";
-  const modelPh = guns ? "e.g. 12 ga, 20 ga, 9mm, stainless" : "e.g. Artisan 5 qt";
+  const modelPh = guns ? "e.g. 30-06 Gen 2, 12 ga, 9mm" : "e.g. Artisan 5 qt";
   const blindNote = !guns && blind ? `<p class="hint warn">${esc(blind)}</p>` : "";
   return `<div class="itemCard" style="margin-top:10px">
     <div class="itemTop">

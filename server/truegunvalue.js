@@ -59,8 +59,13 @@ export function trueGunValueUrl(q, category) {
 }
 
 /* Gauge and caliber shorthands the counter actually types. */
+function normalizeGeneration(text) {
+  return text.replace(/\bgen(?:eration)?[\s.-]*(ii|i|[12])\b/gi,
+    (_, n) => /^(ii|2)$/i.test(n) ? "gen 2" : "gen 1");
+}
+
 export function normalizeVariant(raw) {
-  let s = String(raw || "").trim().toLowerCase();
+  let s = normalizeGeneration(String(raw || "").trim().toLowerCase());
   if (!s) return "";
   s = s.replace(/[_/]+/g, " ").replace(/\s+/g, " ").trim();
   s = s.replace(/\bsweet\s*16\b/g, "sweet sixteen");
@@ -137,9 +142,16 @@ function hayNorm(s) {
 }
 
 export function saleMatchesVariant(sale, variant) {
+  const normalized = normalizeVariant(variant);
+  const generation = normalized.match(/\bgen [12]\b/);
+  if (generation) {
+    const hay = normalizeGeneration(hayOf(sale));
+    if (!new RegExp("\\b" + generation[0] + "\\b","i").test(hay)) return false;
+    variant = normalized.replace(generation[0], "").replace(/^[ ,+]+|[ ,+]+$/g,"");
+  }
   const needles = variantNeedles(variant);
   if (!needles.length) return true;
-  const hay = hayNorm(hayOf(sale));
+  const hay = hayNorm(hayOf(sale)).replace(/\b30\s*[-–]?\s*06\b/g,"30-06");
   return needles.some((nd) => {
     const n = hayNorm(nd);
     if (!n) return false;

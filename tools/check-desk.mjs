@@ -174,7 +174,7 @@ console.log("\n  firearm comps");
   ok(await page.locator('label[for="model"]').innerText() === "Caliber / Variant optional"
      || /Caliber \/ Variant/.test(await page.locator('label[for="model"]').innerText()),
      "a firearm labels the field Caliber / Variant");
-  ok(await page.locator("#model").getAttribute("placeholder") === "e.g. 12 ga, 20 ga, 9mm, stainless",
+  ok(await page.locator("#model").getAttribute("placeholder") === "e.g. 30-06 Gen 2, 12 ga, 9mm",
      "the firearm placeholder names gauges and calibers");
   ok(await page.locator("#trueGunValueBtn").count() === 1, "TrueGunValue is on the firearm card");
   ok(await page.locator("#gunBrokerBtn").count() === 1, "GunBroker is on the firearm card");
