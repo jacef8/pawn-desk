@@ -76,9 +76,10 @@ console.log("\n  desktop price screen");
   await page.click('[data-mode="buy"]');
   ok(await page.locator("#offerReceipt").isHidden(), "full calculation stays inside the calculation");
   const factors = await page.innerText(".offerFactors");
-  ok(/Buy rate/.test(factors) && !factors.includes("$"), "compact summary shows buy rate without duplicate amounts");
+  ok(!/[%$]/.test(factors) && /Accessories/.test(factors), "summary keeps only condition and accessories");
+  ok(!/Loan rate|Buy rate|Minimum margin|Target multiple|Buy limited by|Rate per 30 days|Charge limits/i.test(await page.textContent("#offerCard")), "internal rules are off the counter");
   const buyReceipt = await page.locator("#offerReceipt").textContent();
-  ok(/Buy rate/.test(factors) && /Buy outright/.test(buyReceipt), "Buy Outright rewrites the offer receipt — " + buyReceipt);
+  ok(/Pawn loan/.test(buyReceipt) && /Buy outright/.test(buyReceipt), "both amounts available for comparison — " + buyReceipt);
   await page.click('[data-mode="loan"]');
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: ART + "/desk-price-kitchenaid.png", fullPage: false });
@@ -454,7 +455,7 @@ console.log("\n  live TrueGunValue on a Browning A5");
         variant, variantNorm: twelve ? "12 gauge" : "",
         recentSales: [
           { title: "12 GAUGE Used Browning 12g A5 magnum", price: 1115, condition: "Used", soldDate: "12/24/2026", caliber: "12 GAUGE" },
-          { title: "12 GAUGE Browning Light Twelve A5", price: 1425, condition: "Used", soldDate: "12/24/2026", caliber: "12 GAUGE" }
+          { title: "12 GAUGE Browning Light Twelve A5", price: 1425, marketplace: "Example Auctions", condition: "Used", soldDate: "12/24/2026", caliber: "12 GAUGE" }
         ]
       });
     }
@@ -481,10 +482,15 @@ console.log("\n  live TrueGunValue on a Browning A5");
      "the live banner names TrueGunValue, the used avg and the sold count — " + banner);
   const receipt = await page.locator("#offerReceipt").textContent();
   ok(/Live TrueGunValue/.test(receipt), "the offer receipt names Live TrueGunValue — " + receipt);
+  await page.click('[data-tab="setup"]');
+  await page.click("#itemRules summary",{timeout:3000});
+  ok(/Minimum margin/.test(await page.innerText("#itemRules")) && /Charge limits/.test(await page.innerText("#itemRules")), "Setup holds item pricing rules");
+  await page.click('[data-tab="price"]');
   await page.click("#terms summary");
   ok(/Day 30/.test(await page.innerText("#terms")) && await page.isHidden("#comparables ul"), "terms expand independently");
   await page.click("#comparables summary");
   const math = await page.locator("#comparables").innerText();
+  ok(math.includes("Reported by TrueGunValue") && math.includes("Sold on Example Auctions"), "reporting source is distinct from sale venue");
   ok(/12 GAUGE Used Browning/.test(math) && /\$1,115/.test(math), "recent sold comps sit in the details — " + math.slice(0, 180));
   ok(await page.innerText("#offerCard .anticipated strong") === "$1,082", "anticipated resale rounds the live estimate");
   const before = requests.length;
@@ -543,6 +549,8 @@ console.log("\n  live TrueGunValue on a Browning A5");
   await phone.page.press("#model","Enter");
   await phone.page.waitForSelector("[data-variant]",{timeout:5000});
   ok((await phone.page.innerText(".itemCard")).includes("4 matching sales"), "Enter submits exact eBay model");
+  await phone.page.click("#comparables summary");
+  ok((await phone.page.innerText("#comparables")).includes("Sold on eBay"), "eBay sales name the marketplace");
   const count = requests.length;
   await phone.page.click("[data-variant]");
   await phone.page.waitForSelector("#searchVariant:enabled");

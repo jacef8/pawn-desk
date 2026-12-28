@@ -31,6 +31,9 @@ ok(trueGunValueUrl("  Glock   19  ", "pistol") === "https://truegunvalue.com/pis
 
 console.log("\n  Browning A5 markdown");
 const parsed = parseTrueGunValue(md, "Browning A5");
+ok(!parsed.recentSales[0].marketplace, "reporting source and location do not infer a marketplace");
+const venues = parseTrueGunValue(md.replace("| SOLD: 12/24/2026", "| MARKETPLACE: Example Auctions | SOLD: 12/24/2026"),"Browning A5").recentSales;
+ok(venues[0].marketplace === "Example Auctions" && !venues[1].marketplace, "explicit marketplace stays with its sale");
 ok(parseTrueGunValue(md.replace(/\r?\n/g, "\r\n"), "Browning A5").recentSales.length > 0, "Windows line endings preserve sold rows");
 ok(parsed.usedAvg === 1081.98, "used avg is $1,081.98 — " + parsed.usedAvg);
 ok(parsed.used12mo === 1107.15, "12 month used avg is $1,107.15 — " + parsed.used12mo);

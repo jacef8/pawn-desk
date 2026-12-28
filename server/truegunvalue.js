@@ -215,7 +215,11 @@ function parseRecentSales(md, q) {
     const price = moneyNum((table.match(/PRICE:\s*(?:<br\s*\/?>)?\s*\$?([\d,]+(?:\.\d+)?)/i) || [])[1]
       || (table.match(/\$([\d,]+(?:\.\d+)?)/) || [])[1]);
     if (!(price > 0) || !title) continue;
+    // Only trust explicit venue fields in this sale's table.
+    const venue = table.split(/\n\s*\n/)[0].match(/\|\s*(?:SOLD ON|MARKETPLACE|AUCTION SITE|SALE SITE):\s*([^|\n]+)/i);
+    const marketplace = venue?.[1].replace(/<br\s*\/?>/gi,"").trim();
     const sale = {
+      marketplace: marketplace && !/^(?:unknown|n\/a|none|-)$/i.test(marketplace) ? marketplace.slice(0,64) : undefined,
       title,
       price,
       condition: field(table, "CONDITION"),
@@ -254,6 +258,7 @@ export function parseTrueGunValue(md, q) {
     price: s.price,
     condition: s.condition,
     soldDate: s.soldDate,
+    marketplace: s.marketplace,
     caliber: s.caliber,
     model: s.model,
     barrelLength: s.barrelLength,

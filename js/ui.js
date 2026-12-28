@@ -331,10 +331,13 @@ function gunCompsHTML(sel) {
   const rows = sales.slice(0,8).map(s => {
     const title = String(s.title || "").trim();
     const caliber = s.caliber && !title.toLowerCase().includes(s.caliber.toLowerCase()) ? s.caliber : "";
-    return `<li><div><strong>${money(s.price)}</strong><span>${esc(s.soldDate || s.date || "")}</span></div>
+    const venue = gun ? (s.marketplace ? "Sold on " + s.marketplace : "Reported by TrueGunValue")
+      : live.basis === "sold" ? "Sold on eBay" : "Listed on eBay";
+    return `<li><div><strong>${money(s.price)}</strong><small>${esc(venue)}</small><span>${esc(s.soldDate || s.date || "")}</span></div>
       ${esc([caliber,title].filter(Boolean).join(" · "))}</li>`;
   }).join("");
-  return rows ? `<strong>${heading}</strong><ul class="saleRows">${rows}</ul>` : "<p>No individual sales available.</p>";
+  const unknown = gun && sales.slice(0,8).some(s => !s.marketplace);
+  return rows ? `<strong>${heading}</strong>${unknown ? '<p class="hint">“Reported by” means the sale site was not provided.</p>' : ""}<ul class="saleRows">${rows}</ul>` : "<p>No individual sales available.</p>";
 }
 
 function condHTML(sel) {
@@ -385,7 +388,6 @@ function offerHTML(sel, q) {
     <dl class="offerFactors">
       <div><dt>Condition</dt><dd>${esc((COND[sel.cond] || COND.good).label)}</dd></div>
       <div><dt>Accessories</dt><dd>${esc((COMPLETE[sel.complete] || COMPLETE.complete).label)}</dd></div>
-      <div><dt>${loan ? "Loan" : "Buy"} rate</dt><dd>${loan ? q.ltv : q.buyPct}%</dd></div>
     </dl>
     <details class="logMore"${state.logMoreOpen || state.actual || state.ticket ? " open" : ""}>
       <summary>Log with custom amount or ticket #</summary>
@@ -403,21 +405,18 @@ function offerHTML(sel, q) {
     <button type="button" class="btn primary" id="logDeal">Log Deal</button>
 
     <details class="math">
-      <summary>Offer calculation</summary>
+      <summary>Compare offers</summary>
       <div id="offerReceipt">
         <p>${esc(rec.line1.split(" → ")[0].replace(/^From /,""))}</p>
         ${detailRows([
-          ["Loan rate", q.ltv+"%"], ["Buy rate", q.buyPct+"%"],
-          ["Minimum margin",money(q.buyFloor)], ["Target multiple",q.buyMult+"×"],
-          ["Buy limited by",capWhy(q)], ["Buy outright", money(q.buy)],
-          ["Loan (up to buy amount)",money(q.loan)]
+          ["Buy outright", money(q.buy)],
+          ["Pawn loan",money(q.loan)]
         ])}
       </div>
     </details>
     <details class="math" id="terms">
       <summary>60-day pawn terms</summary>
       ${detailRows([
-        ["Rate per 30 days",q.pawnPct+"%"],["Charge limits","$5 min · 25% max"],
         ["Charge per 30 days",money(q.charge)],
         ...ladder.map(r => [r.k,money(r.due)])
       ])}
@@ -558,6 +557,21 @@ function logRowHTML(d) {
   </div>`;
 }
 
+function itemRulesHTML() {
+  const sel = state.sel;
+  if (!sel || sel.pending || sel.unmatched || state.lookupBusy) return "";
+  const q = quote(sel,state.rates);
+  return `<details class="math" id="itemRules">
+    <summary>Pricing rules for ${esc(sel.name)}</summary>
+    ${detailRows([
+          ["Loan rate", q.ltv+"%"], ["Buy rate", q.buyPct+"%"],
+          ["Minimum margin",money(q.buyFloor)], ["Target multiple",q.buyMult+"×"],
+          ["Buy limited by",capWhy(q)],
+          ["Rate per 30 days",q.pawnPct+"%"],["Charge limits","$5 min · 25% max"],
+    ])}
+  </details>`;
+}
+
 function setupHTML() {
   const srv = loadServer();
   const rates = state.rates;
@@ -589,6 +603,7 @@ function setupHTML() {
     </div>
     <div class="card">
       <div class="lbl">Rates</div>
+      ${itemRulesHTML()}
       <label class="lbl">Gold / silver melt %<input id="meltPct" class="num" inputmode="numeric" value="${rates.meltPct}"></label>
       <label class="lbl">Pawn charge % per 30 days (ceiling 25)<input id="pawnPct" class="num" inputmode="numeric" value="${rates.pawnPct}"></label>
       <label class="lbl">Least you'll clear on a buy ($)<input id="buyFloor" class="num" inputmode="numeric" value="${rates.buyFloor}"></label>
