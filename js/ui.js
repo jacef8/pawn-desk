@@ -135,7 +135,6 @@ function priceHTML() {
         ${sel ? itemCardHTML(sel) : (showHits ? "" : emptyPickHTML())}
         ${sel?.pending ? "" : listingHTML()}
       </div>
-      ${sel && q && q.resale > 0 && !sel.pending && !sel.unmatched && !state.lookupBusy ? `<div class="phoneOffer"><span>Suggested ${state.mode === "buy" ? "buy" : "loan"}</span><b>${money(state.mode === "buy" ? q.buy : q.loan)}</b>${resaleHTML(sel, q)}</div>` : ""}
       ${sel ? condHTML(sel) : ""}
     </div>
     <aside class="offerCard" id="offerCard">
