@@ -1,7 +1,7 @@
 /* keeps the desk working with no signal; always tries for the newest copy first */
-const C = "pawndesk-202612281241";
+const C = "pawndesk-scout-style-1";
 const CORE = [
-  "./", "./index.html", "./phone.html", "./styles.css",
+  "./", "./index.html", "./phone.html", "./styles.css", "./scout-theme.css",
   "./js/market.js", "./js/app.js", "./js/ui.js", "./js/api.js", "./js/search.js",
   "./js/pricing.js", "./js/storage.js", "./js/gold.js", "./js/catalog.js",
   "./metal-closes.json", "./js/metals.js", "./prices.json", "./prices-fallback.json",
