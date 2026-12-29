@@ -5,7 +5,7 @@ import { search } from "./search.js";
 import { buildIndex } from "./search.js";
 import { state, render, setTab, bootMetals, bootLimits } from "./ui.js";
 
-export const APP_BUILD = "1228.1351";
+export const APP_BUILD = "1229.1849";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");
