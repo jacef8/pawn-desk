@@ -14,3 +14,4 @@ h1,h2{font-family:Georgia,serif}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #875000;outline-offset:3px}
 input,select,textarea{background:#fffdf6;color:#111;box-shadow:none;border-color:#8b9687}
 button{border-color:#8b9687}
+.srcBanner.variantAlert .srcNote { color: #fff5e3; line-height: 1.45; }
