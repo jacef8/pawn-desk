@@ -1,6 +1,7 @@
 /* Boot. One app for the desk and the phone. */
 
 import { loadPrices } from "./api.js";
+import { search } from "./search.js";
 import { buildIndex } from "./search.js";
 import { state, render, setTab, bootMetals, bootLimits } from "./ui.js";
 
@@ -19,6 +20,13 @@ async function boot() {
   state.build = APP_BUILD;
   state.prices = await loadPrices();
   state.index = buildIndex(state.prices);
+  const incoming=new URLSearchParams(location.search);
+  const scoutName=(incoming.get("scout")||"").trim().slice(0,180);
+  if(scoutName){
+    state.tab="price";
+    state.q=scoutName;
+    state.hits=search(state.q,state.index,10);
+  }
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.onclick = () => setTab(b.dataset.tab);
   });
@@ -27,6 +35,23 @@ async function boot() {
     render();
   });
   render();
+  if(scoutName){
+    const handoff=document.createElement("aside");
+    handoff.style.cssText="margin:12px;padding:16px;border:1px solid #8b9687;border-radius:16px;background:#e7ebdf;color:#111";
+    const label=document.createElement("strong");
+    label.textContent="From Lamar's Scout";
+    const info=document.createElement("p");
+    info.textContent=scoutName;
+    const notes=document.createElement("p");
+    notes.textContent=(incoming.get("notes")||"").slice(0,700);
+    const resale=Number(incoming.get("resale"));
+    const basis=document.createElement("p");
+    basis.textContent=Number.isFinite(resale)&&resale>0?"Scout resale input: $"+resale.toFixed(2)+" — review before using.":"No resale estimate transferred. Research and verify it in Pawn Desk.";
+    const reminder=document.createElement("p");
+    reminder.textContent="Choose the matching product, then verify category, condition and completeness before making a buy or pawn offer. Scout has not created a ticket.";
+    handoff.append(label,info,notes,basis,reminder);
+    document.getElementById("view").before(handoff);
+  }
   bootMetals();
   bootLimits();
   watchUpdates();
