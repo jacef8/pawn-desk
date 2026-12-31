@@ -3,9 +3,9 @@
 import { loadPrices } from "./api.js";
 import { search } from "./search.js";
 import { buildIndex } from "./search.js";
-import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=1229.1916";
+import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=1230.2335";
 
-export const APP_BUILD = "1229.1916";
+export const APP_BUILD = "1230.2335";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");
@@ -49,7 +49,13 @@ async function boot() {
     basis.textContent=Number.isFinite(resale)&&resale>0?"Scout resale input: $"+resale.toFixed(2)+" — review before using.":"No resale estimate transferred. Research and verify it in Pawn Desk.";
     const reminder=document.createElement("p");
     reminder.textContent="Choose the matching product, then verify category, condition and completeness before making a buy or pawn offer. Scout has not created a ticket.";
-    handoff.append(label,info,notes,basis,reminder);
+    const dismiss=document.createElement("button");
+    dismiss.className="btn ghost";
+    dismiss.textContent="Dismiss";
+    dismiss.onclick=()=>handoff.remove();
+    handoff.id="scoutHandoff";
+    handoff.append(label,info,notes,basis,reminder,dismiss);
+    history.replaceState(null,"",location.pathname+location.hash);
     document.getElementById("view").before(handoff);
   }
   bootMetals();
@@ -89,10 +95,10 @@ async function checkPublishedBuild() {
     const pub = m[1].slice(4, 6) + m[1].slice(6, 8) + "." + m[2];
     if (!pub || pub === APP_BUILD) return;
     if (window.caches) {
-      for (const k of await caches.keys()) await caches.delete(k);
+      for (const k of await caches.keys()) if (k.startsWith("pawndesk-") && k!==m[0]) await caches.delete(k);
     }
     const regs = await navigator.serviceWorker.getRegistrations();
-    for (const reg of regs) await reg.update();
+    for (const reg of regs) if (reg.scope===new URL("./",location.href).href) await reg.update();
   } catch (e) {}
 }
 

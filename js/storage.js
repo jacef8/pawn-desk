@@ -12,7 +12,9 @@ export const KEYS = {
   comps: "pawndesk_comps"
 };
 
-const MAX_DEALS = 800;
+export function shopDay(date=new Date()) {
+  return date.toLocaleDateString("sv-SE",{timeZone:"America/New_York"});
+}
 
 function read(key, fallback) {
   try {
@@ -25,8 +27,9 @@ function read(key, fallback) {
 }
 
 function write(key, val) {
-  try { localStorage.setItem(key, JSON.stringify(val)); return true; }
-  catch (e) { return false; }
+  const raw = JSON.stringify(val);
+  localStorage.setItem(key,raw);
+  if (localStorage.getItem(key)!==raw) throw Error("Save failed");
 }
 
 export function loadRates() {
@@ -86,56 +89,88 @@ export function saveServer(url, token) {
       localStorage.removeItem(KEYS.server);
       localStorage.removeItem(KEYS.token);
     }
-  } catch (e) {}
+  } catch (e) { throw Error("Connection settings failed"); }
+}
+
+function withId(row) {
+  if (!row || typeof row!=="object" || !(row.itemName || row.item || row.deleted) ||
+      !Number.isFinite(Number(row.loan ?? row.paid ?? 0))) throw Error("Invalid record");
+  if (typeof row._id==="string" && row._id) return row;
+  let hash = 0;
+  for (const ch of JSON.stringify(row)) hash = Math.imul(hash ^ ch.charCodeAt(0),16777619);
+  return {...row,_id:String(row.id || "legacy-"+(hash>>>0))};
+}
+
+export function allRecords() {
+  return JSON.parse(localStorage.getItem(KEYS.deals)||"[]").map(withId);
 }
 
 export function loadDeals() {
-  const a = read(KEYS.deals, []);
-  return Array.isArray(a) ? a.slice().sort((x, y) => (y.ts || 0) - (x.ts || 0)) : [];
+  return allRecords().filter(d=>!d.deleted).sort((a,b)=>b.ts-a.ts);
+}
+
+export function mergeRecords(local,incoming,restore=false) {
+  const map = new Map(local.map(d=>[d._id,d]));
+  for (const row of incoming.map(withId)) {
+    const old = map.get(row._id);
+    if (!old || (!restore && (row.updated||row.ts||0)>(old.updated||old.ts||0))) map.set(row._id,row);
+  }
+  return [...map.values()];
 }
 
 export function saveDeals(rows) {
-  let a = Array.isArray(rows) ? rows.slice() : [];
-  if (a.length > MAX_DEALS) a = a.sort((x, y) => (y.ts || 0) - (x.ts || 0)).slice(0, MAX_DEALS);
-  write(KEYS.deals, a);
+  const previous = allRecords();
+  if (previous.length) write("pawnDeskPrevious",previous);
+  write(KEYS.deals,rows.map(withId));
 }
 
 export function addDeal(row) {
-  const a = loadDeals();
-  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  a.unshift(Object.assign({ _id: id, ts: Date.now(), day: new Date().toISOString().slice(0, 10) }, row));
-  saveDeals(a);
+  const id = crypto.randomUUID();
+  const ts = Date.now();
+  saveDeals([{...row,_id:id,ts,updated:ts,day:shopDay()},...allRecords()]);
   return id;
 }
 
-export function deleteDeal(id) {
-  saveDeals(loadDeals().filter((d) => d._id !== id));
+export function updateDeal(id,changes) {
+  const rows = allRecords();
+  const row = rows.find(d=>d._id===id);
+  if (!row) throw Error("Missing record");
+  Object.assign(row,changes,{updated:Math.max(Date.now(),(row.updated||0)+1)});
+  saveDeals(rows);
 }
 
-export function exportBackup() {
-  const state = read(KEYS.state, {}) || {};
-  const pack = {
-    v: 2,
-    exported: new Date().toISOString().slice(0, 10),
-    deals: loadDeals(),
-    state,
-    comps: read(KEYS.comps, [])
-  };
-  return pack;
+export function deleteDeal(id) { updateDeal(id,{deleted:true}); }
+
+export function exportBackup(previous=false) {
+  const deals = previous ? read("pawnDeskPrevious",null) : allRecords();
+  if (!deals) throw Error("No previous log");
+  return {v:3,exported:shopDay(),deals,state:read(KEYS.state,{}),comps:read(KEYS.comps,[])};
+}
+
+export function previewBackup(pack) {
+  if (![2,3].includes(pack?.v) || !Array.isArray(pack.deals) || !pack.state ||
+      typeof pack.state!=="object" || Array.isArray(pack.state) || !Array.isArray(pack.comps)) throw Error("Invalid backup");
+  const local = allRecords();
+  const rows = mergeRecords(local,pack.deals,true);
+  return {rows,added:rows.length-local.length};
 }
 
 export function importBackup(pack) {
-  if (!pack || typeof pack !== "object") throw new Error("not a backup");
-  if (pack.state && typeof pack.state === "object") {
-    const cur = read(KEYS.state, {}) || {};
-    write(KEYS.state, Object.assign({}, cur, pack.state));
+  const {rows} = previewBackup(pack);
+  const before = exportBackup();
+  try {
+    write(KEYS.state,{...before.state,...pack.state});
+    write(KEYS.comps,[...new Map([...pack.comps,...before.comps].map(c=>[JSON.stringify(c),c])).values()]);
+    saveDeals(rows);
+  } catch (error) {
+    write(KEYS.comps,before.comps);
+    write(KEYS.state,before.state);
+    throw error;
   }
-  if (Array.isArray(pack.deals)) saveDeals(pack.deals);
-  if (Array.isArray(pack.comps)) write(KEYS.comps, pack.comps);
 }
 
 export function dealsCsv(rows) {
-  const head = ["day", "kind", "item", "category", "resale", "suggested", "paid", "ticket", "condition"];
+  const head = ["day", "kind", "item", "category", "resale", "suggested", "paid", "ticket", "condition","variant","completeness","source","charge","record ID","sold","expenses","profit"];
   const lines = [head.join(",")];
   for (const d of rows) {
     const cells = [
@@ -147,7 +182,8 @@ export function dealsCsv(rows) {
       d.suggested != null ? d.suggested : "",
       d.loan != null ? d.loan : (d.paid != null ? d.paid : ""),
       d.ticket || "",
-      d.cond || ""
+      d.cond || "",d.model || "",d.complete || "",d.source || "",d.charge ?? "",d._id,
+      d.sold ?? "",d.expenses ?? "",d.sold ? d.sold-(d.expenses||0)-(d.costs||0)-Number(d.loan??d.paid??0) : ""
     ].map((c) => {
       const s = String(c).replace(/"/g, '""');
       return /[",\n]/.test(s) ? '"' + s + '"' : s;

@@ -143,6 +143,17 @@ function hayNorm(s) {
 
 export function saleMatchesVariant(sale, variant) {
   const normalized = normalizeVariant(variant);
+  const sbe = /\b(?:sbe|super black eagle)[ -]*(original|iii|ii|i|[123])\b/i;
+  const generationOf = text => {
+    const value = text.match(sbe)?.[1].toLowerCase();
+    return ({original:"1",i:"1",ii:"2",iii:"3"})[value] || value;
+  };
+  if (generationOf(normalized)) {
+    const title = [sale.title,sale.model].filter(Boolean).join(" ");
+    if (generationOf(title)!==generationOf(normalized)) return false;
+    const rest = normalized.replace(sbe,"").trim();
+    return !rest || saleMatchesVariant(sale,rest);
+  }
   const generation = normalized.match(/\bgen [12]\b/);
   if (generation) {
     const hay = normalizeGeneration(hayOf(sale));

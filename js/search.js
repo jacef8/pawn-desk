@@ -381,6 +381,7 @@ export function isCaliberLike(raw) {
 export function gunLookupQuery(sel) {
   const name = String(sel && sel.name || "").trim();
   const model = String(sel && sel.model || "").trim();
+  if (/Super Black Eagle/i.test(name) && /^(?:sbe|super black eagle)[ -]*(?:original|i{1,3}|[123])$/i.test(model)) return name;
   if (model && !isCaliberLike(model) && name.toLowerCase().indexOf(model.toLowerCase()) < 0) {
     return name + " " + model;
   }

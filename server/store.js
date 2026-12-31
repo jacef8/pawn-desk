@@ -18,7 +18,7 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 
-const STORES = { comps: "pawndesk_comps", seen: "pawndesk_seen", deals: "pawndesk_deals",
+const STORES = { counter: "counter-v1", comps: "pawndesk_comps", seen: "pawndesk_seen", deals: "pawndesk_deals",
                  harvest: "pawndesk_harvest" };
 const DIR = process.env.DATA_DIR || "/data";
 const PULL_LIMIT = 2000;
@@ -69,6 +69,7 @@ async function readStore(store) {
     return (o && typeof o === "object" && o.rows) || {};
   } catch (e) {
     if (e.code === "ENOENT") return {};
+    if (store==="counter") throw e;
     /* Unreadable rather than absent: keep the file so it can be looked at
        rather than writing over the top of it, and carry on empty. */
     try { await fs.rename(fileFor(store), fileFor(store) + ".bad-" + Date.now()); } catch (e2) {}
@@ -100,7 +101,7 @@ export function storeMode() { return mode; }
    Rows carry their own id and ts, so merging is by id and the newer ts wins -
    no ordering between devices to get wrong. */
 export async function syncMerge(store, rows, since) {
-  if (!STORES[store]) return { ok: false, code: "bad_store" };
+  if (!Object.hasOwn(STORES,store)) return { ok: false, code: "bad_store" };
   await connect();
 
   const incoming = (Array.isArray(rows) ? rows : [])
@@ -109,10 +110,16 @@ export async function syncMerge(store, rows, since) {
   const from = Number(since) || 0;
 
   const run = async () => {
+    if (store==="counter" && (mode!=="disk" || (process.env.RAILWAY_PROJECT_ID && process.env.RAILWAY_VOLUME_MOUNT_PATH!==DIR))) return {ok:false,code:"disk_required"};
     const map = await readStore(store);
     incoming.forEach(r => { const o = map[r.id]; if (!o || (r.ts || 0) >= (o.ts || 0)) map[r.id] = r; });
-    const kept = trim(map);
+    const kept = store==="counter" ? map : trim(map);
     if (incoming.length) await writeStore(store, kept);
+    if (store==="counter") {
+      const ids=Object.keys(kept).filter(id=>id>String(since||"")).sort();
+      return {ok:true,mode,rows:ids.slice(0,PULL_LIMIT).map(id=>kept[id]),
+        next:ids.length>PULL_LIMIT?ids[PULL_LIMIT-1]:null};
+    }
     const out = Object.values(kept)
       .filter(r => (r.ts || 0) > from)
       .sort((a, b) => (a.ts || 0) - (b.ts || 0))

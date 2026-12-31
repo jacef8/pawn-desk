@@ -365,9 +365,9 @@ export function quote(sel, rates) {
   const targetRaw = Math.min(lendWant, cap.pay);
   const loan = buyTooThin ? Math.max(1, Math.round(targetRaw)) : Math.min(buy, r5(targetRaw));
 
-  const loanLow = buyTooThin ? Math.max(1, Math.round(resale * Math.max(8, ltv - 12) / 100))
+  const loanLow = buyTooThin ? loan
     : Math.min(loan, r5(resale * Math.max(8, ltv - 12) / 100));
-  const loanHigh = buyTooThin ? Math.max(1, Math.min(Math.round(cap.pay), Math.round(resale * Math.min(100, ltv + 8) / 100)))
+  const loanHigh = buyTooThin ? loan
     : Math.min(buy, r5(resale * Math.min(100, ltv + 8) / 100));
 
   const buyLow = buyTooThin ? buy : Math.max(5, r5(buy * 0.85));

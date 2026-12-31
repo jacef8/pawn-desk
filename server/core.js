@@ -285,6 +285,14 @@ export async function handle({ path, method, token, body, env, signal, query }) 
     if (env.PAWN_TOKEN && token !== env.PAWN_TOKEN) return fail("bad_token", 403);
     if (!body || typeof body !== "object") return fail("bad_request");
     try {
+      if (typeof body.store!=="string") return fail("bad_store");
+      if (body.store==="counter") {
+        if (!env.PAWN_TOKEN) return fail("disabled",403);
+        if (!Array.isArray(body.rows) || body.rows.length>200 ||
+            body.rows.some(r=>!r || !/^[a-zA-Z0-9_.:-]{1,160}$/.test(r.id) ||
+              typeof r.id!=="string" || Object.hasOwn(Object.prototype,r.id) || r.id!==r._id || !Number.isFinite(r.ts) || !Number.isFinite(r.created) ||
+              typeof r.itemName!=="string" || !Number.isFinite(r.loan))) return fail("invalid_record",400);
+      }
       const out = await syncMerge(String(body.store || ""), body.rows, body.since);
       return out.ok ? reply(200, out) : fail(out.code || "bad_request");
     } catch (e) {

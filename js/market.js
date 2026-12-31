@@ -66,7 +66,7 @@ export function marketHTML(m, applied, esc) {
     const tag=m.tab==="sold"?"Sold":c.auction?"Current bid":"Asking";
     return `<article class="marketItem">
       ${c.img?`<button type="button" data-photo="${i}" aria-label="Enlarge photo ${i+1}"><img loading="lazy" referrerpolicy="no-referrer" src="${esc(c.img)}" alt="Listing photo"></button>`:'<small>No photo</small>'}
-      <div><strong>${tag} $${c.price.toFixed(2)}</strong>
+      <div><strong>${tag} $${c.price.toFixed(2)}</strong>${priced && m.tab==="sold"?" · Included":""}
         ${code?`<button class="modelPick" type="button" data-code="${esc(code)}">Search ${esc(code)}</button>`:""}
         <div>${esc(c.title)}</div><small>${esc([c.condition,c.date].filter(Boolean).join(" · "))}</small>
       </div></article>`;

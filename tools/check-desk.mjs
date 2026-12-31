@@ -344,7 +344,7 @@ console.log("\n  phone price screen");
   await page.click('[data-comp="complete"]');
   ok(await page.locator("#suggested").count() === 1, "phone shows the offer");
   ok(await page.locator(".dock").isVisible(), "phone uses the bottom bar");
-  ok(await page.locator(".phoneOffer b").innerText() !== "", "phone keeps the suggested offer on screen");
+  ok(await page.locator("#suggested").innerText() !== "", "phone keeps the suggested offer on screen");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({ path: ART + "/phone-price-kitchenaid.png", fullPage: false });
   await page.screenshot({ path: ART + "/phone-price.png", fullPage: false });
@@ -375,6 +375,28 @@ console.log("\n  gold and deal log");
   ok(/Full melt \$/.test(summary) && /\/g/.test(summary) && /\/dwt/.test(summary),
      "one quiet melt line sits under the offer — " + summary);
   await page.evaluate(() => window.scrollTo(0, 0));
+  const size = page.viewportSize();
+  for (const viewport of [size,{width:390,height:844}]) {
+    await page.setViewportSize(viewport);
+    for (const metal of ["silver","gold"]) {
+      const tab=page.locator("[data-metal="+metal+"]");
+      await tab.click();
+      const readable=(button,selector)=>button.evaluate((b,s)=>{
+        const value=b.querySelector(s);
+        return b.getAttribute("aria-pressed")==="true" && !!value.innerText.trim() &&
+          getComputedStyle(value).color==="rgb(255, 253, 246)" &&
+          getComputedStyle(b).backgroundColor==="rgb(32, 70, 50)" && value.offsetHeight>0;
+      },selector);
+      ok(await readable(tab,".spotNums"),metal+" selected spot contrast "+viewport.width);
+      for (const tile of await page.locator("[data-karat]").all()) {
+        await tile.click();
+        ok(await readable(tile,".meltG") && /\/g buy/.test(await tile.innerText()),"selected "+await tile.getAttribute("data-karat")+" value "+viewport.width);
+      }
+    }
+  }
+  await page.setViewportSize(size);
+  await page.click('[data-karat="14K"]');
+  await page.evaluate(()=>document.querySelector(".goldWrap").scrollIntoView());
   const goldOffer = await page.locator("#goldOffer").innerText();
   ok(/\$\d+/.test(goldOffer), "gold buy offer is on the page — " + goldOffer);
   const fit = await page.evaluate(() => {
@@ -560,7 +582,7 @@ console.log("\n  live TrueGunValue on a Browning A5");
   ok((await phone.page.locator("#freshPill").innerText()) === "Live TrueGunValue", "phone pills Live TrueGunValue");
   await phone.page.screenshot({ path: ART + "/phone-price-browning-a5-live.png", fullPage: false });
   ok(phone.errs.length === 0, "no errors on the phone live Browning A5 screen — " + (phone.errs[0] || "none"));
-  ok(await phone.page.innerText(".phoneOffer .anticipated strong") === "$1,082", "phone shows anticipated resale");
+  ok(await phone.page.innerText("#offerCard .anticipated strong") === "$1,082", "phone shows anticipated resale");
   await phone.page.click("#refreshGun");
   await phone.page.waitForSelector("#searchVariant:enabled");
   ok(requests.at(-1)==="1", "Refresh bypasses the saved result");

@@ -24,3 +24,25 @@ button{border-color:#8b9687}
 .tap.on b,.tap.on strong{color:var(--on-accent)}
 .tap.on span{color:#f6f3e9}
 .tap.on b::after{content:" ✓";font-weight:800}
+
+.goldWrap .metalChoice[aria-pressed=true], .goldWrap .mode.on, .goldWrap .btn.primary {
+  background:#204632; color:#fffdf6; border-color:#204632; box-shadow:none;
+}
+.goldWrap .metalChoice[aria-pressed=true] :is(.lbl,.spotNums) {color:#fffdf6}
+.goldWrap .metalChoice[aria-pressed=true] .lbl::before {content:"✓ "}
+.goldWrap .metalChoice[aria-pressed=false] {background:#fffdf6;color:#203c30}
+
+.goldWrap {gap:8px}
+.goldWrap .karatCard .tap.on {background:#204632;color:#fffdf6}
+.goldWrap .karatCard .tap.on span.meltG {color:#fffdf6;font-weight:700}
+.goldWrap .karatCard .tap span.meltG {overflow-wrap:anywhere}
+.goldWrap .spotMeta {margin:0}
+.goldWrap .spotMeta button {padding:4px 10px;min-height:32px}
+.saleRows small,.modelPick,.marketTabs button {color:#204632}
+#shopReports summary {cursor:pointer;padding:10px 0}
+#shopReports .row {flex-wrap:wrap}
+
+@media (min-width:960px) and (max-height:850px) {
+  .goldWrap {gap:5px}
+  .goldWrap .card {padding-block:9px}
+}

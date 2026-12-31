@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import {mkdtempSync,rmSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import * as db from "../js/storage.js";
+import {syncRecords,report} from "../js/records.js";
+import {saleMatchesVariant} from "../server/truegunvalue.js";
+import {pawnCharge} from "../js/pricing.js";
+const dir=mkdtempSync(join(tmpdir(),"desk-test-"));
+process.env.DATA_DIR=dir;
+process.env.RAILWAY_PROJECT_ID="test";
+const {syncMerge}=await import("../server/store.js");
+const device=()=>{
+  const map=new Map();
+  global.localStorage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};
+  db.saveServer("https://example.test","test");
+  return global.localStorage;
+};
+try {
+  const a=device();
+  db.saveDeals(Array.from({length:801},(_,i)=>({_id:"test-"+i,itemName:"sample",ts:i+1,loan:100})));
+  const id=db.addDeal({itemName:"Example",loan:100,charge:pawnCharge(100,25)});
+  const backup=db.exportBackup();
+  assert.equal(backup.deals.length,802);
+  assert.equal(backup.deals[0].charge,25);
+  assert.throws(()=>db.importBackup({deals:[]}));
+  db.importBackup(backup);
+  assert.equal(db.loadDeals().length,802);
+  const write=a.setItem;
+  a.setItem=()=>{throw Error("full")};
+  assert.throws(()=>db.addDeal({itemName:"Failed",loan:10}));
+  a.setItem=write;
+  global.fetch=async (_,opts)=>{
+    const {store,rows,since}=JSON.parse(opts.body);
+    return {json:()=>syncMerge(store,rows,since)};
+  };
+  delete process.env.RAILWAY_VOLUME_MOUNT_PATH;
+  await assert.rejects(syncRecords(),/permanent/);
+  process.env.RAILWAY_VOLUME_MOUNT_PATH=dir;
+  assert.equal(await syncRecords(),802);
+  device();
+  assert.equal(await syncRecords(),802);
+  db.deleteDeal(id);
+  assert.equal(await syncRecords(),801);
+  global.localStorage=a;
+  assert.equal(await syncRecords(),801);
+  db.updateDeal(id,{deleted:false,sold:150,expenses:5});
+  assert.equal(await syncRecords(),802);
+  assert.equal(report(db.loadDeals())[0][1].profit,45);
+  assert.equal(db.shopDay(new Date("2026-12-31T02:00:00Z")),"2026-12-30");
+  assert(saleMatchesVariant({title:"Super Black Eagle II"},"SBE2"));
+  assert(!saleMatchesVariant({title:"Super Black Eagle"},"SBE2"));
+  console.log("Storage, recovery, two-device sync, profit, date and variant checks passed");
+} finally {rmSync(dir,{recursive:true,force:true})}
