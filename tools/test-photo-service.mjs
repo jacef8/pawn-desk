@@ -31,10 +31,11 @@ test('barcodes found in the photo go to the readers as clues, and one photo can 
     if(url.includes('/barcode/'))return reply({names:['Lodge Dutch Oven']});
     const sent=JSON.parse(options.body);
     assert.equal(sent.single,false);
+    assert.deepEqual(sent.lessons,[{read:'Gen 2',right:'Ranger'}]);
     assert.deepEqual(sent.barcodes,[{code:'012345678905',names:['Lodge Dutch Oven']}]);
     return reply({items:[{name:'a'},{name:'b'}]});
   };
-  const done=await finish(await photoRoute({path:'/photo/identify',method:'POST',body:{frames:['YWJj'],single:false},transport,...auth}));
+  const done=await finish(await photoRoute({path:'/photo/identify',method:'POST',body:{frames:['YWJj'],single:false,lessons:[{read:'Gen 2',right:'Ranger'},{read:'x'},null]},transport,...auth}));
   assert.equal(done.body.items.length,2);
   assert.equal(done.body.barcodes[0].code,'012345678905');
   assert.ok(seen.some(u=>u.endsWith('/vision')));

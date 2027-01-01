@@ -44,8 +44,8 @@ async function photoPoll(path,first,valid,onStage) {
 
 const job=data=>'/photo/job/'+encodeURIComponent(data.job);
 
-export async function identifyPhoto(frames,single,valid,onStage) {
-  return photoPoll(job,await photoRequest('/photo/identify',{frames,single},90000),valid,onStage);
+export async function identifyPhoto(frames,single,lessons,valid,onStage) {
+  return photoPoll(job,await photoRequest('/photo/identify',{frames,single,lessons},90000),valid,onStage);
 }
 
 export async function matchPhoto(image,identity,valid) {

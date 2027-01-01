@@ -19,7 +19,7 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 
 const STORES = { counter: "counter-v1", comps: "pawndesk_comps", seen: "pawndesk_seen", deals: "pawndesk_deals",
-                 harvest: "pawndesk_harvest" };
+                 harvest: "pawndesk_harvest", lessons: "pawndesk_lessons" };
 const DIR = process.env.DATA_DIR || "/data";
 const PULL_LIMIT = 2000;
 const KEEP = 5000;                /* per store; the devices themselves keep 800 */

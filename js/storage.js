@@ -10,14 +10,15 @@ export const KEYS = {
   server: "pawndesk_server",
   token: "pawndesk_token",
   comps: "pawndesk_comps",
-  photoHistory: "pawndesk_photo_history"
+  photoHistory: "pawndesk_photo_history",
+  lessons: "pawndesk_lessons"
 };
 
 export function shopDay(date=new Date()) {
   return date.toLocaleDateString("sv-SE",{timeZone:"America/New_York"});
 }
 
-function read(key, fallback) {
+export function read(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     if (raw == null || raw === "") return fallback;
@@ -27,7 +28,7 @@ function read(key, fallback) {
   }
 }
 
-function write(key, val) {
+export function write(key, val) {
   const raw = JSON.stringify(val);
   localStorage.setItem(key,raw);
   if (localStorage.getItem(key)!==raw) throw Error("Save failed");
@@ -42,6 +43,8 @@ export function loadRates() {
     buyMult: s.buyMult != null ? Math.max(1, Number(s.buyMult) || BUY_MULT_DEF) : BUY_MULT_DEF,
     pawnPct: PAWN_PCT_DEF,
     meltPct: MELT_PCT_DEF,
+    learnUp: s.learnUp && typeof s.learnUp === "object" ? s.learnUp : {},
+    learnOff: s.learnOff && typeof s.learnOff === "object" ? s.learnOff : {},
     floorSet: !!s.floorSet,
     pawnSet: !!s.pawnSet
   };
@@ -64,6 +67,8 @@ export function saveRates(rates) {
     buyMult: rates.buyMult,
     pawnPct: rates.pawnPct,
     pawnSet: !!rates.pawnSet,
+    learnUp: rates.learnUp || {},
+    learnOff: rates.learnOff || {},
     meltPct: rates.meltPct,
     meltTgt: { gold: rates.meltPct, silver: rates.meltPct }
   });
@@ -145,7 +150,7 @@ export function deleteDeal(id) { updateDeal(id,{deleted:true}); }
 export function exportBackup(previous=false) {
   const deals = previous ? read("pawnDeskPrevious",null) : allRecords();
   if (!deals) throw Error("No previous log");
-  return {v:3,exported:shopDay(),deals,state:read(KEYS.state,{}),comps:read(KEYS.comps,[]),photoHistory:loadPhotoHistory()};
+  return {v:3,exported:shopDay(),deals,state:read(KEYS.state,{}),comps:read(KEYS.comps,[]),photoHistory:loadPhotoHistory(),lessons:read(KEYS.lessons,[])};
 }
 
 export function loadPhotoHistory(){
@@ -182,11 +187,17 @@ export function importBackup(pack) {
     write(KEYS.state,{...before.state,...pack.state});
     write(KEYS.comps,[...new Map([...pack.comps,...before.comps].map(c=>[JSON.stringify(c),c])).values()]);
     if(Array.isArray(pack.photoHistory))importPhotoHistory({version:1,items:pack.photoHistory});
+    if(Array.isArray(pack.lessons)){
+      const all=new Map(before.lessons.map(l=>[l.id,l]));
+      for(const l of pack.lessons)if(l?.id&&l.kind&&Number.isFinite(l.ts)&&!(all.get(l.id)?.ts>=l.ts))all.set(l.id,l);
+      write(KEYS.lessons,[...all.values()]);
+    }
     saveDeals(rows);
   } catch (error) {
     write(KEYS.comps,before.comps);
     write(KEYS.state,before.state);
     write(KEYS.photoHistory,before.photoHistory);
+    write(KEYS.lessons,before.lessons);
     throw error;
   }
 }

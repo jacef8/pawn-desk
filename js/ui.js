@@ -17,6 +17,7 @@ import {
   exportBackup, importBackup, dealsCsv, previewBackup, updateDeal, allRecords, shopDay, mergeRecords, saveDeals
 } from "./storage.js";
 import { ping, fetchMetals, fetchGunComps } from "./api.js";
+import { learnedHTML, forget } from "./learn.js";
 import { setupScan, photoStartHTML, photoHTML, savedHTML, wirePhoto } from "./scan.js";
 import { ebayBlindReason } from "./catalog.js";
 
@@ -726,6 +727,7 @@ function setupHTML() {
         <span id="connectionStatus">${pill}</span>
       </div>
     </div>
+    ${learnedHTML(rates,esc)}
     <div class="card">
       <div class="lbl">Price book</div>
       <p class="hint">${book.filter(r=>freshness(r,today).id!=="fresh").length} of ${book.length} prices need review · Latest entry ${esc(latest || "unknown")}</p>
@@ -759,6 +761,12 @@ function persist(action) {
 
 function wire() {
   wirePhoto();
+  document.querySelectorAll("[data-forget]").forEach(b=>b.onclick=()=>{ if (persist(()=>forget(b.dataset.forget))) render(); });
+  for (const [attr,key] of [["learnUp","learnUp"],["learnOff","learnOff"]])
+    document.querySelectorAll(attr==="learnUp"?"[data-learn-up]":"[data-learn-off]").forEach(b=>b.onclick=()=>{
+      const id=b.dataset[attr], next={...state.rates,[key]:{...state.rates[key],[id]:!state.rates[key]?.[id]}};
+      if (persist(()=>saveRates(next))) { state.rates=loadRates(); render(); }
+    });
   wireMarket();
   const q = $("q");
   if (q) {

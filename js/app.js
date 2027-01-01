@@ -2,11 +2,12 @@
 
 import { loadPrices } from "./api.js";
 import { importPhotoHistory } from "./storage.js";
+import { syncLessons } from "./learn.js";
 import { search } from "./search.js";
 import { buildIndex } from "./search.js";
-import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.0745";
+import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.0830";
 
-export const APP_BUILD = "0101.0745";
+export const APP_BUILD = "0101.0830";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");
@@ -61,6 +62,7 @@ async function boot() {
   }
   bootMetals();
   bootLimits();
+  syncLessons().catch(()=>{});
   watchUpdates();
   if(incoming.get("from")==="scout")receiveScoutItems();
 }

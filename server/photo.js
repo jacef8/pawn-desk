@@ -33,6 +33,8 @@ export async function photoRoute({path,method,body,env,token,transport=fetch}) {
     const frames=body?.frames;
     if (!Array.isArray(frames) || !frames.length || frames.length>4 || frames.some(s=>typeof s!=='string' || s.length>1800000 || !/^[A-Za-z0-9+/=]+$/.test(s)))
       return response(422,{ok:false,code:'bad_image'});
+    const text=v=>String(v||'').slice(0,160);
+    const lessons=(Array.isArray(body.lessons)?body.lessons:[]).slice(0,12).filter(l=>l&&l.read&&l.right).map(l=>({read:text(l.read),right:text(l.right)}));
     return start(async job => {
       job.stage='label';
       /* A barcode is a clue for the photo readers, not the answer. Shelf tags and neighbors have them too. */
@@ -43,7 +45,7 @@ export async function photoRoute({path,method,body,env,token,transport=fetch}) {
         return {code,names:r?.status===200 && Array.isArray(r.body.names)?r.body.names:[]};
       }));
       job.codes=codes;job.stage='item';
-      const read=await post('/vision',{frames,single:body.single!==false,barcodes},170000);
+      const read=await post('/vision',{frames,single:body.single!==false,barcodes,lessons},170000);
       return read.status===200?response(200,{...read.body,barcodes}):read;
     });
   }

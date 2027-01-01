@@ -139,6 +139,51 @@ def test_typing_is_not_interrupted(b):
 def test_search_again(b):
     p=page_for(b);pick(p,file());settled(p);p.locator('#photoDetails summary').click();p.fill('#photoName','Turtlebox Gen 3 speaker');p.fill('#photoModel','Gen 3');p.click('#photoResearchAgain');settled(p)
     assert 'Gen 3' in text(p,'.photoName') and 'details you typed' in text(p,'#photoNote') and 'None found' in text(p,'#photoFound');return p
+def deals(p,rows):
+    p.evaluate("rows=>localStorage.setItem('pawnDeskDeals',JSON.stringify(rows))",[dict(_id='d%d'%i,ts=i,updated=i,day=FRESH,soldDay=FRESH,status='sold',dealKind='buy',loan=10,cond='good',catLabel='Electronics',**{'source':'Photo. From 4 sales',**r}) for i,r in enumerate(rows)])
+    p.evaluate("location.hash=''");p.reload();p.wait_for_selector('#photoFile',state='attached')
+def rename(p,name,model):
+    p.locator('#photoDetails summary').click();p.fill('#photoName',name);p.fill('#photoModel',model);p.click('#photoResearchAgain');settled(p)
+def test_learns_names(b):
+    p=page_for(b);pick(p,file());settled(p);assert p.sent[-1]['lessons']==[]
+    rename(p,'Turtlebox Gen 3 speaker','Gen 3');p.click('#photoBack')
+    pick(p,file());settled(p);assert p.sent[-1]['lessons'][0]['right']=='Turtlebox Gen 3 speaker'
+    assert 'Ranger' in text(p,'.photoName') and 'Gen 3' in text(p,'.askFix');shot(p,'9-ask')   # one fix only offers
+    p.click('#useFix');settled(p);assert 'Gen 3' in text(p,'.photoName');p.click('#photoBack')
+    pick(p,file());settled(p);assert 'Gen 3' in text(p,'.photoName') and 'fixed this 2 times' in text(p,'#photoNote')   # twice and it is automatic
+    p.click('#photoBack');p.locator('.dock [data-tab="setup"]').click();assert 'Gen 3' in text(p,'#learned');p.locator('[data-forget]').first.click();p.locator('.dock [data-tab="price"]').click()
+    pick(p,file());settled(p);assert 'Ranger' in text(p,'.photoName') and not p.locator('.askFix').count();return p
+def test_a_right_reading_is_never_swapped(b):
+    p=page_for(b);pick(p,file());settled(p);p.click('#photoKeep');p.wait_for_function("document.querySelector('#photoKeep').textContent.includes('✓')");p.click('#photoBack')
+    for _ in range(3):pick(p,file());settled(p);rename(p,'Turtlebox Gen 3 speaker','Gen 3');p.click('#photoBack')
+    pick(p,file());settled(p);assert 'Ranger' in text(p,'.photoName') and 'Gen 3' in text(p,'.askFix');return p
+def test_learns_barcode_and_type(b):
+    p=page_for(b);p.answer={'items':[RANGER],'barcodes':[{'code':'012345678905','names':[]}]};pick(p,file());settled(p);p.select_option('#photoCategory','music');rename(p,'Turtlebox Gen 3 speaker','Gen 3');p.click('#photoBack')
+    pick(p,file());settled(p);assert 'Gen 3' in text(p,'.photoName') and 'barcode' in text(p,'#photoNote');p.click('#photoBack')
+    p.answer={'items':[RANGER]};pick(p,file());settled(p);assert p.input_value('#photoCategory')=='music';return p
+def test_learns_from_sales(b):
+    p=page_for(b);other=dict(itemName='JBL Flip',model='Flip 6',catId='elec')
+    deals(p,[dict(other,resale=100,sold=80)]*4);pick(p,file());settled(p);assert p.input_value('#photoSell')=='115'   # four is not enough
+    deals(p,[dict(other,resale=100,sold=80)]*5);pick(p,file());settled(p);assert p.input_value('#photoSell')=='92' and 'lowered 20%' in text(p,'#photoNumbers');shot(p,'10-lowered',True)
+    p.fill('#photoAsk','15');p.click('#photoLog');row=json.loads(p.evaluate("localStorage.getItem('pawnDeskDeals')"))[0];assert row['resale']==92 and row['rawResale']==115
+    deals(p,[dict(other,resale=100,sold=20)]*6);pick(p,file());settled(p);assert p.input_value('#photoSell')=='86.25'   # never more than 25%
+    deals(p,[dict(other,resale=100,sold=120)]*6);pick(p,file());settled(p);assert p.input_value('#photoSell')=='115'   # will not raise by itself
+    p.click('#photoBack');p.locator('.dock [data-tab="setup"]').click();shot(p,'11-learned',True);p.click('[data-learn-up]');p.locator('.dock [data-tab="price"]').click();pick(p,file());settled(p);assert p.input_value('#photoSell')=='138'
+    deals(p,[dict(other,resale=100,sold=80,source='Photo. From the price you typed')]*6);pick(p,file());settled(p);assert p.input_value('#photoSell')=='115';return p
+def test_your_own_sales_count(b):
+    p=page_for(b);p.comps=[];deals(p,[dict(itemName='Turtlebox Ranger speaker',model='Ranger',catId='elec',resale=100,sold=v) for v in (90,100,110)]);pick(p,file());settled(p)
+    assert 'You sold it for' in text(p,'#photoFound') and '$90 to $110' in text(p,'#photoFound') and p.input_value('#photoSell')=='100' and 'Your sale' in text(p,'#photoListings');return p
+def test_which_ai_is_right(b):
+    p=page_for(b);p.answer={'choose':True,'items':[dict(RANGER,reader_note='OpenAI says this.'),dict(RANGER,name='Gen 2 speaker',model='Gen 2',reader_note='Claude says this.')]}
+    for _ in range(5):
+        pick(p,file());p.wait_for_selector('[data-photo-choice]');p.locator('[data-photo-choice]').filter(has_text='Claude').click();settled(p);p.click('#photoKeep');p.wait_for_function("document.querySelector('#photoKeep').textContent.includes('✓')");p.click('#photoBack')
+    pick(p,file());p.wait_for_selector('[data-photo-choice]');assert 'Claude' in p.locator('[data-photo-choice]').first.inner_text()
+    p.click('#photoBack');p.locator('.dock [data-tab="setup"]').click();assert 'Claude was right 5 of 5' in text(p,'#learned');return p
+def test_lessons_are_shared(b):
+    p=page_for(b);got=[]
+    def sync(r):
+        d=r.request.post_data_json;got.append(d);r.fulfill(json={'ok':True,'mode':'disk','rows':[dict(id='type:turtlebox|ranger',kind='type',saw='turtlebox|ranger',name='Ranger',catId='music',ts=5)]})
+    p.route('**/sync',sync);p.reload();p.wait_for_timeout(600);assert got and got[0]['store']=='lessons';pick(p,file());settled(p);assert p.input_value('#photoCategory')=='music';return p
 def test_wide(b):
     p=page_for(b,1280);pick(p,file());settled(p);assert p.locator('.photoRight').bounding_box()['x']>p.locator('.photoLeft').bounding_box()['x']+300;fits(p);shot(p,'8-wide');return p
 

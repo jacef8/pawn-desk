@@ -1,9 +1,9 @@
 /* keeps the desk working with no signal; always tries for the newest copy first */
-const C = "pawndesk-202701010745";
+const C = "pawndesk-202701010830";
 const CORE = [
   "./", "./index.html", "./phone.html", "./styles.css", "./scout-theme.css",
-  "./js/market.js", "./js/app.js", "./js/ui.js", "./js/ui.js?v=0101.0745", "./js/api.js", "./js/photo.js", "./js/scan.js", "./js/scanlib.js", "./js/deal.js", "./js/search.js",
-  "./js/pricing.js", "./js/storage.js", "./js/records.js", "./styles.css?v=0101.0745", "./scout-theme.css?v=4", "./js/app.js?v=0101.0745", "./js/gold.js", "./js/catalog.js",
+  "./js/market.js", "./js/app.js", "./js/ui.js", "./js/ui.js?v=0101.0830", "./js/api.js", "./js/photo.js", "./js/scan.js", "./js/scanlib.js", "./js/deal.js", "./js/learn.js", "./js/search.js",
+  "./js/pricing.js", "./js/storage.js", "./js/records.js", "./styles.css?v=0101.0830", "./scout-theme.css?v=4", "./js/app.js?v=0101.0830", "./js/gold.js", "./js/catalog.js",
   "./metal-closes.json", "./js/metals.js", "./prices.json", "./prices-fallback.json",
   "./manifest.webmanifest", "./manifest-phone.webmanifest",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",
