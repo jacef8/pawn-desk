@@ -350,7 +350,9 @@ export function quote(sel, rates) {
   const buyFloor = Math.max(0, Number(rates.buyFloor != null ? rates.buyFloor : BUY_FLOOR_DEF));
   const buyMult = Math.max(1, Number(rates.buyMult != null ? rates.buyMult : BUY_MULT_DEF));
   const buyBase = buyRateFor(catId, itemId, rates);
-  const buyPct = Math.max(10, Math.min(90, buyBase + liqAdj));
+  /* A rate set for one kind of item is the whole rate. Nothing is added or taken off. */
+  const own = itemId && rates.itemBuys ? Number(rates.itemBuys[itemId]) || 0 : 0;
+  const buyPct = Math.max(10, Math.min(90, own || buyBase + liqAdj));
   const loanBase = loanRateFor(catId, rates);
   const ltv = Math.max(8, Math.min(90, loanBase + liqAdj));
 

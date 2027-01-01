@@ -449,3 +449,31 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 @media(prefers-reduced-motion:reduce){.scanPhoto b,.scanCard li.now i,.spin,.waiting{animation:none}}
 .askFix{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#ecd199;color:#172019;border-radius:14px;padding:10px 12px;margin-top:10px;font-size:16px;line-height:1.35}.askFix .btn{width:auto;flex:none}
 .learned h3{font:700 16px/1.3 system-ui;margin:16px 0 4px}.learnRow{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid #dfe4d8}.learnRow b{display:block;font-size:16px}.learnRow small{display:block;font-size:15px;line-height:1.4;color:#465246}.learnRow .btn{width:auto;flex:none}
+
+/* Scout tab: the field tool. Plain boxes, one job each, full-width centered buttons. */
+.dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.scout{max-width:560px;margin:0 auto;padding:4px 0 32px;display:grid;gap:14px}
+.sCol{display:grid;gap:14px;align-content:start;min-width:0}
+.sCard{background:#fffdf8;border:2px solid #2c4033;border-radius:18px;padding:16px;min-width:0}
+.sCard[hidden]{display:none}
+.sCard>h3,#photoLines h3,.sCard .found h3{font:700 17px/1.25 system-ui;margin:0 0 10px;color:#17251c}
+.sButtons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}.sButtons.one{grid-auto-flow:row}
+.sButtons+.sButtons{margin-top:10px}
+.scout .btn{display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;width:100%;min-height:56px;margin:0;padding:8px 12px;font-size:17px;font-weight:700;line-height:1.2;background:#e1e8d8;border:2px solid #2c4033;color:#17251c;border-radius:14px}
+.scout .btn.primary{background:#2c4033;color:#fff}.scout .btn:disabled{opacity:.5}
+.scout .scanCard .btn{background:#ecd199;border-color:#ecd199;color:#172019}.scout .scanCard .btn.ghost{background:transparent;border-color:#ecd199;color:#fff}
+.scoutStart{text-align:center}.scoutStart h2{font-size:26px;margin:4px 0 4px}.scoutStart>p{font-size:17px;line-height:1.4;margin:0 0 16px;color:#33443a}
+.scoutSearch{margin-top:18px;padding-top:16px;border-top:1px solid #c5cebd;text-align:left}.scoutSearch label{display:block;font-size:16px;font-weight:700;margin-bottom:8px}.scoutSearch div{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px}
+.scoutSearch input{box-sizing:border-box;width:100%;min-height:56px;font-size:18px;padding:8px 14px;border:2px solid #8b9687;border-radius:14px}
+.scout .dealBoard{gap:12px}.scout .found,.scout .askBox{background:#f3f5ec;border:1px solid #c5cebd}.scout .found p{margin:0}
+.holdSay{font-size:16px;line-height:1.4}.scout .photoStatus:empty{display:none}.scout .photoStatus{margin-top:10px}
+#photoLines:not(:empty){margin-top:14px;padding-top:14px;border-top:1px solid #c5cebd}
+.lineGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.lineGrid button{min-height:60px;padding:8px;text-align:center;background:#fffdf8;border:2px solid #8b9687;border-radius:14px;color:#17251c;cursor:pointer}
+.lineGrid b{display:block;font-size:17px}.lineGrid small{display:block;font-size:14px;line-height:1.3;color:#465246}.lineGrid [aria-pressed=true]{background:#2c4033;border-color:#2c4033;color:#fff}.lineGrid [aria-pressed=true] small{color:#e4eadf}
+.scout .photoNumbers{grid-template-columns:1fr 1fr;text-align:center}.scout .photoNumbers b{font-size:24px}.scout .photoNumbers+.hint{text-align:center}
+.scout .math{border-top:1px solid #c5cebd;margin-top:12px;font-size:16px}.scout .math[open]{padding-bottom:4px}.scout .math .lbl{margin-bottom:10px}.scout .math input{box-sizing:border-box;width:100%;margin-top:5px}
+.scout .askFix .btn{width:auto}.scout .savedRow .btn{width:92px;min-height:52px;font-size:15px}.scout .savedRow{margin:0 0 10px}
+.scout .hint{font-size:15px;line-height:1.45;margin:10px 0 0}.scout .hint:empty{display:none}
+body[data-tab=scout] .sys{display:none}
+@media(min-width:960px){.scoutItem{max-width:1120px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.scoutItem .top{grid-column:1/-1;max-width:420px}}
+.lineGrid #lineOther:nth-child(odd){grid-column:1/-1}.scout .photoDecision{display:flex;flex-direction:column;justify-content:center;text-align:center}.scout .photoVerdict,.scout .askBox{text-align:center}.scout .askBox input{text-align:center}

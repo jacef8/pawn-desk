@@ -60,9 +60,10 @@ export async function photoRoute({path,method,body,env,token,transport=fetch}) {
       const found=await json('/image-search'+(brand?'?'+new URLSearchParams({brand}):''),{method:'POST',headers:{'content-type':'application/octet-stream'},body:Buffer.from(image.split(',')[1],'base64')});
       const matches=found.status===200 && Array.isArray(found.body.matches)?found.body.matches:[];
       if(!matches.length) return response(200,{match:null});
+      const titles=matches.slice(0,12).map(m=>String(m.title||'').slice(0,160));
       const check=await post('/verify-match',{image,identity:item,candidates:matches});
       const match=check.status===200 && check.body.status==='verified' ? matches.find(m=>m.url===check.body.selected_url) : null;
-      return response(200,{match:match?{title:match.title,source:match.source,url:match.url,thumbnail:match.thumbnail,reason:check.body.reason}:null});
+      return response(200,{match:match?{title:match.title,source:match.source,url:match.url,thumbnail:match.thumbnail,reason:check.body.reason}:null,titles});
     });
   }
   if (path === '/photo/asking' && method==='POST') {

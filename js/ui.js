@@ -18,7 +18,7 @@ import {
 } from "./storage.js";
 import { ping, fetchMetals, fetchGunComps } from "./api.js";
 import { learnedHTML, forget } from "./learn.js";
-import { setupScan, photoStartHTML, photoHTML, savedHTML, wirePhoto } from "./scan.js";
+import { setupScan, photoHTML, wirePhoto } from "./scan.js";
 import { ebayBlindReason } from "./catalog.js";
 
 const $ = (id) => document.getElementById(id);
@@ -111,7 +111,9 @@ export function render() {
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.classList.toggle("on", b.dataset.tab === state.tab);
   });
-  if (state.tab === "gold") view.innerHTML = goldHTML();
+  document.body.dataset.tab = state.tab;
+  if (state.tab === "scout") view.innerHTML = photoHTML();
+  else if (state.tab === "gold") view.innerHTML = goldHTML();
   else if (state.tab === "log") view.innerHTML = logHTML();
   else if (state.tab === "setup") view.innerHTML = setupHTML();
   else view.innerHTML = priceHTML();
@@ -126,7 +128,6 @@ export function render() {
 }
 
 function priceHTML() {
-  if(state.photo?.active) return photoHTML();
   const sel = state.sel;
   const q = sel ? quote(sel, state.rates) : null;
   const hits = state.hits;
@@ -134,7 +135,6 @@ function priceHTML() {
   return `<div class="priceGrid">
     <div class="colMain">
       <div class="card">
-        ${photoStartHTML()}
         <div class="stepLbl"><span>1</span><b>Pick item</b><button type="button" class="btn ghost" id="clearItem">New Item</button></div>
         <label class="lbl" for="q">What's on the counter?</label>
         <div class="searchWrap">
@@ -658,7 +658,6 @@ function logHTML() {
     <details><summary>Recently deleted</summary>${allRecords().filter(d=>d.deleted).map(d=>
       `<button class="btn ghost" data-restore="${esc(d._id)}">Restore ${esc(d.itemName)} · ${esc(d.day)}</button>`).join("")}</details>
     <div class="logList">${rows.length ? rows.map(logRowHTML).join("") : `<p class="hint">No deals logged yet.</p>`}</div>
-    ${savedHTML()}
   </div>`;
 }
 
@@ -761,6 +760,7 @@ function persist(action) {
 
 function wire() {
   wirePhoto();
+  document.querySelectorAll("[data-drop-rate]").forEach(b=>b.onclick=()=>{ const itemBuys={...state.rates.itemBuys}; delete itemBuys[b.dataset.dropRate]; if (persist(()=>saveRates({...state.rates,itemBuys}))) { state.rates=loadRates(); render(); } });
   document.querySelectorAll("[data-forget]").forEach(b=>b.onclick=()=>{ if (persist(()=>forget(b.dataset.forget))) render(); });
   for (const [attr,key] of [["learnUp","learnUp"],["learnOff","learnOff"]])
     document.querySelectorAll(attr==="learnUp"?"[data-learn-up]":"[data-learn-off]").forEach(b=>b.onclick=()=>{

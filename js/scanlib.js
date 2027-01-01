@@ -29,3 +29,56 @@ export function adoptSaved(p, row, typeFor) {
   p.item.reader_note = 'Saved ' + new Date(Number(row.time)).toLocaleDateString() + '. Check prices again before you buy.';
   return p;
 }
+
+/* ---------- telling a brand's products apart ----------
+   "Turtlebox portable speaker" found Rangers, Gen 3s and a Grande and priced them as one thing.
+   Listings name the product right after the brand, so that is where to look. */
+const PLAIN = new Set(`portable waterproof outdoor outdoors audio bluetooth wireless loud rugged new nib bnib sealed brand oem genuine authentic original heavy duty premium
+  professional deluxe electric cordless digital smart mini large small medium big the a an with for and in of by usb rechargeable limited edition special series model version item set kit lot used
+  black white red blue green gray grey orange tan ivory brown silver gold pink purple yellow camo olive navy beige color colors all free shipping open box great good excellent condition
+  mens womens men women unisex size pack pair inch`.split(/\s+/));
+const plain = w => PLAIN.has(w) || PLAIN.has(w.replace(/s$/, ''));
+const cap = w => /\d/.test(w) ? w.toUpperCase() : w[0].toUpperCase() + w.slice(1);
+
+function lineOf(title, brand, own) {
+  const words = String(title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ');
+  let at = -1;
+  for (let i = 0; i < words.length && at < 0; i++) for (let j = i + 1; j <= Math.min(words.length, i + 4); j++) if (words.slice(i, j).join('') === brand) { at = j; break; }
+  if (at < 0) return '';
+  for (let i = at; i < Math.min(words.length, at + 3); i++) {
+    const w = words[i];
+    if (/^(gen|generation|mark|mk)$/.test(w) && /^(\d+|i{1,3}|iv|v)$/.test(words[i + 1] || '')) return (w === 'generation' ? 'gen' : w) + ' ' + words[i + 1];
+    if (plain(w) || own.has(w) || w.length < 2 || /^\d+(v|w|oz|qt|in|ft|gb|tb|lb|ah|mah)?$/.test(w)) continue;
+    return w;
+  }
+  return '';
+}
+
+/* [{label, rows}] most common first. `rows` need a title; a price helps. */
+export function productLines(rows, item) {
+  const brand = tidy(item.brand); if (!brand) return [];
+  const own = new Set(String(item.name || '').toLowerCase().split(/[^a-z0-9]+/));
+  const groups = new Map(), loose = [];
+  for (const row of rows) {
+    const line = lineOf(row.title, brand, own);
+    if (line) groups.set(line, [...(groups.get(line) || []), row]); else loose.push(row);
+  }
+  /* A one-off word, like a color name, gives way to a real line named later in the same title. */
+  const real = [...groups].filter(([, r]) => r.length > 1).map(([l]) => l);
+  for (const [line, list] of [...groups]) if (list.length === 1) {
+    const better = real.find(l => tidy(list[0].title).includes(tidy(l)));
+    if (better) { groups.get(better).push(list[0]); groups.delete(line); }
+  }
+  for (const row of loose) { const l = real.find(x => tidy(row.title).includes(brand) && (' ' + row.title.toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ').includes(' ' + x + ' ')); if (l) groups.get(l).push(row); }
+  return [...groups].map(([l, list]) => ({ label:l.split(' ').map(cap).join(' '), rows:list })).sort((a, b) => b.rows.length - a.rows.length);
+}
+
+/* Name it only on real evidence: a checked photo match, or a shape the AI knows that is also for sale. */
+export function pickLine(lines, looks, matched) {
+  const named = text => lines.filter(l => tidy(text).includes(tidy(l.label))).sort((a, b) => b.label.length - a.label.length)[0];
+  const byPhoto = matched && named(matched), byShape = looks && named(looks);
+  if (byPhoto && byShape && byPhoto !== byShape) return { guess:byPhoto.label };
+  if (byPhoto) return { label:byPhoto.label, why:byShape ? 'Its shape and an online photo both match the ' + byPhoto.label + '.' : 'An online photo matches the ' + byPhoto.label + '.' };
+  if (byShape) return byShape.rows.length > 1 ? { label:byShape.label, why:'Recognized as the ' + byShape.label + ' by its shape.' } : { guess:byShape.label };
+  return {};
+}

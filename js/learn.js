@@ -4,7 +4,7 @@
    Names and types fix themselves. Money only moves DOWN on its own; paying
    more waits for a tap in Setup. Nothing here is about customers. */
 import { KEYS, read, write, loadDeals, loadServer } from './storage.js';
-import { catById } from './catalog.js';
+import { catById, itemById } from './catalog.js';
 import { tidy, median } from './scanlib.js';
 
 export const ENOUGH = 5, LOWEST = .75, HIGHEST = 1.25, SURE = 2;
@@ -59,7 +59,7 @@ export function recall(item, code = '') {
   const fixes = lessons('name').filter(l => l.saw === saw).sort((a, b) => b.times - a.times);
   if (!fixes.length) return null;
   const best = fixes[0];
-  return best.times >= SURE && fixes.length === 1 && !kept ? { use:best.right, why:'You fixed this ' + best.times + ' times before.' } : { ask:best.right };
+  return best.times >= SURE && fixes.length === 1 && !kept && tidy(item.model) ? { use:best.right, why:'You fixed this ' + best.times + ' times before.' } : { ask:best.right };
 }
 export const recallType = item => lessons('type').find(l => l.saw === itemKey(item))?.catId || '';
 
@@ -143,6 +143,7 @@ export function learnedHTML(rates, esc) {
   return `<div class="card learned" id="learned"><div class="lbl">What Pawn Desk has learned</div>
     <h3>Prices, from your own sales</h3>
     ${cats.length ? cats.map(t => `<div class="learnRow"><span><b>${esc(t.label)}</b><small>${esc(say(t))}</small></span>${t.state === 'on' || t.state === 'off' ? `<button type="button" class="btn ghost" data-learn-off="${esc(t.catId)}">${t.state === 'on' ? 'Turn off' : 'Turn on'}</button>` : t.state === 'waiting' ? `<button type="button" class="btn ghost" data-learn-up="${esc(t.catId)}">Raise ${Math.round((t.would - 1) * 100)}%</button>` : ''}</div>`).join('') : '<p class="hint">Nothing yet. When something sells, tap Record sale in the Deal Log. That is how it learns what things really bring.</p>'}
+    ${Object.keys(rates.itemBuys || {}).length ? `<h3>Buy rates you set by item</h3>${Object.entries(rates.itemBuys).map(([id, pct]) => `<div class="learnRow"><span><b>${esc(itemById(id)?.item?.name || id)}</b><small>Pay up to ${esc(pct)}% of what it sells for</small></span><button type="button" class="btn ghost" data-drop-rate="${esc(id)}">Forget</button></div>`).join('')}` : ''}
     <h3>Names you fixed</h3>
     ${names.length + types.length ? names.slice(0, 30).map(l => `<div class="learnRow"><span><b>${esc(l.right.name)}</b><small>It read: ${esc(l.read.name)}${l.times > 1 ? ' · ' + l.times + ' times' : ''}</small></span><button type="button" class="btn ghost" data-forget="${esc(l.id)}">Forget</button></div>`).join('') + types.slice(0, 30).map(l => `<div class="learnRow"><span><b>${esc(l.name)}</b><small>Item type: ${esc(l.catId ? catById(l.catId).label : '')}</small></span><button type="button" class="btn ghost" data-forget="${esc(l.id)}">Forget</button></div>`).join('') : '<p class="hint">Nothing yet. Fix a name or item type once and it remembers.</p>'}
     ${r.total ? `<h3>When the two AIs disagreed</h3><p class="hint">OpenAI was right ${r.OpenAI} of ${r.total}. Claude was right ${r.Claude} of ${r.total}.</p>` : ''}</div>`;

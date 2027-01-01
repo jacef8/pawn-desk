@@ -5,13 +5,13 @@ import { importPhotoHistory } from "./storage.js";
 import { syncLessons } from "./learn.js";
 import { search } from "./search.js";
 import { buildIndex } from "./search.js";
-import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.0830";
+import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.0915";
 
-export const APP_BUILD = "0101.0830";
+export const APP_BUILD = "0101.0915";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");
-  if (h === "gold" || h === "log" || h === "setup" || h === "price") return h;
+  if (h === "gold" || h === "scout" || h === "log" || h === "setup" || h === "price") return h;
   return "price";
 }
 
@@ -78,9 +78,7 @@ function receiveScoutItems(){
       state.photoImportMsg=n+(n===1?" item":" items")+" brought in from Scout.";
       e.source.postMessage({pawnDesk:"saved",count:n},SCOUT);
     }catch{state.photoImportMsg="Could not bring in the Scout items. Nothing was changed.";}
-    state.photoHistoryOpen=true;
-    setTab("log");
-    document.getElementById("photoHistory")?.scrollIntoView();
+    setTab("scout");
   });
   window.opener?.postMessage({pawnDesk:"ready"},SCOUT);
 }

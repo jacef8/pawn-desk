@@ -34,26 +34,26 @@ def page_for(browser,width=390):
     page.answer={'items':[RANGER],'barcodes':[]};page.hold=False;page.comps=sold(100,110,120,130)
     page.asks=[dict(title='Turtlebox Ranger new',price=p,condition='Used',kind='Asking',url='https://www.ebay.com/itm/20000000%d'%i) for i,p in enumerate((140,160))]
     page.offers=[dict(title='Turtlebox Ranger',shop='Academy',kind='Asking',condition='New',price=250,url='https://example.com/ranger',variant_match='exact',match_level='same_product')]
-    page.gun=None
+    page.gun=None;page.match={'match':None};page.asked=[]
     page.route('**/limits',lambda r:r.fulfill(json={'ok':True,'shopAuthorized':True,'gunComps':True,'ebay':{'sold':True}}))
     def start(n,keep=False):
         def go(r):
             if keep:page.sent.append(r.request.post_data_json)
             r.fulfill(status=202,json={'job':JOB+str(n)})
         return go
-    page.route('**/photo/identify',start(1,True));page.route('**/photo/match',start(2));page.route('**/photo/asking',start(3))
+    page.route('**/photo/identify',start(1,True));page.route('**/photo/match',start(2));page.route('**/photo/asking',lambda r:(page.asked.append(r.request.post_data_json),start(3)(r)))
     def job(r):
         n=r.request.url[-1]
         if n=='1':
             if page.hold:return r.fulfill(status=202,json={'job':JOB+'1','stage':'item','codes':[]})
             if 'fail' in page.answer:return r.fulfill(status=502,json={'detail':page.answer['fail']})
             return r.fulfill(json=page.answer)
-        r.fulfill(json={'match':None} if n=='2' else {'offers':page.asks})
+        r.fulfill(json=page.match if n=='2' else {'offers':page.asks})
     page.route('**/photo/job/*',job)
     page.route('**/photo/research',lambda r:r.fulfill(json={'offers':page.offers}))
     page.route('**/ebay',lambda r:r.fulfill(json={'ok':True,'basis':'sold','source':'soldcomps','comps':page.comps}))
     page.route('**/gun-comps?*',lambda r:r.fulfill(json=page.gun or {'ok':False}))
-    page.goto(SITE);page.wait_for_selector('#photoFile',state='attached')
+    page.goto(SITE+'#scout');page.wait_for_selector('#photoFile',state='attached')
     return page
 def pick(page,*files):page.set_input_files('#photoFile',list(files))
 def settled(page):page.wait_for_function("document.querySelector('#photoFound')&&!document.querySelector('.spin')")
@@ -113,7 +113,7 @@ def test_several_photos(b):
 def test_failure_retry_and_stop(b):
     p=page_for(b);p.answer={'fail':'The photo service is busy.'};pick(p,file());p.wait_for_selector('#scanAgain');assert 'busy' in text(p,'.scanCard');shot(p,'5-failed')
     p.answer={'items':[RANGER]};p.click('#scanAgain');settled(p)
-    p.click('#photoBack');p.hold=True;pick(p,file());p.wait_for_selector('li.now[data-step=item]');p.click('#photoBack');p.hold=False;p.wait_for_timeout(1300);assert p.locator('#q').is_visible() and not p.locator('.photoDesk').count();return p
+    p.click('#photoBack');p.hold=True;pick(p,file());p.wait_for_selector('li.now[data-step=item]');p.click('#photoBack');p.hold=False;p.wait_for_timeout(1300);assert p.locator('.scoutStart').is_visible() and not p.locator('.scanCard').count();return p
 def test_barcode_only(b):
     p=page_for(b);p.answer={'items':[],'barcodes':[{'code':'012345678905','names':['Lodge 6 Quart Dutch Oven','Lodge Dutch Oven Red']}]}
     pick(p,file());p.wait_for_selector('[data-photo-choice]');assert 'barcode' in text(p,'.listSay').lower();return p
@@ -124,15 +124,15 @@ def test_gun_uses_gun_sales_never_ebay(b):
     assert 'eBay asking' not in text(p,'#photoFound') and not any(u.endswith('/ebay') or 'asking' in u for u in asked);return p
 def test_save_pawn_and_bring_in(b):
     p=page_for(b);pick(p,file());settled(p);p.click('#photoKeep');p.wait_for_function("document.querySelector('#photoKeep').textContent.includes('✓')")
-    p.click('#photoPawn');assert p.locator('.priceGrid').is_visible() and 'Ranger' in p.input_value('#q');assert '$' in text(p,'#offerCard');shot(p,'6-pawn')
-    p.locator('.dock [data-tab="log"]').click();p.locator('#photoHistory summary').click();assert 'Pay up to $30' in text(p,'#photoHistory');shot(p,'7-saved',True)
+    p.click('#photoPawn');assert p.locator('.priceGrid').is_visible() and 'Ranger' in p.input_value('#q');assert '$' in text(p,'#offerCard');shot(p,'6-price')
+    p.locator('.dock [data-tab="scout"]').click();assert 'Pay up to $30' in text(p,'#photoHistory');shot(p,'7-home')
     p.click('[data-saved-photo]');assert text(p,'#photoCap')=='$30' and p.input_value('#photoAsk')=='25' and 'Saved' in text(p,'#photoNote')
-    p.click('#photoBack');p.locator('.dock [data-tab="log"]').click()
+    p.click('#photoBack')
     old={'version':1,'items':[{'product':'Saved Ooni','time':1700000000000,'cost':'23','category':'appl','expectedResale':'300','rows':[]}]}
     for n in ('1 item','0 items'):
         p.set_input_files('#importPhotoHistory',{'name':'s.json','mimeType':'application/json','buffer':json.dumps(old).encode()});p.wait_for_function("n=>document.querySelector('#photoHistory [role=status]').textContent.startsWith(n)",arg=n)
     p.locator('[data-saved-photo]').filter(has_text='Ooni').click();assert p.input_value('#photoAsk')=='23' and text(p,'#photoCap')=='—'
-    p.click('#photoBack');p.locator('.dock [data-tab="log"]').click();d=p.locator('[data-drop-photo]').first;d.click();d.click();assert len(json.loads(p.evaluate("localStorage.getItem('pawndesk_photo_history')")))==1
+    p.click('#photoBack');d=p.locator('[data-drop-photo]').first;d.click();d.click();assert len(json.loads(p.evaluate("localStorage.getItem('pawndesk_photo_history')")))==1
     return p
 def test_typing_is_not_interrupted(b):
     p=page_for(b);p.hold=False;pick(p,file());p.wait_for_selector('#photoAsk');p.fill('#photoAsk','');p.locator('#photoAsk').press_sequentially('36.50',delay=250);settled(p);assert p.input_value('#photoAsk')=='36.50';return p
@@ -141,9 +141,35 @@ def test_search_again(b):
     assert 'Gen 3' in text(p,'.photoName') and 'details you typed' in text(p,'#photoNote') and 'None found' in text(p,'#photoFound');return p
 def deals(p,rows):
     p.evaluate("rows=>localStorage.setItem('pawnDeskDeals',JSON.stringify(rows))",[dict(_id='d%d'%i,ts=i,updated=i,day=FRESH,soldDay=FRESH,status='sold',dealKind='buy',loan=10,cond='good',catLabel='Electronics',**{'source':'Photo. From 4 sales',**r}) for i,r in enumerate(rows)])
-    p.evaluate("location.hash=''");p.reload();p.wait_for_selector('#photoFile',state='attached')
+    p.evaluate("location.hash='scout'");p.reload();p.wait_for_selector('#photoFile',state='attached')
 def rename(p,name,model):
     p.locator('#photoDetails summary').click();p.fill('#photoName',name);p.fill('#photoModel',model);p.click('#photoResearchAgain');settled(p)
+TITLES=[('TurtleBox Thunderhead Gray Waterproof Bluetooth Gen 3 Speaker',379.99,'New'),('Turtlebox Portable Waterproof Speaker Ivory',199.95,'New'),('Turtlebox Ranger Outdoor Bluetooth Speaker (Gray)',209.99,'New'),('NIB Turtlebox Gen 3 Portable Speaker',455,'New'),('TurtleBox Grande Outdoor Speaker',650,'New'),('Turtlebox Ranger Wireless Speaker Orange',152.99,'Used'),('Turtlebox Ranger Loud Outdoor Speaker Orange',169.99,'Used'),('Turtlebox Ranger Speaker',180,'Used'),('NIB Turtlebox Gen 3 Speaker Fall Foliage',1099.99,'New')]
+def turtlebox(b,**extra):
+    p=page_for(b);p.answer={'items':[dict(RANGER,name='portable speaker',model='',tag_price='250.00',reader_note='OpenAI only. Claude’s account is out of money. Check the name.',**extra)]}
+    p.asks=[dict(title=t,price=v,condition=c,kind='Asking',url='https://www.ebay.com/itm/30000000%d'%i) for i,(t,v,c) in enumerate(TITLES)];p.comps=sold(140,150,160,170);return p
+def only_rangers(p):
+    settled(p);f=text(p,'#photoFound');assert '$140 to $170' in f and '4 sales' in f and '$152.99 to $180' in f and '$209.99' in f and '1099' not in f and '650' not in f,f
+    assert 'Gen 3' not in text(p,'#photoListings') and 'Turtlebox Ranger portable speaker'==text(p,'#photoTitle'),text(p,'#photoTitle')
+def test_brand_only_recognized_by_shape(b):
+    p=turtlebox(b,looks_like='Ranger');pick(p,file());only_rangers(p);assert 'by its shape' in text(p,'#photoNote') and len(p.asked)==1;fits(p);shot(p,'9-ranger',True);return p
+def test_brand_only_matched_online(b):
+    p=turtlebox(b);p.match={'match':{'title':'Turtlebox Ranger Speaker | Bass Pro','url':'https://x.com/r','thumbnail':'https://x.com/r.jpg','reason':'same','source':'Bass Pro'},'titles':[]};pick(p,file());only_rangers(p);assert 'online photo matches' in text(p,'#photoNote');return p
+def test_brand_only_asks_when_unsure(b):
+    p=turtlebox(b);pick(p,file());p.wait_for_selector('[data-line]');assert text(p,'#photoCap')=='—' and 'Pick which one' in text(p,'#photoPay') and text(p,'#photoVerdict')=='';fits(p);shot(p,'10-which')
+    p.locator('[data-line="Ranger"]').click();only_rangers(p);assert 'You picked' in text(p,'#photoNote')
+    p.locator('[data-line="Gen 3"]').click();settled(p);assert 'Gen 3' in text(p,'#photoTitle') and 'Ranger' not in text(p,'#photoTitle')+text(p,'#photoListings');return p
+def test_teach_it_what_you_would_pay(b):
+    p=page_for(b);pick(p,file());settled(p);assert text(p,'#photoCap')=='$30';p.locator('#photoRate summary').click();p.fill('#rateAmount','50');assert '44%' in text(p,'#rateSay'),text(p,'#rateSay')
+    shot(p,'11-rate',True);p.locator('[data-rate=item]').click();assert text(p,'#photoCap')=='$50';p.fill('#rateAmount','90');assert 'stops this one at $58' in text(p,'#rateSay') and p.locator('[data-rate=item]').is_disabled()
+    p.click('#photoBack');pick(p,file());settled(p);assert text(p,'#photoCap')=='$50'
+    p.locator('#photoRate summary').click();p.fill('#rateAmount','40');p.locator('[data-rate=cat]').click();assert text(p,'#photoCap')=='$50'   # the item's own rate still wins
+    p.locator('.dock [data-tab="setup"]').click();assert '44%' in text(p,'#learned');p.click('[data-drop-rate]');p.locator('.dock [data-tab="scout"]').click();assert text(p,'#photoCap')=='$40',text(p,'#photoCap');return p
+def test_type_a_name(b):
+    p=page_for(b);p.fill('#scoutName','Turtlebox Ranger');p.click('#scoutSearch button');settled(p);assert 'Turtlebox Ranger' in text(p,'#photoTitle') and not p.sent and '$250' in text(p,'#photoFound');return p
+def test_price_tab_is_left_alone(b):
+    p=page_for(b);p.locator('.dock [data-tab="price"]').click();assert not p.locator('.photoPick').count();p.fill('#q','kitchenaid');p.locator('.hit').first.click();name=text(p,'.itemName')
+    p.locator('.dock [data-tab="scout"]').click();pick(p,file());settled(p);p.locator('.dock [data-tab="price"]').click();assert text(p,'.itemName')==name;p.locator('.dock [data-tab="scout"]').click();assert 'Ranger' in text(p,'#photoTitle');return p
 def test_learns_names(b):
     p=page_for(b);pick(p,file());settled(p);assert p.sent[-1]['lessons']==[]
     rename(p,'Turtlebox Gen 3 speaker','Gen 3');p.click('#photoBack')
@@ -151,7 +177,7 @@ def test_learns_names(b):
     assert 'Ranger' in text(p,'.photoName') and 'Gen 3' in text(p,'.askFix');shot(p,'9-ask')   # one fix only offers
     p.click('#useFix');settled(p);assert 'Gen 3' in text(p,'.photoName');p.click('#photoBack')
     pick(p,file());settled(p);assert 'Gen 3' in text(p,'.photoName') and 'fixed this 2 times' in text(p,'#photoNote')   # twice and it is automatic
-    p.click('#photoBack');p.locator('.dock [data-tab="setup"]').click();assert 'Gen 3' in text(p,'#learned');p.locator('[data-forget]').first.click();p.locator('.dock [data-tab="price"]').click()
+    p.click('#photoBack');p.locator('.dock [data-tab="setup"]').click();assert 'Gen 3' in text(p,'#learned');p.locator('[data-forget]').first.click();p.locator('.dock [data-tab="scout"]').click()
     pick(p,file());settled(p);assert 'Ranger' in text(p,'.photoName') and not p.locator('.askFix').count();return p
 def test_a_right_reading_is_never_swapped(b):
     p=page_for(b);pick(p,file());settled(p);p.click('#photoKeep');p.wait_for_function("document.querySelector('#photoKeep').textContent.includes('✓')");p.click('#photoBack')
@@ -168,7 +194,7 @@ def test_learns_from_sales(b):
     p.fill('#photoAsk','15');p.click('#photoLog');row=json.loads(p.evaluate("localStorage.getItem('pawnDeskDeals')"))[0];assert row['resale']==92 and row['rawResale']==115
     deals(p,[dict(other,resale=100,sold=20)]*6);pick(p,file());settled(p);assert p.input_value('#photoSell')=='86.25'   # never more than 25%
     deals(p,[dict(other,resale=100,sold=120)]*6);pick(p,file());settled(p);assert p.input_value('#photoSell')=='115'   # will not raise by itself
-    p.click('#photoBack');p.locator('.dock [data-tab="setup"]').click();shot(p,'11-learned',True);p.click('[data-learn-up]');p.locator('.dock [data-tab="price"]').click();pick(p,file());settled(p);assert p.input_value('#photoSell')=='138'
+    p.click('#photoBack');p.locator('.dock [data-tab="setup"]').click();shot(p,'11-learned',True);p.click('[data-learn-up]');p.locator('.dock [data-tab="scout"]').click();pick(p,file());settled(p);assert p.input_value('#photoSell')=='138'
     deals(p,[dict(other,resale=100,sold=80,source='Photo. From the price you typed')]*6);pick(p,file());settled(p);assert p.input_value('#photoSell')=='115';return p
 def test_your_own_sales_count(b):
     p=page_for(b);p.comps=[];deals(p,[dict(itemName='Turtlebox Ranger speaker',model='Ranger',catId='elec',resale=100,sold=v) for v in (90,100,110)]);pick(p,file());settled(p)
@@ -185,7 +211,7 @@ def test_lessons_are_shared(b):
         d=r.request.post_data_json;got.append(d);r.fulfill(json={'ok':True,'mode':'disk','rows':[dict(id='type:turtlebox|ranger',kind='type',saw='turtlebox|ranger',name='Ranger',catId='music',ts=5)]})
     p.route('**/sync',sync);p.reload();p.wait_for_timeout(600);assert got and got[0]['store']=='lessons';pick(p,file());settled(p);assert p.input_value('#photoCategory')=='music';return p
 def test_wide(b):
-    p=page_for(b,1280);pick(p,file());settled(p);assert p.locator('.photoRight').bounding_box()['x']>p.locator('.photoLeft').bounding_box()['x']+300;fits(p);shot(p,'8-wide');return p
+    p=page_for(b,1280);pick(p,file());settled(p);assert p.locator('.sCol').nth(1).bounding_box()['x']>p.locator('.sCol').first.bounding_box()['x']+300;fits(p);shot(p,'8-wide');return p
 
 with sync_playwright() as pw:
     exe=os.getenv('PAWN_BROWSER') or next(iter(glob.glob('/opt/pw-browsers/chromium-1243/*/chrome')),None)

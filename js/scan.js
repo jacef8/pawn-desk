@@ -1,15 +1,15 @@
 /* Price an item from photos: pick, working screen, result.
-   This is all of Scout, running on the Price tab. ui.js hands in the shared
+   This is Scout, the field tool, on its own tab. Price stays the counter's. ui.js hands in the shared
    state and helpers once, so this file never imports the screens back. */
-import { CATALOG, catById, ebayBlindReason, isFirearm } from './catalog.js';
+import { CATALOG, LIQ_ADJ, catById, itemById, ebayBlindReason, isFirearm } from './catalog.js';
 import { money } from './pricing.js';
 import { offer, decide, evidence, classify, bookRow, usableSales, NEEDED } from './deal.js';
-import { median, tidy, isEbay, adoptSaved } from './scanlib.js';
+import { median, tidy, isEbay, adoptSaved, productLines, pickLine } from './scanlib.js';
 import { framesFromFile, shrink, soldPrices } from './photo.js';
 import { identifyPhoto, matchPhoto, askingPrices, barcodeListings, researchPhoto, fetchGunComps } from './api.js';
 import { trueGunValueKind, gunLookupQuery } from './search.js';
 import { learnName, learnKept, learnType, learnPick, recall, recallType, hints, rank, ownSales, track, itemKey } from './learn.js';
-import { addDeal, loadPhotoHistory, importPhotoHistory, removePhotoHistory } from './storage.js';
+import { addDeal, loadRates, saveRates, loadPhotoHistory, importPhotoHistory, removePhotoHistory } from './storage.js';
 
 let state, render, setTab, persist, esc;
 const $ = id => document.getElementById(id);
@@ -26,13 +26,14 @@ const options = (rows, picked) => rows.map(([v, t]) => `<option value="${esc(v)}
 
 /* ---------- starting a scan ---------- */
 
-const pickers = first => `<label class="btn primary photoUpload">${first}<input class="photoPick" type="file" accept="image/*" capture="environment" hidden></label>
-  <label class="btn ghost photoUpload">Choose photos or video<input class="photoPick" id="photoFile" multiple type="file" accept="image/*,video/*" hidden></label>`;
+const camera = (label, cls = 'primary') => `<label class="btn ${cls} photoUpload">${label}<input class="photoPick" type="file" accept="image/*" capture="environment" hidden></label>`;
 
-export function photoStartHTML() {
-  return `<div class="photoStart"><strong>Price an item from a photo</strong>
-    <p class="hint">Get what it is, what it sells for and what to pay. Labels and barcodes work too.</p>
-    <div class="photoActions">${pickers('Take photo')}</div></div>`;
+function homeHTML() {
+  return `<div class="scout"><section class="sCard scoutStart">
+      <h2>What did you find?</h2><p>Take a picture of the item, its label or its barcode.</p>
+      <div class="sButtons one">${camera('Take photo')}<label class="btn photoUpload">Choose photos or video<input class="photoPick" id="photoFile" multiple type="file" accept="image/*,video/*" hidden></label></div>
+      <form id="scoutSearch" class="scoutSearch"><label for="scoutName">Or type the name</label><div><input id="scoutName" type="text" autocomplete="off" placeholder="Turtlebox Ranger"><button class="btn" type="submit">Look up</button></div></form>
+    </section>${savedHTML()}</div>`;
 }
 
 const scan = () => state.photo;
@@ -41,10 +42,8 @@ const current = s => state.photo === s;
 export function startPhotos(files) {
   if (!files.length) return;
   closePhoto(false);
-  state.gunSeq++;
-  state.sel = null; state.live = null; state.market = null; state.mode = 'buy';
   const s = state.photo = { active:true, view:'work', files, groups:[], items:[], states:{photo:'now'}, notes:{}, title:'Opening your photo', started:Date.now(), image:'', message:'' };
-  state.tab = 'price';
+  if (state.tab !== 'scout') setTab('scout');
   s.url = files[0].type.startsWith('image/') ? URL.createObjectURL(files[0]) : '';
   s.image = s.url;
   top();
@@ -110,7 +109,7 @@ async function run(s, from = 0) {
     if (live()) fail(s, error.message || 'Could not read this photo. Try again.');
     return;
   }
-  if (!s.items.length) return fail(s, 'Could not tell what this is. Try a closer photo of the label, or type the name on the Price screen.');
+  if (!s.items.length) return fail(s, 'Could not tell what this is. Try a closer photo of the label, or type the name instead.');
   if (s.items.length === 1) return openItem(s, s.items[0]);
   s.view = 'list';
   top();
@@ -133,7 +132,7 @@ function fullName(item) {
 
 function makeItem(item, image, code = '', learnt = true) {
   const text = k => String(item[k] || '');
-  const clean = { brand:text('brand'), model:text('model'), size:text('size'), label_text:text('label_text'), evidence:text('evidence'), reader_note:text('reader_note'), confidence:text('confidence'), support:text('model_support') };
+  const clean = { brand:text('brand'), model:text('model'), size:text('size'), label_text:text('label_text'), evidence:text('evidence'), reader_note:text('reader_note'), confidence:text('confidence'), support:text('model_support'), looks:/^(null|none|unknown)$/i.test(text('looks_like')) ? '' : text('looks_like') };
   clean.name = fullName(item);
   clean.reader = text('reader');
   const read = { ...clean }, known = learnt ? recall(clean, code) : null;
@@ -145,7 +144,7 @@ function makeItem(item, image, code = '', learnt = true) {
   return { item:clean, image, read, code, ask:known?.ask || null, type:typeFor(clean.name, type || text('category')), grade:GRADES.some(([g]) => g === item.condition) ? item.condition : 'good',
     complete:missing ? 'missing' : 'complete', units:1, fees:'0', asking:tag, tagRead:!!tag, price:'', typed:false,
     seen:[text('condition_evidence'), missing && 'Looks to be missing: ' + missing].filter(Boolean).join('. ').replace(/\.$/, ''),
-    match:null, sold:{}, offers:[], asks:[], gun:null, busy:{}, missed:[], turn:0, fresh:false };
+    lines:[], hold:false, match:null, sold:{}, offers:[], asks:[], gun:null, busy:{}, missed:[], turn:0, fresh:false };
 }
 
 function typeFor(name, catId) {
@@ -163,14 +162,50 @@ function openItem(s, p) {
   top();
 }
 
-/* Every source runs on its own. What comes back first shows first. */
+/* A brand with no model could be any of its products. Work out which before pricing anything. */
 function lookUp(s, p) {
   const turn = ++p.turn, live = () => current(s) && p.turn === turn;
-  p.fresh = true; p.missed = []; p.started = Date.now();
-  p.match = null; p.sold = {}; p.offers = []; p.asks = []; p.gun = null; p.busy = {};
-  const identity = () => ({ name:p.item.name, brand:p.item.brand, model:p.item.model, label_text:p.item.label_text, size:p.item.size, evidence:p.item.evidence.slice(0, 600),
-    user_notes:p.item.typed ? 'The user typed these product details.' : '', user_correction:p.item.typed ? 'yes' : '',
-    ...(p.match ? { selected_source:p.match.url, match_verification:'AI photo comparison: ' + p.match.reason } : {}) });
+  p.fresh = true; p.started = Date.now(); p.missed = []; p.busy = {};
+  p.match = null; p.matched = false; p.lines = []; p.hold = false; p.sold = {}; p.offers = []; p.asks = []; p.gun = null;
+  if (p.item.model || p.item.typed || !p.item.brand || gun(p) || blind(p)) return prices(s, p);
+  p.busy.which = true;
+  (async () => {
+    const plainName = p.item.name.split(/\s+(?:with|including|includes)\s+/i)[0].slice(0, 80);
+    const [found, broad] = await Promise.all([
+      p.image ? matchPhoto(p.image, identityOf(p), live).catch(() => ({})) : {},
+      askingPrices(plainName, identityOf(p), live).catch(() => [])]);
+    if (!live()) return;
+    p.matched = true; p.match = found?.match || null;
+    p.broad = broad.filter(o => +o.price > 0);
+    p.lines = productLines([...p.broad, ...(found?.titles || []).map(title => ({ title }))], p.item);
+    const pick = pickLine(p.lines, p.item.looks, p.match?.title);
+    p.guess = pick.guess || '';
+    if (pick.label) setLine(p, pick.label, pick.why);
+    else if (p.lines.filter(l => l.rows.length > 1).length > 1 || p.guess) p.hold = true;
+    p.busy.which = false;
+    if (p.hold) return paintItem(s, p);
+    prices(s, p);
+    paintItem(s, p);
+  })();
+}
+
+function setLine(p, label, why) {
+  p.base = p.base || { ...p.item };
+  const b = p.base, at = b.name.toLowerCase().indexOf(b.brand.toLowerCase());
+  const name = at < 0 ? b.brand + ' ' + label + ' ' + b.name : b.name.slice(0, at + b.brand.length) + ' ' + label + b.name.slice(at + b.brand.length);
+  p.item = { ...b, name:name.slice(0, 160), model:label, line:why };
+  p.hold = false;
+}
+
+const identityOf = p => ({ name:p.item.name, brand:p.item.brand, model:p.item.model, label_text:p.item.label_text, size:p.item.size, evidence:p.item.evidence.slice(0, 600),
+  user_notes:p.item.typed ? 'The user typed these product details.' : '', user_correction:p.item.typed ? 'yes' : '',
+  ...(p.match ? { selected_source:p.match.url, match_verification:'AI photo comparison: ' + p.match.reason } : {}) });
+
+/* Every source runs on its own. What comes back first shows first. */
+function prices(s, p) {
+  const turn = ++p.turn, live = () => current(s) && p.turn === turn;
+  p.missed = []; p.sold = {}; p.offers = []; p.asks = []; p.gun = null; p.busy = {};
+  const identity = () => identityOf(p);
   const task = async (name, label, work) => {
     p.busy[name] = true;
     try { await work(); } catch { if (live()) p.missed.push(label); }
@@ -180,13 +215,14 @@ function lookUp(s, p) {
   };
   const stores = async () => {
     /* A photo match makes the store search sharper, so it goes first unless the label already settled it. */
-    if (p.image && !p.item.typed && p.item.support !== 'OCR corroborated') {
-      const match = await matchPhoto(p.image, identity(), live).catch(() => null);
+    if (!p.matched && p.image && !p.item.typed && p.item.support !== 'OCR corroborated') {
+      const match = (await matchPhoto(p.image, identity(), live).catch(() => ({})))?.match;
+      p.matched = true;
       if (!live()) return;
       if (match && !/\b(?:lot of|mixed lot|bundle|set of)\b/i.test(match.title || '')) { p.match = match; paintItem(s, p); }
     }
     const report = await researchPhoto(p.item.name.slice(0, 180), identity(), p.image, live);
-    if (live() && report) p.offers = (report.offers || []).filter(o => +o.price > 0 && https(o.url));
+    if (live() && report) p.offers = (report.offers || []).filter(o => +o.price > 0 && https(o.url) && (!p.item.line || tidy(o.title + o.url).includes(tidy(p.item.model))));
   };
   if (p.item.name.length >= 3) task('stores', 'stores and Google', stores);
   if (gun(p)) task('sold', 'gun sales', async () => {
@@ -196,8 +232,9 @@ function lookUp(s, p) {
   });
   else {
     task('sold', 'eBay sales', () => sales(p, live));
-    if (p.item.brand && !blind(p)) task('asks', 'eBay listings', async () => {
-      const rows = await askingPrices(p.item.name.split(/\s+(?:with|including|includes)\s+/i)[0].slice(0, 80), identity(), live);
+    if ((p.item.brand || p.item.typed) && !blind(p)) task('asks', 'eBay listings', async () => {
+      const mine = (p.broad || []).filter(o => p.item.model && tidy(o.title).includes(tidy(p.item.model)));
+      const rows = mine.length >= 4 ? mine : await askingPrices(p.item.name.split(/\s+(?:with|including|includes)\s+/i)[0].slice(0, 80), identity(), live);
       if (live()) p.asks = rows.filter(o => o.kind === 'Asking' && +o.price > 0 && isEbay(o) && tidy(o.title).includes(tidy(p.item.brand)) && (!p.item.model || tidy(o.title).includes(tidy(p.item.model)))).slice(0, 12);
     });
   }
@@ -216,6 +253,7 @@ const exact = o => o.variant_match === 'exact' && !['OutOfStock','Discontinued']
 /* Everything the screen shows, worked out from what has been found so far. */
 function work(p) {
   const want = wanted(p), no = blind(p), isGun = gun(p);
+  if ((p.hold || p.busy.which) && !p.typed) return { own:[], learned:null, want, no, isGun, sold:[], stores:[], asks:[], book:null, basis:null, deal:null, proof:{}, answer:{ word:'', tone:'', line:'' }, all:[], unsettled:true };
   const ok = r => r.condition === want && !(no && isEbay(r));
   const own = ownSales(p.item);
   const sold = once([...own, ...(p.sold[want] || []), ...p.offers.filter(o => o.kind === 'Sold' && exact(o) && ['same_product','exact_model'].includes(o.match_level))]).filter(ok);
@@ -237,12 +275,14 @@ function work(p) {
   const deal = basis?.price > 0 ? offer({ ...p.type, resale:basis.price, kind:basis.kind, grade:p.grade, complete:p.complete, fees:p.fees, units:p.units }, state.rates) : null;
   const proof = basis?.kind === 'gun' ? basis.count >= NEEDED ? { ok:true, why:'Based on ' + basis.count + ' gun sales.' } : { ok:false, why:'Only ' + count(basis.count, 'sale') + ' found for this gun. Check it yourself first.' } : evidence(basis);
   const answer = decide(p.asking, deal, proof);
-  return { own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...asks, ...stores] };
+  return { own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...asks, ...stores].sort((a, b) => (b.kind === 'Sold') - (a.kind === 'Sold') || (b.condition === want) - (a.condition === want)) };
 }
 
 const busy = p => Object.values(p.busy).some(Boolean);
 
 function foundHTML(p, w) {
+  if (p.hold) return '<p class="holdSay">Pick which one it is above. Then the prices fill in.</p>';
+  if (p.busy.which) return '<p class="holdSay"><span class="waiting">Working out which model…</span></p>';
   const mine = w.own.length ? [['You sold it for', spread(w.own), count(w.own.length, 'time'), false]] : [];
   const rows = mine, add = (label, list, note, waiting) => rows.push([label, list.length ? spread(list) : '', list.length ? note : '', !list.length && waiting]);
   if (w.isGun) {
@@ -264,7 +304,7 @@ const from = b => ({ manual:'From the price you typed', gun:'From ' + count(b.co
 
 function payHTML(p, w) {
   const d = w.deal, waiting = busy(p);
-  const why = d ? from(w.basis) : waiting && !w.basis ? 'Checking prices first' : w.basis && !p.type.catId ? 'Pick the item type below' : 'No price yet. Type what it sells for below.';
+  const why = w.unsettled ? p.hold ? 'Pick which one it is first' : 'Working out which model' : d ? from(w.basis) : waiting && !w.basis ? 'Checking prices first' : w.basis && !p.type.catId ? 'Pick the item type below' : 'No price yet. Type what it sells for below.';
   return `<span>Pay up to${p.units > 1 ? ' for all ' + p.units : ''}</span><strong id="photoCap">${d ? d.buy > 0 ? money(d.buy) : 'Pass' : waiting && !w.basis ? '…' : '—'}</strong><small>${esc(why)}</small>`;
 }
 
@@ -273,8 +313,7 @@ function numbersHTML(p, w) {
   const paid = p.asking !== '' && +p.asking >= 0 ? +p.asking : d.buy;
   const profit = d.net - paid;
   return `<div class="photoNumbers"><div><span>Sells for</span><b id="photoSale">${money(d.revenue)}</b></div>
-    <div><span>${p.asking !== '' ? 'Profit at their price' : 'Profit if you pay that'}</span><b id="photoProfit">${profit < 0 ? '-' + money(-profit) : money(profit)}</b></div>
-    <div><span>Pawn loan</span><b id="photoLoan">${d.loan > 0 ? money(d.loan) : 'None'}</b></div></div>
+    <div><span>${p.asking !== '' ? 'Profit at their price' : 'Profit if you pay that'}</span><b id="photoProfit">${profit < 0 ? '-' + money(-profit) : money(profit)}</b></div></div>
     <p class="hint">Your rule for ${esc(d.label)}: ${esc(d.why)}.${d.blind ? ' ' + esc(d.blind) : ''}${w.learned?.state === 'on' ? ` Selling price ${w.learned.factor < 1 ? 'lowered' : 'raised'} ${Math.abs(Math.round((w.learned.factor - 1) * 100))}% because of what your last ${w.learned.n} sales in this type really brought.` : ''}</p>`;
 }
 
@@ -284,46 +323,73 @@ function listingsHTML(w) {
     <ul class="photoSources">${w.all.slice(0, 16).map(o => `<li><a ${o.own ? '' : `href="${esc(https(o.url))}" target="_blank" rel="noopener noreferrer"`}><strong>${esc(short(+o.price))}</strong><span>${esc(o.title || o.shop || 'Listing')}<small>${esc([o.own ? 'Your sale' : o.shop || (isEbay(o) ? 'eBay' : ''), o.condition, o.kind === 'Sold' ? 'Sold' : 'Asking', o.date || o.sold_date].filter(Boolean).join(' · '))}</small></span></a></li>`).join('')}</ul>`;
 }
 
-const noteFor = p => p.item.learned && !p.item.typed ? p.item.learned + ' It first read as ' + p.read.name + '.' : p.item.typed ? 'Using the details you typed.' : p.item.reader_note || ({ high:'Confident about this.', medium:'Fairly sure. Check the name.' }[p.item.confidence] || 'Not sure. Check the name.');
+const noteFor = p => p.item.line ? p.item.line + (/(\S+’s account is out of money|\S+ has used up this month’s limit)\./.exec(p.item.reader_note)?.[0].replace(/^/, ' ') || '') : p.item.learned && !p.item.typed ? p.item.learned + ' It first read as ' + p.read.name + '.' : p.item.typed ? 'Using the details you typed.' : p.item.reader_note || ({ high:'Confident about this.', medium:'Fairly sure. Check the name.' }[p.item.confidence] || 'Not sure. Check the name.');
 
 function statusHTML(p) {
-  if (busy(p)) return `<span class="spin" aria-hidden="true"></span><span>Checking prices · <span id="scanTime"></span></span>`;
+  if (busy(p)) return `<span class="spin" aria-hidden="true"></span><span>${p.busy.which ? 'Working out which model' : 'Checking prices'} · <span id="scanTime"></span></span>`;
   return p.missed.length ? `<span>Could not reach ${esc(p.missed.join(' or '))}.</span>` : '';
+}
+
+/* One button per product the brand sells that showed up, with what each goes for. */
+function linesHTML(p) {
+  const shown = p.lines.filter(l => l.rows.length > 1 || l.label === p.item.model || l.label === p.guess).sort((a, b) => (b.label === p.guess) - (a.label === p.guess)).slice(0, 6);
+  if (!p.hold && shown.length < 2) return '';
+  return `<h3>${p.hold ? 'Which one is it?' : 'Not the ' + esc(p.item.model) + '? Tap the right one'}</h3><div class="lineGrid">${shown.map(l => { const priced = l.rows.filter(r => +r.price > 0);
+    return `<button type="button" data-line="${esc(l.label)}" aria-pressed="${l.label === p.item.model}"><b>${esc(l.label)}</b><small>${priced.length ? spread(priced) : 'No price yet'}${l.label === p.guess ? ' · Closest photo' : ''}</small></button>`; }).join('')}<button type="button" id="lineOther"><b>Something else</b><small>Type the name</small></button></div>`;
+}
+
+function rateHTML(p) {
+  const item = p.type.itemId && itemById(p.type.itemId)?.item?.name, cat = p.type.catId && catById(p.type.catId).label;
+  if (!cat) return '';
+  return `<details class="math" id="photoRate" ${p.rateOpen ? 'open' : ''}><summary>Wrong amount? Tell it what you’d pay</summary>
+    <label class="lbl">The most you’d pay for this one ($)<input id="rateAmount" class="num" type="number" inputmode="decimal" min="0" step="1"></label>
+    <p class="hint" id="rateSay">It will work out the rate and use it from now on.</p>
+    <div class="sButtons">${item ? `<button type="button" class="btn" data-rate="item" disabled>For every ${esc(item.split(' — ')[0].replace(' / ', ' or ').toLowerCase())}</button>` : ''}<button type="button" class="btn" data-rate="cat" disabled>For all ${esc(cat.toLowerCase())}</button></div></details>`;
 }
 
 function itemHTML(s) {
   const p = s.p, w = work(p), draft = p.draft || p.item;
-  return `<div class="photoDesk photoResult">
-    <div class="photoTop">${s.items.length > 1 ? `<button type="button" class="btn ghost" id="photoList">${s.choose === 'ai' ? 'Pick the other answer' : 'Back to your ' + s.items.length + ' items'}</button>` : ''}<button type="button" class="btn ghost" id="photoBack">Done</button><label class="btn ghost photoUpload">New photo<input class="photoPick" type="file" accept="image/*" capture="environment" hidden></label></div>
-    <div class="photoLeft">
-      <div class="photoItem">${p.image ? `<figure><img src="${esc(p.image)}" alt="Your photo"><figcaption>Your photo</figcaption></figure>` : ''}<figure id="photoMatch" ${p.match ? '' : 'hidden'}></figure>
-        <div><h2 class="photoName">${esc(p.item.name)}</h2><p id="photoNote">${esc(noteFor(p))}</p></div></div>
-      ${p.ask ? `<div class="askFix"><span>Last time you changed this to <b>${esc(p.ask.name)}</b>.</span><button type="button" class="btn ghost" id="useFix">Use that</button></div>` : ''}
-      <div class="photoStatus" id="photoStatus" role="status">${statusHTML(p)}</div>
-      <div class="dealBoard">
-        <section class="found"><h3>Prices found</h3><dl id="photoFound">${foundHTML(p, w)}</dl></section>
-        <div class="yours"><label class="askBox">They’re asking ($)<input id="photoAsk" type="number" inputmode="decimal" min="0" step=".01" value="${esc(p.asking)}" placeholder="0.00"><small id="photoTag" ${p.tagRead ? '' : 'hidden'}>Read from the tag. Check it.</small></label>
-          <div class="photoDecision" id="photoPay">${payHTML(p, w)}</div></div>
-      </div>
-      <p class="photoVerdict ${esc(w.answer.tone)}" id="photoVerdict" aria-live="polite">${verdictHTML(w)}</p>
-      <div id="photoNumbers">${numbersHTML(p, w)}</div>
-      <div class="photoSave"><button type="button" class="btn primary" id="photoLog">Record purchase</button><button type="button" class="btn ghost" id="photoPawn">Write a pawn loan</button><button type="button" class="btn ghost" id="photoKeep">${p.kept ? 'Saved ✓' : 'Save for later'}</button></div>
-      <p class="hint" id="photoSaveMsg" role="status"></p>
+  return `<div class="scout scoutItem">
+    <div class="sButtons top">${s.items.length > 1 ? `<button type="button" class="btn" id="photoList">${s.choose === 'ai' ? 'Other answer' : 'All ' + s.items.length + ' items'}</button>` : ''}<button type="button" class="btn" id="photoBack">Done</button>${camera('New photo', '')}</div>
+    <div class="sCol">
+      <section class="sCard">
+        <div class="photoItem">${p.image ? `<figure><img src="${esc(p.image)}" alt="Your photo"><figcaption>Your photo</figcaption></figure>` : ''}<figure id="photoMatch" ${p.match ? '' : 'hidden'}></figure>
+          <div><h2 class="photoName" id="photoTitle">${esc(p.item.name)}</h2><p id="photoNote">${esc(noteFor(p))}</p></div></div>
+        ${p.ask ? `<div class="askFix"><span>Last time you changed this to <b>${esc(p.ask.name)}</b>.</span><button type="button" class="btn" id="useFix">Use that</button></div>` : ''}
+        <div id="photoLines">${linesHTML(p)}</div>
+        <div class="photoStatus" id="photoStatus" role="status">${statusHTML(p)}</div>
+      </section>
+      <section class="sCard">
+        <div class="dealBoard">
+          <div class="found"><h3>Prices found</h3><dl id="photoFound">${foundHTML(p, w)}</dl></div>
+          <div class="yours"><label class="askBox">They’re asking ($)<input id="photoAsk" type="number" inputmode="decimal" min="0" step=".01" value="${esc(p.asking)}" placeholder="0.00"><small id="photoTag" ${p.tagRead ? '' : 'hidden'}>Read from the tag. Check it.</small></label>
+            <div class="photoDecision" id="photoPay">${payHTML(p, w)}</div></div>
+        </div>
+        <p class="photoVerdict ${esc(w.answer.tone)}" id="photoVerdict" aria-live="polite">${verdictHTML(w)}</p>
+        <div id="photoNumbers">${numbersHTML(p, w)}</div>
+        ${rateHTML(p)}
+      </section>
+      <section class="sCard"><h3>What next?</h3>
+        <div class="sButtons one"><button type="button" class="btn primary" id="photoLog">I bought it</button></div>
+        <div class="sButtons"><button type="button" class="btn" id="photoKeep">${p.kept ? 'Saved ✓' : 'Save for later'}</button><button type="button" class="btn" id="photoPawn">Open in Price</button></div>
+        <p class="hint" id="photoSaveMsg" role="status"></p></section>
     </div>
-    <div class="photoRight">
-      <div class="photoFacts">
-        <label class="lbl wide">Item type<select id="photoCategory" class="num"><option value="">Pick one</option>${options(CATALOG.map(c => [c.id, c.label]), p.type.catId)}</select></label>
-        <label class="lbl">Condition<select id="photoCond" class="num">${options(GRADES, p.grade)}</select></label>
-        <label class="lbl">What’s with it<select id="photoComplete" class="num">${options(DONE, p.complete)}</select></label>
-        <label class="lbl wide">What it sells for ($ each)<input id="photoSell" class="num" type="number" inputmode="decimal" min="0" step=".01" value="${esc(p.typed ? p.price : w.basis?.price ?? '')}" placeholder="Type it if you know"></label>
-        <label class="lbl">How many<input id="photoUnits" class="num" type="number" inputmode="numeric" min="1" step="1" value="${esc(p.units)}"></label>
-        <label class="lbl">Selling costs ($)<input id="photoFees" class="num" type="number" inputmode="decimal" min="0" step=".01" value="${esc(p.fees)}"></label>
-      </div>
-      <p class="hint">${p.seen ? 'From the photos: ' + esc(p.seen) + '. ' : ''}Photos can’t show whether it works, so test it.</p>
-      <details class="math" id="photoDetails" ${p.details ? 'open' : ''}><summary>Fix the name or search again</summary>
-        <div class="photoEdit"><label class="lbl">Item name<input id="photoName" class="num" value="${esc(draft.name)}"></label><label class="lbl">Brand<input id="photoBrand" class="num" value="${esc(draft.brand)}"></label><label class="lbl">Model<input id="photoModel" class="num" value="${esc(draft.model)}"></label><button type="button" class="btn primary" id="photoResearchAgain">Check prices again</button></div>
-        ${p.item.evidence ? `<p class="hint">Why it was named this: ${esc(p.item.evidence)}</p>` : ''}</details>
-      <div id="photoListings">${listingsHTML(w)}</div>
+    <div class="sCol">
+      <section class="sCard"><h3>About this one</h3>
+        <div class="photoFacts">
+          <label class="lbl wide">Item type<select id="photoCategory" class="num"><option value="">Pick one</option>${options(CATALOG.map(c => [c.id, c.label]), p.type.catId)}</select></label>
+          <label class="lbl">Condition<select id="photoCond" class="num">${options(GRADES, p.grade)}</select></label>
+          <label class="lbl">What’s with it<select id="photoComplete" class="num">${options(DONE, p.complete)}</select></label>
+          <label class="lbl wide">What it sells for ($ each)<input id="photoSell" class="num" type="number" inputmode="decimal" min="0" step=".01" value="${esc(p.typed ? p.price : w.basis?.price ?? '')}" placeholder="Type it if you know"></label>
+          <label class="lbl">How many<input id="photoUnits" class="num" type="number" inputmode="numeric" min="1" step="1" value="${esc(p.units)}"></label>
+          <label class="lbl">Selling costs ($)<input id="photoFees" class="num" type="number" inputmode="decimal" min="0" step=".01" value="${esc(p.fees)}"></label>
+        </div>
+        <p class="hint">${p.seen ? 'From the photos: ' + esc(p.seen) + '. ' : ''}Photos can’t show whether it works, so test it.</p>
+        <details class="math" id="photoDetails" ${p.details ? 'open' : ''}><summary>Fix the name or search again</summary>
+          <div class="photoEdit"><label class="lbl">Item name<input id="photoName" class="num" value="${esc(draft.name)}"></label><label class="lbl">Brand<input id="photoBrand" class="num" value="${esc(draft.brand)}"></label><label class="lbl">Model<input id="photoModel" class="num" value="${esc(draft.model)}"></label><button type="button" class="btn primary" id="photoResearchAgain">Check prices again</button></div>
+          ${p.item.evidence ? `<p class="hint">Why it was named this: ${esc(p.item.evidence)}</p>` : ''}</details>
+      </section>
+      <section class="sCard" id="photoListings" ${w.all.length ? '' : 'hidden'}>${listingsHTML(w)}</section>
     </div>
   </div>`;
 }
@@ -332,14 +398,18 @@ const verdictHTML = w => w.answer.word ? `<strong>${esc(w.answer.word)}</strong>
 
 /* Fill in new numbers without touching the boxes someone may be typing in. */
 function paintItem(s, p) {
-  if (!current(s) || s.view !== 'item' || s.p !== p || state.tab !== 'price' || !$('photoFound')) return;
+  if (!current(s) || s.view !== 'item' || s.p !== p || state.tab !== 'scout' || !$('photoFound')) return;
   const w = work(p);
   $('photoFound').innerHTML = foundHTML(p, w);
   $('photoPay').innerHTML = payHTML(p, w);
   $('photoVerdict').className = 'photoVerdict ' + w.answer.tone;
   $('photoVerdict').innerHTML = verdictHTML(w);
   $('photoNumbers').innerHTML = numbersHTML(p, w);
-  $('photoListings').innerHTML = listingsHTML(w);
+  $('photoListings').innerHTML = listingsHTML(w); $('photoListings').hidden = !w.all.length;
+  const lines = linesHTML(p);
+  if ($('photoLines').dataset.now !== lines) { $('photoLines').innerHTML = $('photoLines').dataset.now = lines; wireLines(s, p); }
+  $('photoTitle').textContent = p.item.name;
+  for (const [id, key] of [['photoName','name'],['photoBrand','brand'],['photoModel','model']]) if (!p.draft && document.activeElement !== $(id)) $(id).value = p.item[key];
   $('photoStatus').innerHTML = statusHTML(p);
   $('photoNote').textContent = noteFor(p);
   $('photoTag').hidden = !p.tagRead;
@@ -349,6 +419,18 @@ function paintItem(s, p) {
   m.hidden = !thumb;
   if (thumb && !m.firstChild) m.innerHTML = `<img src="${esc(thumb)}" alt="Online match"><figcaption>${https(p.match.url) ? `<a href="${esc(https(p.match.url))}" target="_blank" rel="noopener noreferrer">Online match</a>` : 'Online match'}</figcaption>`;
   tick();
+}
+
+function wireLines(s, p) {
+  document.querySelectorAll('[data-line]').forEach(b => b.onclick = () => {
+    if (b.dataset.line === p.item.model) return;
+    setLine(p, b.dataset.line, 'You picked the ' + b.dataset.line + '.');
+    p.match = null;
+    if ($('photoMatch')) { $('photoMatch').innerHTML = ''; $('photoMatch').hidden = true; }
+    try { learnName(p.read, p.item, p.code); } catch {}
+    prices(s, p); paintItem(s, p);
+  });
+  if ($('lineOther')) $('lineOther').onclick = () => { $('photoDetails').open = true; $('photoName').focus(); $('photoName').scrollIntoView({ block:'center' }); };
 }
 
 /* ---------- the other screens ---------- */
@@ -363,7 +445,7 @@ function paintSteps(s) {
 
 function workHTML(s) {
   const bad = s.view === 'failed';
-  return `<div class="photoDesk"><section class="scanCard${bad ? ' bad' : ''}">
+  return `<div class="scout"><section class="scanCard${bad ? ' bad' : ''}">
     <div class="scanPhoto">${s.image ? `<img id="scanImage" src="${esc(s.image)}" alt="The photo you picked">` : '<img id="scanImage" alt="">'}${bad ? '' : '<b aria-hidden="true"></b>'}</div>
     <h2>${esc(bad ? 'That didn’t work' : s.title)}</h2><p role="status">${bad ? esc(s.message) : '<span id="scanTime"></span> · Usually about a minute'}</p>
     ${bad ? '' : '<ol id="scanSteps"></ol>'}
@@ -372,19 +454,20 @@ function workHTML(s) {
 }
 
 function askHTML(s) {
-  return `<div class="photoDesk"><section class="scanCard"><div class="scanPhoto"><img src="${esc(s.image)}" alt="The first photo you picked"></div>
+  return `<div class="scout"><section class="scanCard"><div class="scanPhoto"><img src="${esc(s.image)}" alt="The first photo you picked"></div>
     <h2>Are these ${s.files.length} photos all the same item?</h2><p>Front, label and damage shots of one item work best together.</p>
     <div class="scanButtons"><button type="button" class="btn" id="askSame">Yes, one item</button><button type="button" class="btn ghost" id="askDifferent">No, different items</button></div></section></div>`;
 }
 
 function listHTML(s) {
   const say = s.choose === 'ai' ? 'The two AIs disagree. Tap the one that matches what you’re holding.' : s.choose === 'barcode' ? 'The barcode matches these. Tap the right one.' : 'Found ' + s.items.length + ' items. Tap one to get its price.';
-  return `<div class="photoDesk"><div class="photoTop"><button type="button" class="btn ghost" id="photoBack">Done</button></div><p class="listSay" role="status">${esc(say)}</p>
+  return `<div class="scout"><div class="sButtons one"><button type="button" class="btn" id="photoBack">Done</button></div><p class="listSay" role="status">${esc(say)}</p>
     <div class="photoChoices">${s.items.map((p, i) => `<button type="button" data-photo-choice="${i}"><img src="${esc(p.image)}" alt=""><span><b>${esc(p.item.name)}</b><small>${esc(noteFor(p))}</small>${p.fresh && !busy(p) && work(p).deal?.buy > 0 ? `<small>Pay up to ${money(work(p).deal.buy)}</small>` : ''}</span></button>`).join('')}</div></div>`;
 }
 
 export function photoHTML() {
   const s = scan();
+  if (!s) return homeHTML();
   return s.view === 'item' ? itemHTML(s) : s.view === 'list' ? listHTML(s) : s.view === 'ask' ? askHTML(s) : workHTML(s);
 }
 
@@ -400,7 +483,7 @@ function tick() {
 function closePhoto(paint = true) {
   const s = scan();
   if (s) { s.turn = (s.turn || 0) + 1; for (const p of s.items || []) p.turn++; if (s.url) URL.revokeObjectURL(s.url); }
-  state.photo = null; state.sel = null; state.live = null; state.q = '';
+  state.photo = null;
   if (paint) top();
 }
 
@@ -439,16 +522,16 @@ async function keep(p) {
     buy:w.deal?.buy || 0, scan:{ item:{ ...p.item, evidence:p.item.evidence.slice(0, 300) }, type:p.type, grade:p.grade, complete:p.complete, units:p.units, price:p.typed ? p.price : '', seen:p.seen, image:thumb, gun:p.gun && { ...p.gun, raw:undefined } } };
   if (!persist(() => importPhotoHistory({ version:1, items:[row] }))) return;
   kept(p); p.kept = true;
-  if ($('photoKeep')) { $('photoKeep').textContent = 'Saved ✓'; $('photoSaveMsg').textContent = 'Find it in the Deal Log under Saved items.'; }
+  if ($('photoKeep')) { $('photoKeep').textContent = 'Saved ✓'; $('photoSaveMsg').textContent = 'Find it under Saved items on the Scout screen.'; }
 }
 
 export function savedHTML() {
   let rows = []; try { rows = loadPhotoHistory(); } catch {}
-  return `<details class="math" id="photoHistory" ${state.photoHistoryOpen ? 'open' : ''}><summary>Saved items (${rows.length})</summary>
-    <p class="hint">Items you looked up but have not bought.</p>
-    ${rows.map((r, i) => `<div class="savedRow"><button type="button" class="savedPhoto" data-saved-photo="${i}">${r.scan?.image ? `<img src="${esc(r.scan.image)}" alt="">` : ''}<span><b>${esc(r.product)}</b><small>${esc(new Date(Number(r.time)).toLocaleDateString())}${r.cost !== '' && r.cost != null ? ' · They asked $' + esc(r.cost) : ''}${r.buy > 0 ? ' · Pay up to ' + money(r.buy) : ''}</small></span></button><button type="button" class="btn ghost tiny" data-drop-photo="${i}" aria-label="Delete ${esc(r.product)}">Delete</button></div>`).join('')}
-    <label class="btn ghost photoUpload">Bring in a Scout file<input id="importPhotoHistory" type="file" accept="application/json,.json" hidden></label>
-    <p role="status">${esc(state.photoImportMsg || '')}</p></details>`;
+  return `<section class="sCard" id="photoHistory"><h3>Saved items (${rows.length})</h3>
+    ${rows.length ? '' : '<p class="hint">Items you save for later show up here.</p>'}
+    ${rows.map((r, i) => `<div class="savedRow"><button type="button" class="savedPhoto" data-saved-photo="${i}">${r.scan?.image ? `<img src="${esc(r.scan.image)}" alt="">` : ''}<span><b>${esc(r.product)}</b><small>${esc(new Date(Number(r.time)).toLocaleDateString())}${r.cost !== '' && r.cost != null ? ' · They asked $' + esc(r.cost) : ''}${r.buy > 0 ? ' · Pay up to ' + money(r.buy) : ''}</small></span></button><button type="button" class="btn" data-drop-photo="${i}" aria-label="Delete ${esc(r.product)}">Delete</button></div>`).join('')}
+    <div class="sButtons one"><label class="btn photoUpload">Bring in a Scout file<input id="importPhotoHistory" type="file" accept="application/json,.json" hidden></label></div>
+    <p class="hint" role="status">${esc(state.photoImportMsg || '')}</p></section>`;
 }
 
 function openSaved(row) {
@@ -456,15 +539,13 @@ function openSaved(row) {
   const p = makeItem({ name:row.product }, '');
   adoptSaved(p, row, typeFor);
   state.photo = { active:true, view:'item', items:[p], groups:[], files:[], states:{}, notes:{}, p };
-  state.mode = 'buy';
-  setTab('price'); top();
+  setTab('scout'); top();
 }
 
 /* ---------- taps and typing ---------- */
 
 export function wirePhoto() {
   document.querySelectorAll('.photoPick').forEach(el => el.onchange = e => startPhotos(Array.from(e.target.files || [])));
-  if ($('photoHistory')) $('photoHistory').ontoggle = e => { state.photoHistoryOpen = e.target.open; };
   if ($('importPhotoHistory')) $('importPhotoHistory').onchange = async e => {
     const file = e.target.files?.[0]; if (!file) return;
     try { if (file.size > 5000000) throw Error(); state.photoImportMsg = count(importPhotoHistory(JSON.parse(await file.text())), 'item') + ' brought in.'; }
@@ -473,7 +554,14 @@ export function wirePhoto() {
   };
   document.querySelectorAll('[data-saved-photo]').forEach(b => b.onclick = () => { const row = loadPhotoHistory()[+b.dataset.savedPhoto]; if (row) openSaved(row); });
   document.querySelectorAll('[data-drop-photo]').forEach(b => b.onclick = () => { if (b.dataset.sure) { persist(() => removePhotoHistory(+b.dataset.dropPhoto)); render(); } else { b.dataset.sure = 1; b.textContent = 'Tap to confirm'; } });
-  const s = scan(); if (!s?.active || state.tab !== 'price') return;
+  if ($('scoutSearch')) $('scoutSearch').onsubmit = e => {
+    e.preventDefault();
+    const name = $('scoutName').value.trim(); if (name.length < 3) return $('scoutName').focus();
+    const p = makeItem({ name }, ''); p.item.typed = true;
+    state.photo = { active:true, view:'item', items:[p], groups:[], files:[], states:{}, notes:{} };
+    openItem(state.photo, p);
+  };
+  const s = scan(); if (!s?.active || state.tab !== 'scout') return;
   const on = (id, event, work) => { if ($(id)) $(id)['on' + event] = work; };
   on('photoBack', 'click', () => closePhoto());
   on('scanAgain', 'click', () => run(s, s.at || 0));
@@ -490,6 +578,28 @@ export function wirePhoto() {
   if (s.view !== 'item') return;
   const p = s.p, paint = () => paintItem(s, p), live = () => current(s);
   paint();
+  wireLines(s, p);
+  on('photoRate', 'toggle', e => { p.rateOpen = e.target.open; });
+  const rate = () => {
+    const w = work(p), want = +$('rateAmount').value, each = w.deal && w.deal.net / p.units;
+    if (!(want > 0) || !each) return null;
+    const most = Math.min(each / state.rates.buyMult, each - state.rates.buyFloor);
+    return { pct:Math.max(10, Math.min(90, Math.ceil(want / p.units / each * 100))), want, most:most * p.units };
+  };
+  on('rateAmount', 'input', () => {
+    const r = rate();
+    document.querySelectorAll('[data-rate]').forEach(b => { b.disabled = !r || r.want > r.most + 2.5; });
+    $('rateSay').textContent = !r ? work(p).deal ? 'It will work out the rate and use it from now on.' : 'It needs a selling price first.' : r.want > r.most + 2.5 ? 'Your rule to get back ' + state.rates.buyMult + ' times your money stops this one at ' + money(r.most) + '. You can change that in Setup.' : 'That is ' + r.pct + '% of what it sells for. Use ' + r.pct + '% from now on?';
+  });
+  document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
+    const r = rate(); if (!r) return;
+    const next = b.dataset.rate === 'item' ? { ...state.rates, itemBuys:{ ...state.rates.itemBuys, [p.type.itemId]:r.pct } } : { ...state.rates, buys:{ ...state.rates.buys, [p.type.catId]:r.pct - (LIQ_ADJ[p.type.liq] ?? -5) } };
+    if (!persist(() => saveRates(next))) return;
+    state.rates = loadRates();
+    $('rateSay').textContent = 'Done. It pays up to ' + r.pct + '% on these now. Change it any time in Setup.';
+    document.querySelectorAll('[data-rate]').forEach(x => { x.disabled = true; });
+    paint();
+  });
   on('photoDetails', 'toggle', e => { p.details = e.target.open; });
   on('photoAsk', 'input', e => { p.asking = e.target.value; p.tagRead = false; paint(); });
   on('photoAsk', 'keydown', e => { if (e.key === 'Enter') e.target.blur(); });
@@ -527,7 +637,8 @@ export function wirePhoto() {
     kept(p);
     const sel = selection(p, Math.round(w.deal.net / p.units * 100) / 100);
     closePhoto(false);
+    state.gunSeq++; state.market = null; state.live = null; state.hits = [];
     state.sel = sel; state.q = sel.name; state.mode = 'loan';
-    top();
+    setTab('price'); top();
   });
 }

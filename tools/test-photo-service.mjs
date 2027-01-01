@@ -49,6 +49,7 @@ test('only a checked photo match is passed on',async()=>{
     const transport=async url=>url.endsWith('/status')?reply({configured:true}):url.includes('/image-search')?reply({matches:[{url:'https://a.com/1',title:'x',source:'A',thumbnail:'https://a.com/1.jpg'}]}):reply({status,selected_url:'https://a.com/1',reason:'r'});
     const done=await finish(await photoRoute({path:'/photo/match',method:'POST',body:{image:JPG,identity:{brand:'A'}},transport,...auth}));
     assert.equal(!!done.body.match,status==='verified');
+    assert.deepEqual(done.body.titles,['x']);
   }
 });
 test('research and asking prices keep the item details',async()=>{

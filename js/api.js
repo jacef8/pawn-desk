@@ -49,7 +49,7 @@ export async function identifyPhoto(frames,single,lessons,valid,onStage) {
 }
 
 export async function matchPhoto(image,identity,valid) {
-  return (await photoPoll(job,await photoRequest('/photo/match',{image,identity},45000),valid))?.match||null;
+  return (await photoPoll(job,await photoRequest('/photo/match',{image,identity},45000),valid))||{};
 }
 
 export async function askingPrices(q,identity,valid) {
