@@ -65,6 +65,17 @@ export async function researchPhoto(q,identity,image,valid) {
   return photoPoll(data=>'/photo/research/'+encodeURIComponent(data.lookup),first,valid);
 }
 
+async function pair(path, body) {
+  let r;
+  try { r = await fetch(base() + path, { method:'POST', headers:{ 'content-type':'application/json', 'x-pawn-token':token() }, body:JSON.stringify(body), signal:AbortSignal.timeout(20000) }); }
+  catch { throw new Error('Could not reach the shop service. Check your signal and try again.'); }
+  const data = await readJson(r);
+  if (!r.ok || !data?.ok) throw new Error(data?.code === 'bad_token' ? 'This device is not connected, so it can’t add another.' : data?.code === 'bad_code' ? 'That code didn’t work. Check it, or get a new one on your other device.' : 'The shop service did not answer. Try again.');
+  return data;
+}
+export const newDeviceCode = rates => pair('/pair/new', { rates });
+export const claimDevice = code => pair('/pair/claim', { code });
+
 export async function ping() {
   const u = base();
   if (!u) return { ok: false, code: "no_server", say: "No server address saved yet." };
@@ -72,7 +83,7 @@ export async function ping() {
     const r = await fetch(u + "/limits", { cache: "no-store", headers: token() ? { "x-pawn-token": token() } : {}, signal: AbortSignal.timeout(12000) });
     const j = await readJson(r);
     if (!r.ok || !j) return { ok: false, code: "bad", say: "The service answered, but not with a limits page." };
-    if (j.shopAuthorized === false) return { ok: false, code: "bad_token", say: token() ? "Token rejected. Check Setup." : "Enter the shop token in Setup." };
+    if (j.shopAuthorized === false) return { ok: false, code: "bad_token", say: token() ? "This device’s token no longer works. Connect it again." : "This device isn’t connected yet." };
     const sold = j.ebay && (j.ebay.soldSource || j.ebay.sold);
     return {
       ok: true,

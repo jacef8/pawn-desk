@@ -13,11 +13,11 @@ import {
 import { arMakers, search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWatcherUrl, trueGunValueUrl, trueGunValueKind, gunLookupQuery } from "./search.js";
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
 import {
-  loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
+  loadRates, saveRates, hasRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
   exportBackup, importBackup, dealsCsv, previewBackup, updateDeal, allRecords, shopDay, mergeRecords, saveDeals
 } from "./storage.js";
-import { ping, fetchMetals, fetchGunComps } from "./api.js";
-import { learnedHTML, forget } from "./learn.js";
+import { ping, fetchMetals, fetchGunComps, newDeviceCode, claimDevice } from "./api.js";
+import { learnedHTML, forget, syncLessons } from "./learn.js";
 import { setupScan, photoHTML, wirePhoto } from "./scan.js";
 import { ebayBlindReason } from "./catalog.js";
 
@@ -714,17 +714,26 @@ function setupHTML() {
     : `<span class="pill">Checking connection…</span>`;
   return `<div class="setupWrap">
     <div class="card">
-      <div class="lbl">Shop service</div>
-      <p class="hint">The shop address is filled in automatically. Save your token once per browser. Address and token stay on this device. They never go in a backup file.</p>
-      <label class="lbl" for="srvUrl">Railway server URL</label>
-      <input id="srvUrl" class="num" value="${esc(srv.url)}" placeholder="https://…">
-      <label class="lbl" for="srvTok">Token</label>
-      <input id="srvTok" class="num" type="password" value="${esc(srv.token)}" placeholder="PAWN_TOKEN">
-      <div class="row">
-        <button type="button" class="btn" id="saveSrv">Save</button>
-        <button type="button" class="btn ghost" id="testSrv">Test connection</button>
-        <span id="connectionStatus">${pill}</span>
-      </div>
+      <div class="lbl">This device</div>
+      <p id="connectionStatus">${pill}</p>
+      ${srv.token && state.conn?.code!=="bad_token" ? `<p class="hint">Setting up another phone, tablet or computer? Get a code here, then type it on the new one.</p>
+        <button type="button" class="btn primary" id="addDevice">Add a device</button>
+        <div id="deviceCode" role="status"></div>`
+      : `<form id="claimForm" class="claimForm"><label class="lbl" for="claimCode">6-digit code</label>
+        <p class="hint">On a device that already works, open Setup and tap Add a device.</p>
+        <input id="claimCode" class="num" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000 000">
+        <button type="submit" class="btn primary">Connect this device</button>
+        <p class="hint" id="claimSay" role="status"></p></form>`}
+      <details class="math" id="serverDetails"><summary>Use the token instead</summary>
+        <label class="lbl" for="srvUrl">Shop service address</label>
+        <input id="srvUrl" class="num" value="${esc(srv.url)}" placeholder="https://…">
+        <label class="lbl" for="srvTok">Token</label>
+        <input id="srvTok" class="num" type="password" value="${esc(srv.token)}" placeholder="PAWN_TOKEN">
+        <p class="hint">Both stay on this device. They never go in a backup file.</p>
+        <div class="row">
+          <button type="button" class="btn" id="saveSrv">Save</button>
+          <button type="button" class="btn ghost" id="testSrv">Test connection</button>
+        </div></details>
     </div>
     ${learnedHTML(rates,esc)}
     <div class="card">
@@ -1043,6 +1052,38 @@ function wire() {
     if (state.sel && isFirearm(state.sel)) await runGunLookup();
     else render();
   };
+  if ($("addDevice")) $("addDevice").onclick = async () => {
+    const box = $("deviceCode");
+    $("addDevice").disabled = true;
+    box.textContent = "Getting a code…";
+    try {
+      const got = await newDeviceCode(state.rates);
+      const ends = Date.now() + got.seconds * 1000;
+      box.innerHTML = `<strong>${esc(got.code.slice(0,3)+" "+got.code.slice(3))}</strong><p>On the new device, open Pawn Desk, go to <b>Setup</b> and type this code.</p><p class="hint"></p>`;
+      const tick = () => {
+        if (!box.isConnected) return clearInterval(timer);
+        const left = Math.ceil((ends - Date.now()) / 1000);
+        if (left <= 0) { clearInterval(timer); box.textContent = "That code ran out. Tap Add a device for a new one."; return; }
+        box.querySelector(".hint").textContent = "Works once. Good for " + Math.floor(left/60) + ":" + String(left%60).padStart(2,"0");
+      };
+      const timer = setInterval(tick, 1000); tick();
+    } catch (e) { box.textContent = e.message; }
+    if ($("addDevice")) $("addDevice").disabled = false;
+  };
+  if ($("claimForm")) $("claimForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const code = $("claimCode").value.replace(/\D/g,""), say = $("claimSay"), go = e.target.querySelector("button");
+    if (code.length !== 6) { say.textContent = "Type all 6 numbers."; $("claimCode").focus(); return; }
+    go.disabled = true; say.textContent = "Connecting…";
+    try {
+      const got = await claimDevice(code);
+      if (!persist(()=>{ if (got.rates && !hasRates()) saveRates(got.rates); saveServer(loadServer().url, got.token); })) return;
+      state.rates = loadRates();
+      await bootLimits();
+      syncLessons().catch(()=>{});
+      render();
+    } catch (err) { if (say.isConnected) { say.textContent = err.message; go.disabled = false; } }
+  };
   if ($("saveSrv")) $("saveSrv").onclick = connect;
   if ($("testSrv")) $("testSrv").onclick = connect;
   const saveRatesBtn = $("saveRates");
@@ -1300,7 +1341,7 @@ async function runGunLookup(refresh = false) {
     if (seq !== state.gunSeq) return;
     state.live = null;
     if (e.code === "bad_token") {
-      state.conn = { ok: false, say: "Check your token in Setup." };
+      state.conn = { ok: false, code: "bad_token", say: "This device’s token no longer works. Connect it again." };
       state.limits = null;
     }
     const errors = {

@@ -213,6 +213,19 @@ def test_lessons_are_shared(b):
     def sync(r):
         d=r.request.post_data_json;got.append(d);r.fulfill(json={'ok':True,'mode':'disk','rows':[dict(id='type:turtlebox|ranger',kind='type',saw='turtlebox|ranger',name='Ranger',catId='music',ts=5)]})
     p.route('**/sync',sync);p.reload();p.wait_for_timeout(600);assert got and got[0]['store']=='lessons';pick(p,file());settled(p);assert p.input_value('#photoCategory')=='music';return p
+def test_add_a_device(b):
+    p=page_for(b);p.route('**/pair/new',lambda r:(p.sent.append((r.request.headers.get('x-pawn-token'),r.request.post_data_json)),r.fulfill(json={'ok':True,'code':'042917','seconds':300})))
+    p.evaluate("import('./js/storage.js').then(m=>m.saveRates({...m.loadRates(),buys:{elec:33}}))");p.reload()
+    p.locator('.dock [data-tab="setup"]').click();p.wait_for_selector('#addDevice');p.click('#addDevice');p.wait_for_selector('#deviceCode strong');assert '042 917' in text(p,'#deviceCode') and 'Good for' in text(p,'#deviceCode');fits(p);shot(p,'12-code')
+    assert p.sent[-1][0]=='fixture' and p.sent[-1][1]['rates']['buys']=={'elec':33}
+    c=b.new_context(viewport={'width':800,'height':1000},service_workers='block');q=c.new_page();q.route(re.compile(r'^https://'),lambda r:r.abort())
+    q.route('**/limits',lambda r:r.fulfill(json={'ok':True,'shopAuthorized':r.request.headers.get('x-pawn-token')=='fixture','gunComps':True,'ebay':{'sold':True}}));q.route('**/sync',lambda r:r.fulfill(json={'ok':True,'rows':[]}))
+    q.route('**/pair/claim',lambda r:r.fulfill(json={'ok':True,'token':'fixture','rates':p.sent[-1][1]['rates']}) if r.request.post_data_json['code']=='042917' else r.fulfill(status=403,json={'ok':False,'code':'bad_code'}))
+    q.goto(SITE+'#setup');q.wait_for_selector('#claimForm');q.wait_for_timeout(400);assert not q.locator('#srvTok').is_visible();shot(q,'13-claim')
+    q.fill('#claimCode','12');q.click('#claimForm button');assert 'all 6' in text(q,'#claimSay')
+    q.fill('#claimCode','111 111');q.click('#claimForm button');q.wait_for_function("document.querySelector('#claimSay').textContent.includes('didn’t work')")
+    q.fill('#claimCode','042 917');q.click('#claimForm button');q.wait_for_selector('#addDevice');assert 'Connected' in text(q,'#connectionStatus')
+    assert q.input_value('[data-buy=elec]')=='33' and q.evaluate("localStorage.getItem('pawndesk_token')")=='fixture';q.reload();q.wait_for_selector('#addDevice');return p
 def test_wide(b):
     p=page_for(b,1280);pick(p,file());settled(p);assert p.locator('.sCol').nth(1).bounding_box()['x']>p.locator('.sCol').first.bounding_box()['x']+300;fits(p);shot(p,'8-wide');return p
 

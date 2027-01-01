@@ -92,6 +92,9 @@ export function loadServer() {
   }
 }
 
+/* A new device starts with the rates from the one that added it. One that has its own keeps them. */
+export const hasRates = () => localStorage.getItem(KEYS.state) != null;
+
 export function saveServer(url, token) {
   try {
     if (url) {
