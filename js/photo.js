@@ -1,14 +1,19 @@
-import { identifyPhoto, researchPhoto, fetchSold, summarize } from './api.js';
+import { fetchSold, summarize } from './api.js';
 
-function encode(source,width,height) {
+/* Big pictures go to the readers so small labels stay legible. */
+function encode(source,width,height,edge=2400,limit=1650000) {
   const canvas=document.createElement('canvas');
-  const scale=Math.min(1,1100/Math.max(width,height));
-  canvas.width=Math.round(width*scale); canvas.height=Math.round(height*scale);
-  canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);
-  let quality=.8, data=canvas.toDataURL('image/jpeg',quality);
-  while(data.length>550000 && quality>.3) data=canvas.toDataURL('image/jpeg',quality-=.1);
-  if(data.length>600000) throw Error('Photo is too large. Try a closer photo.');
+  const draw=size=>{const scale=Math.min(1,size/Math.max(width,height));canvas.width=Math.round(width*scale);canvas.height=Math.round(height*scale);canvas.getContext('2d').drawImage(source,0,0,canvas.width,canvas.height);};
+  draw(edge);
+  let data=canvas.toDataURL('image/jpeg',.82);
+  while(data.length>limit && edge>400){edge*=.8;draw(edge);data=canvas.toDataURL('image/jpeg',.8);}
   return data;
+}
+
+/* A smaller copy for showing, comparing and saving. */
+export async function shrink(data,edge=1100,limit=590000){
+  const img=new Image();img.src=data;await img.decode();
+  return encode(img,img.naturalWidth,img.naturalHeight,edge,limit);
 }
 
 function wait(target,event){return new Promise((resolve,reject)=>{target.addEventListener(event,resolve,{once:true});target.addEventListener('error',()=>reject(Error('Could not open this file.')),{once:true});});}
@@ -34,22 +39,6 @@ export async function framesFromFile(file){
     const img=new Image();img.src=url;await wait(img,'load');
     return [encode(img,img.naturalWidth,img.naturalHeight)];
   }finally{URL.revokeObjectURL(url);}
-}
-
-export async function identify(frames,valid){
-  return identifyPhoto(frames.map(frame=>frame.split(',')[1]),valid);
-}
-
-export async function research(item,image,valid){
-  const name=String(item.name||'').trim();
-  const brand=String(item.brand||'').trim();
-  const model=String(item.model||'').trim();
-  let q=name;
-  if(brand && !q.toLowerCase().includes(brand.toLowerCase()))q=brand+' '+q;
-  if(model && !q.toLowerCase().includes(model.toLowerCase()))q+=' '+model;
-  q=q.slice(0,180);
-  const identity={name,brand,model,evidence:String(item.evidence||'').slice(0,600),user_notes:String(item.notes||'').slice(0,600)};
-  return researchPhoto(q,identity,image,valid);
 }
 
 export async function soldPrices(item,condition="good"){

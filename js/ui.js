@@ -14,11 +14,10 @@ import { arMakers, search, pickName, lookupQuery, isFirearm, gunBrokerUrl, gunWa
 import { goldOffer, metalOf, r5 as goldR5, meltPerGram, meltPerDwt } from "./gold.js";
 import {
   loadRates, saveRates, loadServer, saveServer, loadDeals, addDeal, deleteDeal,
-  exportBackup, importBackup, dealsCsv, previewBackup, updateDeal, allRecords, shopDay, mergeRecords, saveDeals,
-  loadPhotoHistory, importPhotoHistory
+  exportBackup, importBackup, dealsCsv, previewBackup, updateDeal, allRecords, shopDay, mergeRecords, saveDeals
 } from "./storage.js";
-import { ping, fetchMetals, fetchGunComps, lookupBarcode } from "./api.js";
-import { framesFromFile, identify, research as photoResearch, soldPrices } from "./photo.js";
+import { ping, fetchMetals, fetchGunComps } from "./api.js";
+import { setupScan, photoStartHTML, photoHTML, savedHTML, wirePhoto } from "./scan.js";
 import { ebayBlindReason } from "./catalog.js";
 
 const $ = (id) => document.getElementById(id);
@@ -102,7 +101,7 @@ export function render() {
   // Entering edit mode redraws the card to hide the previous offer.
   // Restore only the field that still owns focus, including a mid-string edit.
   const field = document.activeElement;
-  const photoFocus=state.photo?.active && /^photo(?:Ask|Sell|Fees|Name|Brand|Model)$/.test(field?.id||'') ? field.id : '';
+  const photoFocus=state.photo?.active && /^photo(?:Ask|Sell|Fees|Units|Name|Brand|Model)$/.test(field?.id||'') ? field.id : '';
   let photoCaret=null;
   if(photoFocus && field.type!=='number')try{photoCaret=[field.selectionStart,field.selectionEnd];}catch{}
   const caret = field?.id === "model" && field.value === state.sel?.model
@@ -126,7 +125,7 @@ export function render() {
 }
 
 function priceHTML() {
-  if(state.photo?.active) return photoPriceHTML();
+  if(state.photo?.active) return photoHTML();
   const sel = state.sel;
   const q = sel ? quote(sel, state.rates) : null;
   const hits = state.hits;
@@ -134,7 +133,7 @@ function priceHTML() {
   return `<div class="priceGrid">
     <div class="colMain">
       <div class="card">
-        <div class="photoStart"><strong>Price an item from a photo</strong><p class="hint">Take a picture and see the item and available prices here.</p><label class="btn primary photoUpload">Take photo<input id="photoCamera" type="file" accept="image/*" capture="environment" hidden></label> <label class="btn ghost photoUpload">Item + label or video<input id="photoFile" multiple type="file" accept="image/*,video/*" hidden></label> <label class="btn ghost photoUpload">Scan barcode<input id="photoBarcode" type="file" accept="image/*" capture="environment" hidden></label></div>
+        ${photoStartHTML()}
         <div class="stepLbl"><span>1</span><b>Pick item</b><button type="button" class="btn ghost" id="clearItem">New Item</button></div>
         <label class="lbl" for="q">What's on the counter?</label>
         <div class="searchWrap">
@@ -152,152 +151,6 @@ function priceHTML() {
       ${q ? offerHTML(sel, q) : `<div class="offerEmpty"><div class="offerKicker">Suggested offer</div><p>Pick an item, tap condition, and the offer lands here.</p></div>`}
     </aside>
   </div>`;
-}
-
-function photoValues(){
-  const p=state.photo, sel=state.sel;
-  if(!p || !sel || !sel.catId) return null;
-  const value=quote(sel,state.rates).resale;
-  const expenses=Number(p.expenses);
-  if(!(value>0) || !Number.isFinite(expenses) || expenses<0 || expenses>=value)return null;
-  const netQuote=quote({...sel,customResale:value-expenses},state.rates);
-  if(netQuote.buyTooThin)return null;
-  return {sale:value,cap:netQuote.buy,profit:p.asking!==''?value-Number(p.asking)-expenses:null};
-}
-
-function photoPriceHTML(){
-  const p=state.photo, sel=state.sel, v=photoValues();
-  const ask=Number(p.asking);
-  const validAsk=p.asking!=='' && Number.isFinite(ask) && ask>=0;
-  const verdict=v && validAsk ? (p.manual?'Your estimate · ':'')+(ask<=v.cap?'BUY':'PASS') : '';
-  const soldSources=(state.live?.listings||[]).map(o=>({shop:'eBay',price:o.price,kind:'Sold',condition:o.condition,title:o.title,url:o.url}));
-  const offers=[...soldSources,...(p.report?.offers||[])].filter(o=>Number.isFinite(+o.price)&&+o.price>0).slice(0,16);
-  const retail=offers.filter(o=>o.kind==='Asking' && o.condition==='New' && o.variant_match==='exact' && ['exact_model','same_product'].includes(o.match_level) && /^https:\/\//.test(o.url)).sort((a,b)=>a.price-b.price)[0];
-  const links=offers.map(o=>{
-    let safe='';try{const u=new URL(o.url);if(u.protocol==='https:')safe=u.href;}catch{}
-    return `<li>${safe?`<a href="${esc(safe)}" target="_blank" rel="noopener noreferrer">`:''}${esc(o.shop||'Source')} · ${money(+o.price)} · ${esc(o.kind==='Sold'?'sold':'asking')} · ${esc(o.condition||'condition unknown')}${safe?'</a>':''}<small>${esc(o.title||'')}</small></li>`;
-  }).join('');
-  return `<div class="photoDesk">
-    <div class="photoTop"><h2>Price from a photo</h2><button type="button" class="btn ghost" id="photoBack">Back to desk</button></div>
-    <div class="photoActions"><label class="btn primary photoUpload">${p.image?'New photo':'Take photo'}<input id="photoCamera" type="file" accept="image/*" capture="environment" hidden></label><label class="btn ghost photoUpload">Item + label or video<input id="photoFile" multiple type="file" accept="image/*,video/*" hidden></label><label class="btn ghost photoUpload">Scan barcode<input id="photoBarcode" type="file" accept="image/*" capture="environment" hidden></label></div>
-    ${p.image?`<img class="photoPreview" src="${esc(p.image)}" alt="Your item">`:''}
-    <p class="hint" role="status">${esc(p.status||'')}</p>
-    ${p.choices?`<div class="photoChoices">${p.choices.map((item,i)=>`<button type="button" class="btn ghost" data-photo-choice="${i}">${esc([item.brand,item.name].filter(Boolean).join(' '))}</button>`).join('')}</div>`:''}
-    ${p.item?`<h2 class="photoName">${esc(p.item.name)}${p.item.model && !p.item.name.toLowerCase().includes(p.item.model.toLowerCase())?' · '+esc(p.item.model):''}</h2><p class="hint">${sel.cond==='new'?'New':esc(COND[sel.cond].label)} pricing · ${esc(COMPLETE[sel.complete].label)} · Check details</p>${p.item.readerNote?`<p class="hint">${esc(p.item.readerNote)}</p>`:''}
-      <div class="photoDecision"><span>Buy up to</span><strong id="photoCap">${v?money(v.cap):'—'}</strong><div class="photoNumbers"><div><span>Selling estimate</span><b id="photoSale">${v?money(v.sale):'—'}</b></div><div><span>Projected profit</span><b id="photoProfit">${v&&v.profit!=null?money(v.profit):'—'}</b></div></div></div>
-      <p class="hint">${p.manual?'Your selling-price scenario.':p.soldCount>=4?`${p.soldCount} matching completed sales. Check condition and accessories.`:p.report||p.errors?.length?'Too few matching sales to quote a buy price.':'Waiting for sale evidence.'} ${sel && !sel.catId?'Choose a category under Details.':''}</p>
-      ${retail?`<p class="hint">New asking price · ${esc(retail.shop)} ${money(+retail.price)} · Resale unverified by this listing</p>`:''}
-      <label class="lbl" for="photoAsk">What are they asking? ($)<input id="photoAsk" class="num" type="number" min="0" step=".01" value="${esc(p.asking)}" placeholder="Enter asking price"></label>
-      ${p.tagDetected?'<p class="hint">Price read from the photo. Check the tag.</p>':''}
-      <button type="button" class="btn ghost" id="photoEvaluate">${v?'Evaluate Deal':'Enter selling estimate'}</button>
-      <p class="photoVerdict" id="photoVerdict" role="status">${esc(verdict)}</p>
-      <button class="btn primary" id="photoLog" ${v && validAsk?'':'hidden'}>Record purchase</button>
-      <details class="math" id="photoDetails" ${p.details?'open':''}><summary>Details &amp; sources</summary>
-        <div class="photoEdit"><label class="lbl">Item name<input id="photoName" class="num" value="${esc(p.draft?.name??p.item.name)}"></label><label class="lbl">Brand<input id="photoBrand" class="num" value="${esc(p.draft?.brand??p.item.brand??'')}"></label><label class="lbl">Exact model<input id="photoModel" class="num" value="${esc(p.draft?.model??p.item.model??'')}"></label><button type="button" class="btn ghost" id="photoResearchAgain">Research these details</button></div>
-        <label class="lbl">Category<select id="photoCategory" class="num"><option value="">Choose a category</option>${CATALOG.map(c=>`<option value="${esc(c.id)}" ${sel?.catId===c.id?'selected':''}>${esc(c.label)}</option>`).join('')}</select></label>
-        <label class="lbl">Condition<select id="photoCond" class="num"><option value="new" ${sel.cond==='new'?'selected':''}>New</option>${['like','good','fair','rough'].map(c=>`<option value="${c}" ${sel?.cond===c?'selected':''}>${esc(COND[c].label)}</option>`).join('')}</select></label>
-        <label class="lbl">Included items<select id="photoComplete" class="num">${['complete','missing','untested'].map(c=>`<option value="${c}" ${sel?.complete===c?'selected':''}>${esc(COMPLETE[c].label)}</option>`).join('')}</select></label>
-        <label class="lbl">Your selling estimate ($)<input id="photoSell" class="num" type="number" min="0" step=".01" value="${esc(p.manual||'')}" placeholder="Optional"></label>
-        <label class="lbl">Fees and other expenses ($)<input id="photoFees" class="num" type="number" min="0" step=".01" value="${esc(p.expenses)}"></label>
-        <p class="hint" id="photoRoi">${v&&validAsk&&ask>0?'Return on investment '+((v.profit/ask)*100).toFixed(1)+'%':''}</p>
-        <p class="hint">Buy limit follows your Pawn Desk buy settings. Profit subtracts the asking price and entered expenses.</p>
-        <h3>Sources</h3>${p.soldCount?`<p>${p.soldCount} matching sold listings from the shop's sold-price source.</p>`:''}<ul class="photoSources">${links||'<li>No linked sources returned yet.</li>'}</ul>
-      </details>`:''}
-  </div>`;
-}
-
-function photoSelection(item){
-  const text=[item.name,item.brand,item.model].join(' ');
-  const catId=/\b(?:rifle|shotgun|pistol|revolver|firearm)\b/i.test(text)?'guns':(CATALOG.some(c=>c.id===item.category && c.id!=='guns')?item.category:suggestedCategory(text.replace(/bass pro shops?/ig,'')));
-  return {kind:'manual',id:'photo',name:item.name,catId,catLabel:catId?catById(catId).label:'',itemId:'',ref:'',lo:0,hi:0,value:0,liq:'normal',date:'',url:'',note:'',live:false,liveMid:0,n:0,cond:'good',complete:'complete',customResale:0,model:item.model||''};
-}
-
-function refreshPhotoNumbers(){
-  const p=state.photo,v=photoValues(),asking=Number(p.asking),valid=p.asking!==''&&Number.isFinite(asking)&&asking>=0;
-  if($('photoCap'))$('photoCap').textContent=v?money(v.cap):'—';
-  if($('photoSale'))$('photoSale').textContent=v?money(v.sale):'—';
-  if($('photoProfit'))$('photoProfit').textContent=v&&valid?money(v.profit):'—';
-  if($('photoRoi'))$('photoRoi').textContent=v&&valid&&asking>0?'Return on investment '+((v.profit/asking)*100).toFixed(1)+'%':'';
-  if($('photoVerdict'))$('photoVerdict').textContent=v&&valid?(p.manual?'Your estimate · ':'')+(asking<=v.cap?'BUY':'PASS'):'';
-  if($('photoEvaluate'))$('photoEvaluate').textContent=v?'Evaluate Deal':'Enter selling estimate';
-  const log=$('photoLog');if(log)log.hidden=!(v&&valid);
-}
-
-function startPhoto(files,barcode=false){
-  if(!files.length)return;
-  state.gunSeq++;
-  const seq=(state.photoSeq||0)+1;state.photoSeq=seq;
-  state.photo={active:true,status:'Reading your photo…',asking:'',expenses:'0',manual:0,soldCount:0,details:false};
-  state.sel=null;state.live=null;state.market=null;state.mode='buy';render();
-  requestAnimationFrame(()=>{if($('view'))$('view').scrollTop=0;});
-  const valid=()=>state.photoSeq===seq && state.photo?.active;
-  (async()=>{
-    try{
-      if(files.length>3 || (files.length>1 && files.some(f=>f.type.startsWith('video/'))))throw Error('Select up to three photos of one item or one video.');
-      const frames=(await Promise.all(files.map(framesFromFile))).flat();if(!valid())return;
-      state.photo.image=frames[0];render();
-      if(barcode){
-        state.photo.status='Reading barcode…';render();
-        const result=await lookupBarcode(frames[0]);if(!valid())return;
-        if(result.offers.length){state.photo.status='Barcode '+result.code+' found. Choose the matching item.';state.photo.choices=result.offers.slice(0,8).map(o=>({name:o.title,brand:'',model:'',evidence:'Barcode lookup '+result.code}));render();return;}
-        state.photo.status=result.code?'No listing matched barcode '+result.code+'. Checking the photo…':'No barcode found. Checking the photo…';render();
-      }
-      const result=await identify(frames,valid);if(!valid())return;
-      const items=result?.items||[];
-      if(!items.length)throw Error('Could not identify the item. Try a clearer photo of the label.');
-      if(items.length>1){state.photo.status='Several items detected. Choose the item below.';state.photo.choices=items;render();return;}
-      selectPhotoItem(items[0],seq);
-    }catch(error){if(valid()){state.photo.status=error.message||'Could not read this photo.';render();}}
-  })();
-}
-
-function selectPhotoItem(item,seq){
-  if(state.photoSeq!==seq)return;
-  const p=state.photo;
-  const raw=String(item.name||'').trim(),brand=String(item.brand||'').trim();
-  const name=(brand && !raw.toLowerCase().includes(brand.toLowerCase())?brand+' '+raw:raw).trim();
-  p.item={name,readerNote:String(item.reader_note||''),category:item.category,condition:item.condition,missing:item.missing_parts,brand:String(item.brand||''),model:String(item.model||''),evidence:String(item.evidence||'')};
-  if(p.asking==='' && /^\d+(?:\.\d{1,2})?$/.test(String(item.tag_price||''))){p.asking=String(item.tag_price);p.tagDetected=true;}
-  p.choices=null;state.sel=photoSelection(p.item);
-  if(['new','like','good','fair','rough'].includes(item.condition))state.sel.cond=item.condition;
-  if(item.missing_parts && !/^(none|unknown|null|n\/a|no visible missing parts)\.?$/i.test(item.missing_parts))state.sel.complete='missing';
-  startPhotoResearch(seq);
-  requestAnimationFrame(()=>{if($('view'))$('view').scrollTop=0;});
-}
-
-function startPhotoResearch(seq){
-  const p=state.photo,sel=state.sel,valid=()=>state.photoSeq===seq && state.photo===p && state.sel===sel;
-  p.status='Checking sold prices and retail listings…';p.report=null;p.soldCount=0;p.errors=[];state.live=null;
-  sel.liveMid=0;sel.live=false;sel.n=0;render();
-  let remaining=2;
-  const finish=()=>{if(valid() && --remaining===0){p.status=p.errors.length?'Some price research was unavailable.':'Price research complete.';render();}};
-  photoResearch(p.item,p.image,valid).then(report=>{
-    if(!valid()||!report)return;
-    p.report=report;
-    const norm=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-    const brand=norm(p.item.brand),model=norm(p.item.model);
-    const seen=new Set(), rows=(report.offers||[]).filter(o=>{
-      const title=' '+norm(o.title)+' ';
-      let key='';try{const u=new URL(o.url);if(u.protocol==='https:')key=u.hostname+u.pathname.replace(/\/$/,'');}catch{}
-      if(!brand||!model||!title.includes(' '+brand+' ')||!title.includes(' '+model+' ')||o.kind!=='Sold'||o.condition!==(sel.cond==='new'?'New':'Used')||o.variant_match!=='exact'||!['exact_model','same_product'].includes(o.match_level)||!/^\d{4}-\d{2}-\d{2}$/.test(o.sold_date||'')||!(+o.price>0)||!key||seen.has(key))return false;
-      seen.add(key);return true;
-    }).map(o=>({price:+o.price,title:o.title,date:o.sold_date,condition:o.condition,url:o.url})).sort((a,b)=>a.price-b.price);
-    if(rows.length>=4 && rows.length>p.soldCount){
-      const prices=rows.map(o=>o.price),n=prices.length;
-      const sold={n,mid:(prices[Math.floor((n-1)/2)]+prices[Math.floor(n/2)])/2,lo:prices[Math.floor(n*.25)],hi:prices[Math.min(n-1,Math.floor(n*.75))],basis:'sold',source:'verified sales',listings:rows};
-      applyPhotoSold(sel,p,sold);
-    }
-    render();
-  }).catch(()=>{if(valid())p.errors.push('web');}).finally(finish);
-  (sel.catId==='guns'?Promise.resolve(null):soldPrices(p.item,sel.cond)).then(sold=>{
-    if(!valid()||!sold||sel.catId==='guns')return;
-    if(sold.n>p.soldCount){p.soldCount=sold.n;if(sold.n>=4)applyPhotoSold(sel,p,sold);}
-    render();
-  }).catch(()=>{if(valid())p.errors.push('sold');}).finally(finish);
-}
-
-function applyPhotoSold(sel,p,sold){
-  p.soldCount=sold.n;state.live=sold;sel.live=true;sel.liveMid=sold.mid;sel.lo=sold.lo;sel.hi=sold.hi;sel.n=sold.n;sel.date=new Date().toISOString().slice(0,10);sel.url=sold.url||'';
 }
 
 function listingHTML() {
@@ -783,7 +636,6 @@ function logHTML() {
     return [d.itemName, d.catLabel, d.ticket, d.dealKind].join(" ").toLowerCase().includes(q);
   });
   const paid = rows.reduce((n, d) => n + (Number(d.loan) || 0), 0);
-  let photos=[];try{photos=loadPhotoHistory();}catch{}
   return `<div class="card">
     <div class="row">
       <input id="logQ" class="search" placeholder="Search deals" value="${esc(state.logQ)}">
@@ -805,7 +657,7 @@ function logHTML() {
     <details><summary>Recently deleted</summary>${allRecords().filter(d=>d.deleted).map(d=>
       `<button class="btn ghost" data-restore="${esc(d._id)}">Restore ${esc(d.itemName)} · ${esc(d.day)}</button>`).join("")}</details>
     <div class="logList">${rows.length ? rows.map(logRowHTML).join("") : `<p class="hint">No deals logged yet.</p>`}</div>
-    <details class="math" id="photoHistory" ${state.photoHistoryOpen?'open':''}><summary>Saved Scout searches (${photos.length})</summary><p class="hint">Saved searches are separate from purchases and pawn deals.</p><label class="btn ghost photoUpload">Import Scout field log<input id="importPhotoHistory" type="file" accept="application/json,.json" hidden></label><p role="status">${esc(state.photoImportMsg||'')}</p>${photos.map((r,i)=>`<button type="button" class="btn ghost savedPhoto" data-saved-photo="${i}">${esc(r.product)} · ${esc(new Date(Number(r.time)).toLocaleDateString())}</button>`).join('')}</details>
+    ${savedHTML()}
   </div>`;
 }
 
@@ -1227,56 +1079,6 @@ function wire() {
   };
 }
 
-function wirePhoto(){
-  for(const id of ['photoCamera','photoFile','photoBarcode']) if($(id))$(id).onchange=e=>startPhoto(Array.from(e.target.files||[]),id==='photoBarcode');
-  if($('photoHistory'))$('photoHistory').ontoggle=e=>{state.photoHistoryOpen=e.target.open;};
-  if($('importPhotoHistory'))$('importPhotoHistory').onchange=async e=>{
-    const file=e.target.files?.[0];if(!file)return;
-    try{if(file.size>5000000)throw Error('File too large');const added=importPhotoHistory(JSON.parse(await file.text()));state.photoImportMsg=added+' saved searches imported.';}
-    catch{state.photoImportMsg='Could not import this field log. The existing records were kept.';}
-    render();
-  };
-  document.querySelectorAll('[data-saved-photo]').forEach(b=>b.onclick=()=>{
-    const row=loadPhotoHistory()[Number(b.dataset.savedPhoto)];if(!row)return;
-    state.photoSeq=(state.photoSeq||0)+1;
-    const item={name:row.product,brand:'',model:'',evidence:'Previously saved search'};
-    const offers=(Array.isArray(row.rows)?row.rows:[]).map(o=>({shop:'Saved reference',title:row.product,price:Number(o.price)||0,condition:o.condition||'',kind:o.kind||'Asking',url:o.url||''}));
-    state.photo={active:true,item,image:'',status:'Saved search. Research again for current prices.',asking:String(row.cost??''),expenses:String(row.fees??'0'),manual:0,soldCount:0,details:true,report:{offers}};
-    state.sel=photoSelection(item);state.live=null;state.market=null;state.mode='buy';setTab('price');
-  });
-  const p=state.photo;if(!p?.active)return;
-  if($('photoBack'))$('photoBack').onclick=()=>{state.photoSeq++;state.photo=null;state.sel=null;state.live=null;state.q='';render();};
-  document.querySelectorAll('[data-photo-choice]').forEach(b=>b.onclick=()=>selectPhotoItem(p.choices[Number(b.dataset.photoChoice)],state.photoSeq));
-  if($('photoDetails'))$('photoDetails').ontoggle=e=>{p.details=e.target.open;};
-  if($('photoAsk'))$('photoAsk').oninput=e=>{p.asking=e.target.value;p.tagDetected=false;refreshPhotoNumbers();};
-  if($('photoEvaluate'))$('photoEvaluate').onclick=()=>{
-    refreshPhotoNumbers();
-    if(p.asking==='' && photoValues()){$('photoVerdict').textContent='Enter the asking price first.';$('photoAsk').focus();}
-    else if(!photoValues()){$('photoDetails').open=true;$(state.sel.catId?'photoSell':'photoCategory').focus();}
-  };
-  if($('photoSell'))$('photoSell').oninput=e=>{p.manual=Math.max(0,Number(e.target.value)||0);state.sel.customResale=p.manual;refreshPhotoNumbers();};
-  if($('photoFees'))$('photoFees').oninput=e=>{p.expenses=e.target.value;refreshPhotoNumbers();};
-  for(const [id,key] of [['photoName','name'],['photoBrand','brand'],['photoModel','model']]) if($(id))$(id).oninput=e=>{p.draft=p.draft||{...p.item};p.draft[key]=e.target.value;};
-  if($('photoCategory'))$('photoCategory').onchange=e=>{state.sel.catId=e.target.value;state.sel.catLabel=e.target.value?catById(e.target.value).label:'';render();};
-  if($('photoCond'))$('photoCond').onchange=e=>{const changed=(state.sel.cond==='new')!==(e.target.value==='new');state.sel.cond=e.target.value;if(changed)startPhotoResearch(++state.photoSeq);else render();};
-  if($('photoComplete'))$('photoComplete').onchange=e=>{state.sel.complete=e.target.value;render();};
-  if($('photoResearchAgain'))$('photoResearchAgain').onclick=()=>{
-    const draft=p.draft||p.item;
-    if(!draft.name.trim())return;
-    p.item={...p.item,name:draft.name.trim().slice(0,180),brand:draft.brand.trim().slice(0,80),model:draft.model.trim().slice(0,100)};
-    p.draft=null;state.sel.name=p.item.name;state.sel.model=p.item.model;
-    state.photoSeq++;startPhotoResearch(state.photoSeq);
-  };
-  if($('photoLog'))$('photoLog').onclick=()=>{
-    const sel=state.sel,v=photoValues(),paid=Number(p.asking);
-    if(!v||p.asking===''||!Number.isFinite(paid)||paid<0)return;
-    if(!persist(()=>addDeal({catId:sel.catId,catLabel:sel.catLabel,itemId:'',itemName:sel.name,model:sel.model,cond:sel.cond,complete:sel.complete,
-      resale:v.sale,suggested:v.cap,loan:paid,dealKind:'buy',expenses:Number(p.expenses)||0,
-      source:p.manual?'Your selling estimate':p.soldCount+' matching sold listings',charge:0,pawnPct:0,ticket:'',status:'open'})))return;
-    state.photoSeq++;state.photo=null;state.sel=null;state.live=null;state.q='';setTab('log');
-  };
-}
-
 function pick(hit) {
   if (hit.kind === "maker") {
     clearSel();
@@ -1552,3 +1354,5 @@ if (typeof window !== "undefined") {
   },30000);
   document.addEventListener("visibilitychange",()=>{ if (!document.hidden) bootMetals(); });
 }
+
+setupScan({state,render,setTab,persist,esc});

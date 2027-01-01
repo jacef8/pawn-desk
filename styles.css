@@ -401,21 +401,49 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .saleRows li div {align-items:center;flex-wrap:wrap;gap:4px 10px}
 .saleRows small {color:#abd1ff;font-size:13px;font-weight:600}
 .saleRows li div span {margin-left:auto}
-/* Photo pricing on the existing Price screen. */
-.photoStart{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid rgba(160,170,160,.25)}
+/* Photo pricing: pick, working screen, result. */
+.photoStart{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
 .photoUpload{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-.photoDesk{max-width:760px;margin:0 auto;padding:4px 0 32px}
-.photoTop,.photoActions{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
-.photoActions{justify-content:flex-start;margin:12px 0}
-.photoPreview{display:block;width:min(100%,270px);max-height:240px;object-fit:contain;object-position:left center;border-radius:14px;margin:16px 0}
-.photoName{font-size:clamp(23px,5vw,36px);margin:12px 0 6px}
-.photoDecision{background:#263d32;color:#fff;border-radius:20px;padding:22px;margin:18px 0}
-.photoDecision>span,.photoNumbers span{display:block;opacity:.85;font-size:.9rem}
-.photoDecision>strong{display:block;font-size:clamp(38px,9vw,62px);line-height:1.2}
-.photoNumbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.photoNumbers b{display:block;font-size:1.25rem}
-.photoVerdict{font-weight:700;font-size:1.2rem}
+.photoUpload:focus-within{outline:3px solid #875000;outline-offset:3px}
+.photoActions,.photoTop{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.photoActions{margin-top:12px}.photoTop{margin-bottom:14px}.photoTop .btn{width:auto}
+.photoDesk{max-width:560px;margin:0 auto;padding:4px 0 32px}
+.scanCard{background:#1f3428;color:#fff;border-radius:20px;overflow:hidden;padding-bottom:18px}
+.scanPhoto{position:relative;height:min(38vh,300px);background:#111d15;border:4px solid #ecd199;border-radius:20px;overflow:hidden}
+.scanPhoto img{display:block;width:100%;height:100%;object-fit:contain}.scanPhoto img:not([src]){visibility:hidden}
+.scanPhoto b{position:absolute;left:0;right:0;top:0;height:4px;background:#ecd199;animation:scanSweep 2.2s ease-in-out infinite alternate}
+@keyframes scanSweep{to{top:calc(100% - 4px)}}
+.scanCard h2{margin:16px 18px 4px;font-size:24px;color:#fff}.scanCard>p{margin:0 18px;font-size:16px;color:#e4eadf}
+.scanCard ol{list-style:none;margin:14px 10px 0;padding:0}.scanCard li{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 8px;border-radius:12px;color:#d5ded2}
+.scanCard li i{flex:none;width:26px;height:26px;border-radius:50%;border:3px solid #587263;display:grid;place-items:center;font:800 15px/1 system-ui}
+.scanCard li b{display:block;font-size:16px}.scanCard li span{display:block;font-size:15px}
+.scanCard li.done{color:#fff}.scanCard li.done i{background:#ecd199;border-color:#ecd199;color:#1f3428}
+.scanCard li.now{background:#ecd199;color:#172019}.scanCard li.now i,.spin{border:3px solid #2c4033;border-right-color:transparent;border-radius:50%;animation:scanSpin .9s linear infinite}
+@keyframes scanSpin{to{transform:rotate(1turn)}}
+.scanButtons{display:flex;gap:10px;flex-wrap:wrap;margin:18px 18px 0}.scanButtons .btn{flex:1 1 130px;background:#ecd199;color:#172019;border-color:#ecd199}.scanButtons .btn.ghost{background:transparent;color:#fff;border-color:#a9b9ac}
+.listSay{font-size:18px;line-height:1.4;margin:4px 0 12px}
+.photoChoices{display:grid;gap:10px}
+.photoChoices button,.savedPhoto{display:flex;gap:14px;align-items:center;text-align:left;width:100%;background:#fffdf6;color:#111;border:1px solid var(--edge);border-radius:16px;padding:12px;cursor:pointer}
+.photoChoices img,.savedPhoto img{flex:none;width:68px;height:68px;object-fit:cover;border-radius:10px;background:#e8ebdf}
+.photoChoices b,.savedPhoto b{display:block;font-size:17px;line-height:1.3}.photoChoices small,.savedPhoto small{display:block;font-size:15px;line-height:1.4;color:#465246}
+.savedRow{display:flex;gap:8px;align-items:center;margin:8px 0}.savedRow .savedPhoto{flex:1;min-width:0}.savedRow .btn{width:auto}
+.photoItem{display:flex;gap:12px;align-items:center}.photoItem figure{margin:0;flex:none}.photoItem figure img{display:block;width:72px;height:80px;object-fit:cover;border-radius:12px;background:#e8ebdf}
+.photoItem figcaption{font-size:13px;color:#465246;text-align:center;margin-top:2px}.photoItem figcaption a{color:inherit}.photoItem>div{min-width:0}
+.photoName{font-size:21px;line-height:1.2;margin:0;overflow-wrap:anywhere}#photoNote{font-size:15px;line-height:1.4;color:#465246;margin:5px 0 0}
+.photoStatus{display:flex;gap:8px;align-items:center;min-height:30px;font-size:15px;color:#465246}.spin{display:inline-block;width:16px;height:16px;border-width:2px}
+.dealBoard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.found,.askBox{display:block;background:#fffdf6;border:1px solid var(--edge);border-radius:16px;padding:12px}
+.found h3{margin:0 0 6px;font:700 16px/1.2 system-ui}.found dl{margin:0}.found dl>div{padding:7px 0;border-top:1px solid #dfe4d8}.found dt{font-size:14px;color:#465246}.found dd{margin:1px 0 0}
+.found strong{display:block;font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums}.found strong.none{font-size:15px;font-weight:500;color:#465246}.found small{font-size:14px;color:#465246}
+.waiting{display:block;font-size:15px;color:#465246;background:linear-gradient(90deg,#e7ebdf 25%,#f6f3e9 50%,#e7ebdf 75%);background-size:200% 100%;border-radius:6px;padding:3px 6px;animation:scanWait 1.3s linear infinite}@keyframes scanWait{to{background-position:-200% 0}}
+.yours{display:grid;grid-template-rows:auto 1fr;gap:10px}.askBox{font-size:15px;font-weight:600}.askBox input{box-sizing:border-box;width:100%;margin-top:6px;font-size:22px;font-weight:700;padding:8px 10px;border:1px solid #8b9687;border-radius:12px;font-variant-numeric:tabular-nums}.askBox small{display:block;font-weight:500;font-size:14px;margin-top:4px}
+.photoDecision{background:#263d32;color:#fff;border-radius:16px;padding:14px 12px}.photoDecision span{display:block;font-size:16px;font-weight:600}.photoDecision strong{display:block;font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}.photoDecision small{display:block;font-size:14px;line-height:1.35;margin-top:6px}
+.photoVerdict{margin:12px 0 0;border-radius:16px;padding:12px 14px;background:#ecd199;color:#172019}.photoVerdict:empty{display:none}.photoVerdict strong{display:block;font:800 26px/1.15 system-ui}.photoVerdict span{display:block;font-size:16px;line-height:1.4;margin-top:4px}
+.photoVerdict.buy{background:#23613b;color:#fff}.photoVerdict.pass{background:#8f2030;color:#fff}
+.photoNumbers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 0 4px}.photoNumbers>div{display:flex;flex-direction:column;justify-content:space-between}.photoNumbers span{font-size:14px;line-height:1.3;color:#465246}.photoNumbers b{font-size:20px;font-variant-numeric:tabular-nums}
+.photoSave{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.photoSave .btn{width:auto;margin:0}.photoSave .primary{grid-column:1/-1}
+.photoFacts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}.photoFacts .wide{grid-column:1/-1}.photoFacts .lbl{margin:0}.photoFacts :is(input,select){box-sizing:border-box;width:100%;margin-top:5px}
 .photoEdit{display:grid;gap:10px;margin:14px 0}
-.photoSources{padding-left:20px}.photoSources li{margin:12px 0}.photoSources small{display:block}
-.photoChoices{display:flex;gap:8px;flex-wrap:wrap}
-#photoLog[hidden]{display:none}
+.photoSources{list-style:none;padding:0;margin:0}.photoSources a{display:grid;grid-template-columns:82px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid #d2d9c9;color:#18251d;text-decoration:none;font-size:15px;line-height:1.35}.photoSources strong{font-size:16px;font-variant-numeric:tabular-nums}.photoSources small{display:block;font-size:14px;color:#465246}
+@media(min-width:960px){.photoResult{max-width:1120px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px}.photoResult .photoTop{grid-column:1/-1}.photoDecision strong{font-size:52px}}
+@media(prefers-reduced-motion:reduce){.scanPhoto b,.scanCard li.now i,.spin,.waiting{animation:none}}

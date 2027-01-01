@@ -163,6 +163,10 @@ export function importPhotoHistory(pack){
   return added.length;
 }
 
+export function removePhotoHistory(index){
+  write(KEYS.photoHistory,loadPhotoHistory().filter((_,i)=>i!==index));
+}
+
 export function previewBackup(pack) {
   if (![2,3].includes(pack?.v) || !Array.isArray(pack.deals) || !pack.state ||
       typeof pack.state!=="object" || Array.isArray(pack.state) || !Array.isArray(pack.comps)) throw Error("Invalid backup");

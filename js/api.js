@@ -17,38 +17,47 @@ async function readJson(r) {
   try { return await r.json(); } catch (e) { return null; }
 }
 
-async function photoRequest(path, body) {
+async function photoRequest(path, body, wait=25000) {
   const u=base();
   if(!u) throw new Error('Connect the shop service in Setup.');
-  const r=await fetch(u+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-pawn-token':token()},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(25000)});
+  let r;
+  try{r=await fetch(u+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-pawn-token':token()},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(wait)});}
+  catch{throw new Error(navigator.onLine===false?'You’re offline. Try again when you have signal.':'Could not reach the shop service. Check your signal and try again.');}
   const data=await readJson(r);
-  if(!r.ok) throw new Error(r.status===403?'Connect the shop service in Setup.':data?.detail||'Photo research is unavailable. Try again.');
+  if(!r.ok) throw new Error(r.status===403 && data?.code==='bad_token'?'Connect the shop service in Setup.':data?.detail||'Photo research is unavailable. Try again.');
   return {status:r.status,data};
 }
 
-async function photoPoll(path,first,valid) {
-  let value=first;
+async function photoPoll(path,first,valid,onStage) {
+  let value=first,misses=0;
   const deadline=Date.now()+240000;
   while(value.status===202) {
     if(!valid()) return null;
     if(Date.now()>deadline) throw new Error('Research is taking too long. Try again.');
-    await new Promise(resolve=>setTimeout(resolve,value.data.job?550:1500));
-    value=await photoRequest(path(value.data));
+    onStage?.(value.data);
+    await new Promise(resolve=>setTimeout(resolve,value.data.job?900:1500));
+    try{value=await photoRequest(path(value.data));misses=0;}
+    catch(error){if(++misses>3 || !/signal/.test(error.message))throw error;}
   }
   return value.data;
 }
 
-export async function identifyPhoto(frames,valid) {
-  const first=await photoRequest('/photo/identify',{frames});
-  return photoPoll(data=>'/photo/job/'+encodeURIComponent(data.job),first,valid);
+const job=data=>'/photo/job/'+encodeURIComponent(data.job);
+
+export async function identifyPhoto(frames,single,valid,onStage) {
+  return photoPoll(job,await photoRequest('/photo/identify',{frames,single},90000),valid,onStage);
 }
 
-export async function lookupBarcode(image){
-  const scan=await photoRequest('/photo/barcode',{image});
-  const code=(scan.data?.codes||[]).find(x=>/^(?:\d{8}|\d{12,14})$/.test(String(x)));
-  if(!code)return {code:'',offers:[]};
-  const found=await photoRequest('/photo/barcode-lookup',{code});
-  return {code,offers:found.data?.offers||[]};
+export async function matchPhoto(image,identity,valid) {
+  return (await photoPoll(job,await photoRequest('/photo/match',{image,identity},45000),valid))?.match||null;
+}
+
+export async function askingPrices(q,identity,valid) {
+  return (await photoPoll(job,await photoRequest('/photo/asking',{q,identity}),valid))?.offers||[];
+}
+
+export async function barcodeListings(code) {
+  return (await photoRequest('/photo/barcode-lookup',{code},45000)).data?.offers||[];
 }
 
 export async function researchPhoto(q,identity,image,valid) {

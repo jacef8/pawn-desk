@@ -1,11 +1,12 @@
 /* Boot. One app for the desk and the phone. */
 
 import { loadPrices } from "./api.js";
+import { importPhotoHistory } from "./storage.js";
 import { search } from "./search.js";
 import { buildIndex } from "./search.js";
-import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.0630";
+import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.0745";
 
-export const APP_BUILD = "0101.0630";
+export const APP_BUILD = "0101.0745";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");
@@ -61,6 +62,25 @@ async function boot() {
   bootMetals();
   bootLimits();
   watchUpdates();
+  if(incoming.get("from")==="scout")receiveScoutItems();
+}
+
+/* Scout opens this page and hands over its saved items once. */
+const SCOUT="https://lamars-scout-production.up.railway.app";
+function receiveScoutItems(){
+  history.replaceState(null,"",location.pathname+location.hash);
+  window.addEventListener("message",e=>{
+    if(e.origin!==SCOUT || e.source!==window.opener || !e.data?.scoutItems)return;
+    try{
+      const n=importPhotoHistory({version:1,items:e.data.scoutItems});
+      state.photoImportMsg=n+(n===1?" item":" items")+" brought in from Scout.";
+      e.source.postMessage({pawnDesk:"saved",count:n},SCOUT);
+    }catch{state.photoImportMsg="Could not bring in the Scout items. Nothing was changed.";}
+    state.photoHistoryOpen=true;
+    setTab("log");
+    document.getElementById("photoHistory")?.scrollIntoView();
+  });
+  window.opener?.postMessage({pawnDesk:"ready"},SCOUT);
 }
 
 /* A PWA left open on the counter never navigates, so the browser never
