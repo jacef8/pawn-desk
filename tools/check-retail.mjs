@@ -5,11 +5,11 @@ const stores=[339.99,299,294.99,319].map(price=>({price,kind:'Asking',condition:
 const check=(changes={},rows=stores)=>retailCheck({...p,...changes},rows,{});
 assert.equal(check().answer.word,'PASS');
 assert.match(check().answer.line,/14\.01 above/);
-assert.equal(check().cap,145);
+assert.equal(check().cap,105);
 assert.equal(check({asking:'294.99'}).answer.word,'PASS');
 assert.equal(check({asking:'100'}).answer.word,'CHECK FIRST');
 assert.equal(check({asking:''}).answer.word,'CHECK FIRST');
-assert.equal(check({units:2}).cap,290);
+assert.equal(check({units:2}).cap,210);
 assert.equal(check({},[{...stores[0],availability:'OutOfStock'}]),null);
 assert.equal(check({},[{...stores[0],match_level:'similar'}]).answer.word,'CHECK MATCH');
 console.log('Retail checks passed');

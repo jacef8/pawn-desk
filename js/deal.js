@@ -75,6 +75,11 @@ export function evidence(basis,now=Date.now()){
   return {ok:false,why:'These are asking prices, not sales. Check what one sold for first.'}
 }
 
+/* The rate in Setup is not always the rate used: things that sell slower take a few points off. Say so. */
+const ruleSay=q=>q.buyCapBy==='rate'&&q.buyPct!==q.buyBase&&q.buyPct===q.buyBase+q.liqAdj
+  ?q.buyBase+'% from Setup, less '+-q.liqAdj+' because it '+(q.liq==='slow'?'sells slowly':'does not sell fast'):capWhy(q)
+
+/* One rule for both tabs: the buy % for the type of item, the least you clear, and the times-your-money cap, all from Setup. */
 export function offer({catId,itemId='',liq='normal',resale,kind='sold',grade='good',complete='complete',fees=0,units=1},rates={}){
   resale=+resale;fees=+fees||0;units=+units
   if(!catId||!Number.isFinite(resale)||resale<=0||fees<0||!Number.isInteger(units)||units<1)return null
@@ -89,19 +94,9 @@ export function offer({catId,itemId='',liq='normal',resale,kind='sold',grade='go
   const base={each,revenue:each*units,net:net*units,label:catById(catId).label,blind:ebayBlindReason(catId,itemId,'')}
   if(net<=0)return {...base,buy:0,loan:0,buyPct:0,why:'selling costs use up the whole price'}
   const q=quote({catId,itemId,liq,cond:'good',complete:'complete',customResale:net},rates)
-  /* Scout buys outright to double the money. A lower rate set by hand for this kind of thing still wins. */
-  if(rates.scoutPays!=='rates'){
-    const set=Number(rates.itemBuys?.[itemId]||rates.scoutBuys?.[catId])||0,half=100/q.buyMult,pct=Math.min(set||half,half)
-    const most=Math.min(net*pct/100,net-q.buyFloor)
-    if(most<1)return {...base,buy:0,loan:0,buyPct:pct,why:'it would not clear your '+money(q.buyFloor)+' minimum'}
-    const times=q.buyMult===2?'double your money':'get back '+q.buyMult+' times your money'
-    /* Rounded down, so the last few dollars never break the rule. */
-    return {...base,buy:(most<5?Math.floor(most):Math.floor(most/5+1e-9)*5)*units,loan:q.loan*units,buyPct:pct,doubles:true,
-      why:net-q.buyFloor<net*pct/100?'leaves you at least '+money(q.buyFloor):pct<half?Math.round(pct)+'% of what it sells for, the rate you set':'pay low enough to '+times}
-  }
   const cap=Math.min(net*q.buyPct/100,net-q.buyFloor,net/q.buyMult)
   if(cap<1)return {...base,buy:0,loan:0,buyPct:q.buyPct,why:'it would not clear your '+money(q.buyFloor)+' minimum'}
-  return {...base,buy:q.buy*units,loan:q.loan*units,buyPct:q.buyPct,why:capWhy(q)}
+  return {...base,buy:q.buy*units,loan:q.loan*units,buyPct:q.buyPct,why:ruleSay(q)}
 }
 
 export function decide(cost,deal,proof){

@@ -340,7 +340,7 @@ function numbersHTML(p, w) {
   const profit = d.net - paid;
   return `<div class="photoNumbers"><div><span>Sells for</span><b id="photoSale">${money(d.revenue)}</b></div>
     <div><span>${p.asking !== '' ? 'Profit at their price' : 'Profit if you pay that'}</span><b id="photoProfit">${profit < 0 ? '-' + money(-profit) : money(profit)}</b></div></div>
-    <p class="hint">${d.doubles ? 'Your rule' : 'Your rule for ' + esc(d.label)}: ${esc(d.why)}.${d.blind ? ' ' + esc(d.blind) : ''}${w.learned?.state === 'on' ? ` Selling price ${w.learned.factor < 1 ? 'lowered' : 'raised'} ${Math.abs(Math.round((w.learned.factor - 1) * 100))}% because of what your last ${w.learned.n} sales in this type really brought.` : ''}</p>`;
+    <p class="hint">Your rule for ${esc(d.label)}: ${esc(d.why)}.${d.blind ? ' ' + esc(d.blind) : ''}${w.learned?.state === 'on' ? ` Selling price ${w.learned.factor < 1 ? 'lowered' : 'raised'} ${Math.abs(Math.round((w.learned.factor - 1) * 100))}% because of what your last ${w.learned.n} sales in this type really brought.` : ''}</p>`;
 }
 
 function listingsHTML(w) {
@@ -630,7 +630,7 @@ export function wirePhoto() {
   });
   document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
     const r = rate(); if (!r) return;
-    const next = b.dataset.rate === 'item' ? { ...state.rates, itemBuys:{ ...state.rates.itemBuys, [p.type.itemId]:r.pct } } : state.rates.scoutPays !== 'rates' ? { ...state.rates, scoutBuys:{ ...state.rates.scoutBuys, [p.type.catId]:r.pct } } : { ...state.rates, buys:{ ...state.rates.buys, [p.type.catId]:r.pct - (LIQ_ADJ[p.type.liq] ?? -5) } };
+    const next = b.dataset.rate === 'item' ? { ...state.rates, itemBuys:{ ...state.rates.itemBuys, [p.type.itemId]:r.pct } } : { ...state.rates, buys:{ ...state.rates.buys, [p.type.catId]:r.pct - (LIQ_ADJ[p.type.liq] ?? -5) } };
     if (!persist(() => saveRates(next))) return;
     state.rates = loadRates();
     $('rateSay').textContent = 'Done. It pays up to ' + r.pct + '% on these now. Change it any time in Setup.';
