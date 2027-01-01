@@ -4,7 +4,7 @@
 import { CATALOG, LIQ_ADJ, catById, itemById, ebayBlindReason, isFirearm } from './catalog.js';
 import { money } from './pricing.js';
 import { offer, decide, evidence, classify, bookRow, usableSales, NEEDED } from './deal.js';
-import { median, tidy, isEbay, adoptSaved, productLines, pickLine, titleParts } from './scanlib.js';
+import { median, tidy, isEbay, adoptSaved, productLines, pickLine, titleParts, sensible } from './scanlib.js';
 import { framesFromFile, shrink, soldPrices } from './photo.js';
 import { identifyPhoto, matchPhoto, askingPrices, barcodeListings, researchPhoto, fetchGunComps } from './api.js';
 import { trueGunValueKind, gunLookupQuery } from './search.js';
@@ -18,7 +18,7 @@ export function setupScan(tools) { ({ state, render, setTab, persist, esc } = to
 const STEPS = [['photo','Photo loaded'],['label','Reading the label and barcode'],['item','Working out what it is']];
 const GRADES = [['new','New, sealed'],['like','Like new'],['good','Good'],['fair','Fair'],['rough','Rough / parts']];
 const DONE = [['complete','Everything'],['missing','Missing parts'],['untested','Not tested']];
-const short = n => n % 1 ? '$' + n.toFixed(2) : '$' + n.toLocaleString('en-US');
+const short = n => n % 1 ? '$' + n.toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 }) : '$' + n.toLocaleString('en-US');
 const spread = rows => { const p = rows.map(r => +r.price), lo = Math.min(...p), hi = Math.max(...p); return lo === hi ? short(lo) : short(lo) + ' to ' + short(hi); };
 const count = (n, one, many = one + 's') => n + ' ' + (n === 1 ? one : many);
 const https = url => { try { const u = new URL(url); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } };
@@ -269,10 +269,13 @@ function work(p) {
   if ((p.hold || p.busy.which) && !p.typed) return { own:[], learned:null, want, no, isGun, sold:[], stores:[], asks:[], book:null, basis:null, deal:null, proof:{}, answer:{ word:'', tone:'', line:'' }, all:[], unsettled:true };
   const ok = r => r.condition === want && !(no && isEbay(r));
   const own = ownSales(p.item);
-  const sold = once([...own, ...(p.sold[want] || []), ...p.offers.filter(o => o.kind === 'Sold' && exact(o) && ['same_product','exact_model'].includes(o.match_level))]).filter(ok);
+  const soldAll = once([...own, ...(p.sold[want] || []), ...p.offers.filter(o => o.kind === 'Sold' && exact(o) && ['same_product','exact_model'].includes(o.match_level))]).filter(ok);
+  const sold = sensible(soldAll);
   const recent = usableSales(sold), enough = recent.length >= NEEDED;
-  const stores = p.offers.filter(o => o.kind === 'Asking' && exact(o) && !isEbay(o));
-  const asks = no ? [] : once([...p.asks, ...p.offers.filter(o => o.kind === 'Asking' && exact(o) && isEbay(o))]);
+  const storesAll = p.offers.filter(o => o.kind === 'Asking' && exact(o) && !isEbay(o));
+  const asksAll = no ? [] : once([...p.asks, ...p.offers.filter(o => o.kind === 'Asking' && exact(o) && isEbay(o))]);
+  const every = [...asksAll, ...storesAll], stores = sensible(storesAll, every), asks = sensible(asksAll, every);
+  const odd = soldAll.length + every.length - sold.length - stores.length - asks.length;
   const book = isGun ? null : bookRow(state.prices, p.item.brand, p.item.model);
   const asking = [...asks, ...stores.filter(o => ['same_product','exact_model'].includes(o.match_level))].filter(ok);
   let basis = null;
@@ -288,7 +291,7 @@ function work(p) {
   const deal = basis?.price > 0 ? offer({ ...p.type, resale:basis.price, kind:basis.kind, grade:p.grade, complete:p.complete, fees:p.fees, units:p.units }, state.rates) : null;
   const proof = basis?.kind === 'gun' ? basis.count >= NEEDED ? { ok:true, why:'Based on ' + basis.count + ' gun sales.' } : { ok:false, why:'Only ' + count(basis.count, 'sale') + ' found for this gun. Check it yourself first.' } : evidence(basis);
   const answer = decide(p.asking, deal, proof);
-  return { own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...asks, ...stores].sort((a, b) => (b.kind === 'Sold') - (a.kind === 'Sold') || (b.condition === want) - (a.condition === want)) };
+  return { odd, own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...asks, ...stores].sort((a, b) => (b.kind === 'Sold') - (a.kind === 'Sold') || (b.condition === want) - (a.condition === want)) };
 }
 
 const busy = p => Object.values(p.busy).some(Boolean);
@@ -307,6 +310,8 @@ function foundHTML(p, w) {
     const list = w.asks.filter(o => o.condition === c);
     if (list.length || c === w.want) add('eBay asking, ' + c.toLowerCase(), list, count(list.length, 'listing'), p.busy.asks || p.busy.stores);
   }
+  const used = w.stores.filter(o => o.condition === 'Used');
+  if (used.length || w.want === 'Used') add('Used, other sites', used, count(new Set(used.map(o => o.shop)).size, 'site'), p.busy.stores);
   const fresh = w.stores.filter(o => o.condition === 'New');
   add('New in stores', fresh, count(new Set(fresh.map(o => o.shop)).size, 'store'), p.busy.stores);
   return rows.map(([label, value, note, waiting]) => `<div><dt>${esc(label)}</dt><dd>${waiting ? '<span class="waiting">Looking…</span>'
@@ -332,7 +337,7 @@ function numbersHTML(p, w) {
 
 function listingsHTML(w) {
   if (!w.all.length) return '';
-  return `<h3>Where these prices came from</h3><p class="hint">Asking prices are not sales. Most things sell for less.</p>
+  return `<h3>Where these prices came from</h3><p class="hint">Asking prices are not sales. Most things sell for less.${w.odd ? ' Left out ' + count(w.odd, 'price') + ' far off from the rest.' : ''}</p>
     <ul class="photoSources">${w.all.slice(0, 16).map(o => `<li><a ${o.own ? '' : `href="${esc(https(o.url))}" target="_blank" rel="noopener noreferrer"`}><strong>${esc(short(+o.price))}</strong><span>${esc(o.title || o.shop || 'Listing')}<small>${esc([o.own ? 'Your sale' : o.shop || (isEbay(o) ? 'eBay' : ''), o.condition, o.kind === 'Sold' ? 'Sold' : 'Asking', o.date || o.sold_date].filter(Boolean).join(' · '))}</small></span></a></li>`).join('')}</ul>`;
 }
 

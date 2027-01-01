@@ -110,3 +110,11 @@ export function titleParts(item) {
   if (!brand || !keep.length) return { head:words.join(' ') || name, sub:join([size, ...tail]) };
   return { head:(brand + ' ' + keep.join(' ')).trim(), sub:join([cut.join(' ').toLowerCase(), size, ...tail]) };
 }
+
+/* Leave out prices nowhere near the rest: another currency, a strap, a case of twelve.
+   Judged against the middle price, and only when there are enough to have a middle. */
+export function sensible(rows, all = rows) {
+  if (all.length < 4) return rows;
+  const mid = median(all);
+  return rows.filter(r => r.own || (+r.price <= mid * 2.5 && +r.price >= mid * .35));
+}

@@ -25,3 +25,11 @@ for(const [item,head,sub] of [
   [{name:'Turtlebox Ranger'},'Turtlebox Ranger',''],
 ])assert.deepEqual(titleParts(item),{head,sub},item.name);
 console.log('PASS titles');
+
+import {sensible} from '../js/scanlib.js';
+const cost=list=>list.map(price=>({price}));
+assert.deepEqual(sensible(cost([288.99,310,330,330,349,5675.76])).map(r=>r.price),[288.99,310,330,330,349]);
+assert.deepEqual(sensible(cost([19.99,310,330,330,349])).map(r=>r.price),[310,330,330,349],'a strap is not the speaker');
+assert.equal(sensible(cost([100,900])).length,2,'two prices have no middle');
+assert.equal(sensible([{price:20,own:true},...cost([300,310,320,330])]).length,5,'his own sale always counts');
+console.log('PASS odd prices');

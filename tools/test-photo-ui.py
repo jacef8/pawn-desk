@@ -223,6 +223,14 @@ def test_title_is_short(b):
     p.route('https://x.com/**',lambda r:r.fulfill(body=jpg('tan'),content_type='image/jpeg'));pick(p,file());settled(p)
     assert text(p,'#photoTitle')=='Turtlebox Cub' and text(p,'#photoKind')=='Portable waterproof speaker · Tan' and p.input_value('#photoName')=='Turtlebox Cub portable waterproof speaker Tan'
     assert p.locator('#photoTitle').bounding_box()['height']<40;fits(p);shot(p,'14-title');return p
+def test_a_price_far_off_is_left_out(b):
+    p=page_for(b);p.comps=[];p.asks=[];p.offers=[dict(title='Turtlebox Ranger',shop='S%d'%i,kind='Asking',condition='New',price=v,url='https://example.com/%d'%i,variant_match='exact',match_level='same_product') for i,v in enumerate((288.99,330,330,1349,5675.76,349,310))]
+    pick(p,file());settled(p);f=text(p,'#photoFound');assert '$288.99 to $349' in f and '5 stores' in f and '5,675' not in f,f
+    assert 'Left out 2 prices' in text(p,'#photoListings') and '5,675' not in text(p,'#photoListings');return p
+def test_used_on_other_sites_shows(b):
+    p=page_for(b);p.comps=[];p.offers+=[dict(title='Turtlebox Ranger',shop=n,kind='Asking',condition='Used',price=v,url='https://%s/item/1'%n,variant_match='exact',match_level='same_product') for n,v in (('mercari.com',150),('offerup.com',135))]
+    pick(p,file());settled(p);f=text(p,'#photoFound');assert 'Used, other sites' in f and '$135 to $150' in f and '2 sites' in f,f
+    assert p.input_value('#photoSell')=='145';shot(p,'15-used',True);return p
 def test_add_a_device(b):
     p=page_for(b);p.route('**/pair/new',lambda r:(p.sent.append((r.request.headers.get('x-pawn-token'),r.request.post_data_json)),r.fulfill(json={'ok':True,'code':'042917','seconds':300})))
     p.evaluate("import('./js/storage.js').then(m=>m.saveRates({...m.loadRates(),buys:{elec:33}}))");p.reload()
