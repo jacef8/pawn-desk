@@ -17,6 +17,45 @@ async function readJson(r) {
   try { return await r.json(); } catch (e) { return null; }
 }
 
+async function photoRequest(path, body) {
+  const u=base();
+  if(!u) throw new Error('Connect the shop service in Setup.');
+  const r=await fetch(u+path,{method:body?'POST':'GET',headers:{'content-type':'application/json','x-pawn-token':token()},body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(25000)});
+  const data=await readJson(r);
+  if(!r.ok) throw new Error(r.status===403?'Connect the shop service in Setup.':data?.detail||'Photo research is unavailable. Try again.');
+  return {status:r.status,data};
+}
+
+async function photoPoll(path,first,valid) {
+  let value=first;
+  const deadline=Date.now()+240000;
+  while(value.status===202) {
+    if(!valid()) return null;
+    if(Date.now()>deadline) throw new Error('Research is taking too long. Try again.');
+    await new Promise(resolve=>setTimeout(resolve,value.data.job?550:1500));
+    value=await photoRequest(path(value.data));
+  }
+  return value.data;
+}
+
+export async function identifyPhoto(frames,valid) {
+  const first=await photoRequest('/photo/identify',{frames});
+  return photoPoll(data=>'/photo/job/'+encodeURIComponent(data.job),first,valid);
+}
+
+export async function lookupBarcode(image){
+  const scan=await photoRequest('/photo/barcode',{image});
+  const code=(scan.data?.codes||[]).find(x=>/^(?:\d{8}|\d{12,14})$/.test(String(x)));
+  if(!code)return {code:'',offers:[]};
+  const found=await photoRequest('/photo/barcode-lookup',{code});
+  return {code,offers:found.data?.offers||[]};
+}
+
+export async function researchPhoto(q,identity,image,valid) {
+  const first=await photoRequest('/photo/research',{q,identity,image});
+  return photoPoll(data=>'/photo/research/'+encodeURIComponent(data.lookup),first,valid);
+}
+
 export async function ping() {
   const u = base();
   if (!u) return { ok: false, code: "no_server", say: "No server address saved yet." };
@@ -82,6 +121,7 @@ export async function fetchSold(q, kind, via = "soldcomps") {
   const rows = (j.comps || []).filter(Boolean).map(c => ({
     price: Number(c.price ?? c), title: String(c.what || c.title || "Title unavailable"),
     date: c.when || "", condition: c.cond || "", auction:!!c.auction,
+    offer:!!c.offer, currency:c.currency||'', url:/^https:\/\/(?:www\.)?ebay\.com\/itm\//i.test(c.url||'')?c.url:'',
     img: /^https:\/\/(?:[a-z0-9-]+\.)*ebayimg\.com\//i.test(c.img || "") ? c.img : ""
   })).filter(c => Number.isFinite(c.price) && c.price > 0).sort((a,b) => a.price-b.price);
   const excluded = [...(j.rejected || [])];
@@ -102,7 +142,7 @@ export async function fetchSold(q, kind, via = "soldcomps") {
     if (reason) excluded.push({...c,reason});
     return !reason;
   });
-  return summarize(listings, {basis:j.basis || (via === "browse" ? "asking" : "sold"),
+  return summarize(listings, {basis:j.basis || "unknown",
     source:j.source || "",warning:j.warning || "", excluded,query:q,url:j.url || ""});
 }
 

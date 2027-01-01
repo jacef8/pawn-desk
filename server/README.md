@@ -1,5 +1,9 @@
 # The Pawn Desk price and photo service
 
+The `/photo/*` routes are protected by the existing `PAWN_TOKEN` and relay the Price screen's image identification, barcode and research calls to the existing Scout engine. Photo identification runs as a pollable short-lived job to survive mobile connection timeouts. No provider keys are sent to the browser. The Scout engine and its persistent AI budget remain in place; do not remove that service or ledger while this integration depends on them.
+
+SoldComps documentation states that a Best Offer result's default `soldPrice` can be the original listing price. The sold adapter rejects offers without a confirmed accepted amount, non-USD prices and price ranges. It does not enable Best Offer hydration, which can consume additional requests.
+
 The website can't identify a photo or look up a price by itself. A web page is
 not allowed to read another website, and it can't hold a secret key — anything
 in the page is public. This small service does both jobs for it.

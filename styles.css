@@ -401,3 +401,21 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .saleRows li div {align-items:center;flex-wrap:wrap;gap:4px 10px}
 .saleRows small {color:#abd1ff;font-size:13px;font-weight:600}
 .saleRows li div span {margin-left:auto}
+/* Photo pricing on the existing Price screen. */
+.photoStart{padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid rgba(160,170,160,.25)}
+.photoUpload{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.photoDesk{max-width:760px;margin:0 auto;padding:4px 0 32px}
+.photoTop,.photoActions{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.photoActions{justify-content:flex-start;margin:12px 0}
+.photoPreview{display:block;width:min(100%,270px);max-height:240px;object-fit:contain;object-position:left center;border-radius:14px;margin:16px 0}
+.photoName{font-size:clamp(23px,5vw,36px);margin:12px 0 6px}
+.photoDecision{background:#263d32;color:#fff;border-radius:20px;padding:22px;margin:18px 0}
+.photoDecision>span,.photoNumbers span{display:block;opacity:.85;font-size:.9rem}
+.photoDecision>strong{display:block;font-size:clamp(38px,9vw,62px);line-height:1.2}
+.photoNumbers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.photoNumbers b{display:block;font-size:1.25rem}
+.photoVerdict{font-weight:700;font-size:1.2rem}
+.photoEdit{display:grid;gap:10px;margin:14px 0}
+.photoSources{padding-left:20px}.photoSources li{margin:12px 0}.photoSources small{display:block}
+.photoChoices{display:flex;gap:8px;flex-wrap:wrap}
+#photoLog[hidden]{display:none}

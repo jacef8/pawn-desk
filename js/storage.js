@@ -9,7 +9,8 @@ export const KEYS = {
   deals: "pawnDeskDeals",
   server: "pawndesk_server",
   token: "pawndesk_token",
-  comps: "pawndesk_comps"
+  comps: "pawndesk_comps",
+  photoHistory: "pawndesk_photo_history"
 };
 
 export function shopDay(date=new Date()) {
@@ -144,7 +145,22 @@ export function deleteDeal(id) { updateDeal(id,{deleted:true}); }
 export function exportBackup(previous=false) {
   const deals = previous ? read("pawnDeskPrevious",null) : allRecords();
   if (!deals) throw Error("No previous log");
-  return {v:3,exported:shopDay(),deals,state:read(KEYS.state,{}),comps:read(KEYS.comps,[])};
+  return {v:3,exported:shopDay(),deals,state:read(KEYS.state,{}),comps:read(KEYS.comps,[]),photoHistory:loadPhotoHistory()};
+}
+
+export function loadPhotoHistory(){
+  const rows=read(KEYS.photoHistory,[]);
+  if(!Array.isArray(rows))throw Error('Photo history could not be read');
+  return rows;
+}
+
+export function importPhotoHistory(pack){
+  if(pack?.version!==1 || !Array.isArray(pack.items) || pack.items.some(row=>!row || typeof row.product!=='string' || !Number.isFinite(Number(row.time))))throw Error('Invalid photo history');
+  const old=loadPhotoHistory(),known=new Set(old.map(row=>row.product+'|'+row.time));
+  const added=[];
+  for(const row of pack.items){const key=row.product+'|'+row.time;if(!known.has(key)){known.add(key);added.push(row);}}
+  write(KEYS.photoHistory,[...added,...old]);
+  return added.length;
 }
 
 export function previewBackup(pack) {
@@ -161,10 +177,12 @@ export function importBackup(pack) {
   try {
     write(KEYS.state,{...before.state,...pack.state});
     write(KEYS.comps,[...new Map([...pack.comps,...before.comps].map(c=>[JSON.stringify(c),c])).values()]);
+    if(Array.isArray(pack.photoHistory))importPhotoHistory({version:1,items:pack.photoHistory});
     saveDeals(rows);
   } catch (error) {
     write(KEYS.comps,before.comps);
     write(KEYS.state,before.state);
+    write(KEYS.photoHistory,before.photoHistory);
     throw error;
   }
 }

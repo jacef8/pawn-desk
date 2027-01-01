@@ -21,6 +21,7 @@
  */
 
 import { createHash } from "node:crypto";
+import { photoRoute } from "./photo.js";
 
 /* WHICH MODEL READS THE PHOTO, AND WHAT IT COSTS.
    Hard-coded to Opus 5, which reads a worn badge well and charges $5/$25 a
@@ -130,6 +131,7 @@ export function extractJSON(text) {
 /* path, method, token and the parsed body in; {status, body} out. No platform
    objects cross this line, which is what makes it testable on its own. */
 export async function handle({ path, method, token, body, env, signal, query }) {
+  if (path.startsWith('/photo/')) return photoRoute({path,method,body,env,token});
   /* eBay will not enable a production keyset until the application either
      receives marketplace account-deletion notices or is granted an exemption
      from doing so. This is that endpoint, and it is the quicker of the two -

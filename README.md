@@ -2,6 +2,12 @@
 
 Pricing tools for the counter at Lamar's. Two views of one app.
 
+## Photo pricing
+
+The Price screen accepts a photo, video, or barcode photo and shows the item, buy limit, selling estimate and profit. The shop's configured buy rules determine the limit. The displayed defaults are good condition and complete accessories, adjustable under Details & sources. A manually entered resale amount is a scenario. Automatic resale needs at least four same-brand, same-model, dated USD completed sales with individual listing links. Listings with an undisclosed accepted offer or an ambiguous price range are excluded. Asking prices are reference only.
+
+Photo recognition and web research use the existing Scout engine through the Pawn Desk service. The existing Scout AI budget remains in effect and the shop's existing SoldComps quota is used for sold lookups. The Scout service remains online as the engine and to allow export of device-local field logs. On the original device export the Scout field log, then import it under Deal Log → Saved Scout searches. Imported searches stay separate from actual deals and are included in Pawn Desk backups.
+
 - **https://jacef8.github.io/pawn-desk/** — the full desk
 - **https://jacef8.github.io/pawn-desk/phone.html** — Price Check, the phone view
 

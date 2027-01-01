@@ -1,9 +1,9 @@
 /* keeps the desk working with no signal; always tries for the newest copy first */
-const C = "pawndesk-202612302335";
+const C = "pawndesk-202701010130";
 const CORE = [
   "./", "./index.html", "./phone.html", "./styles.css", "./scout-theme.css",
-  "./js/market.js", "./js/app.js", "./js/ui.js", "./js/ui.js?v=1230.2335", "./js/api.js", "./js/search.js",
-  "./js/pricing.js", "./js/storage.js", "./js/records.js", "./styles.css?v=1230.2335", "./scout-theme.css?v=4", "./js/app.js?v=1230.2335", "./js/gold.js", "./js/catalog.js",
+  "./js/market.js", "./js/app.js", "./js/ui.js", "./js/ui.js?v=0101.0130", "./js/api.js", "./js/photo.js", "./js/search.js",
+  "./js/pricing.js", "./js/storage.js", "./js/records.js", "./styles.css?v=0101.0130", "./scout-theme.css?v=4", "./js/app.js?v=0101.0130", "./js/gold.js", "./js/catalog.js",
   "./metal-closes.json", "./js/metals.js", "./prices.json", "./prices-fallback.json",
   "./manifest.webmanifest", "./manifest-phone.webmanifest",
   "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png",

@@ -18,7 +18,7 @@ const ok = (c, m) => { if (c) { pass++; console.log("  ok    " + m); } else { fa
 const real = globalThis.fetch;
 const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 const item = (o) => ({ title: "Milwaukee 2744 Framing Nailer", conditionId: 3000,
-  soldPrice: "280", endedAt: day(10), url: "https://ebay.com/itm/1", condition: "Pre-Owned", ...o });
+  soldPrice: "280", soldCurrency:"USD", bestOfferAccepted:false, endedAt: day(10), url: "https://ebay.com/itm/1", condition: "Pre-Owned", ...o });
 
 let lastUrl = "";
 function stub(items, status) {
@@ -59,6 +59,11 @@ ok(r.comps.length === 1 && r.skipped.stale === 1, "a sale with no date is not tr
 
 r = await get([item({ soldPrice: "0" }), item({ soldPrice: null }), item()]);
 ok(r.comps.length === 1 && r.skipped.badPrice === 2, "a sale with no price is thrown out");
+
+r = await get([item({bestOfferAccepted:true}),item({soldCurrency:'CAD'}),item({soldPriceMax:'300'}),item()]);
+ok(r.comps.length === 1, "undisclosed best offers, foreign currency and price ranges cannot establish a sold price");
+r = await get([item({bestOfferAccepted:true,boaHydrated:true,boaAcceptedCurrency:'USD',boaAcceptedPrice:'280'})]);
+ok(r.comps.length === 1 && r.comps[0].offer, "an explicitly hydrated accepted amount may be used");
 
 r = await get([item()]);
 ok(new URL(lastUrl).searchParams.get("conditionId") === "2000|2500|3000|4000|5000|6000",

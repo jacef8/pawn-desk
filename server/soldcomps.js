@@ -83,13 +83,18 @@ export async function soldCompsFetch({ q, limit, kind, env, signal }) {
     const price = Number(it.soldPrice);
     const reject = reason => rejected.push({title:String(it.title || "").slice(0,300),reason});
     if (!(price > 0)) { reject("Missing sold price"); skipped.badPrice++; continue; }
+    if (it.soldCurrency !== 'USD') { reject('Sold currency is not established as USD'); continue; }
+    if (it.soldPriceMax != null && Number(it.soldPriceMax)!==price) { reject('Variation price is a range'); continue; }
+    if (it.bestOfferAccepted !== false && !(it.bestOfferAccepted === true && it.boaHydrated === true && it.boaAcceptedCurrency === 'USD' && Number(it.boaAcceptedPrice) === price)) {
+      reject('Accepted amount is not established'); continue;
+    }
 
     const cid = Number(it.conditionId);
     if (!USED_IDS.has(cid)) { reject("Outside used conditions"); skipped.newStock++; continue; }
 
     const when = String(it.endedAt || "").slice(0, 10);
     const t = when ? Date.parse(when + "T12:00:00Z") : NaN;
-    if (!Number.isFinite(t) || t < cutoff) { reject("Older than 90 days or missing date"); skipped.stale++; continue; }
+    if (!Number.isFinite(t) || t < cutoff || when > new Date().toISOString().slice(0,10)) { reject("Older than 90 days, future or missing date"); skipped.stale++; continue; }
 
     comps.push({
       price,
@@ -101,9 +106,8 @@ export async function soldCompsFetch({ q, limit, kind, env, signal }) {
       fit: fitOf(it.title, wanted, kinds, query),
       cond: it.condition || "",
       when,
-      /* Haggled down and accepted - the truest number in the set, because
-         it is what it took to actually move the thing. */
-      offer: !!it.acceptsOffers && !it.bidCount,
+      offer: it.bestOfferAccepted === true,
+      currency: it.soldCurrency,
       url: it.url || "",
       /* eBay's own thumbnail of the thing that sold. The counter is holding
          the real item; twelve pictures of what the median was built from is
