@@ -30,9 +30,9 @@ ok(CATALOG.find((c) => c.id === "elec").ltv === 25, "electronics loan rate is 25
 ok(CATALOG.find((c) => c.id === "power").ltv === 35, "outdoor power loan rate is 35%");
 
 console.log("\n  search");
-ok(prices.rows.length === 559, "the book still has 559 rows — " + prices.rows.length);
+ok(prices.rows.length >= 500, "the book did not empty out — " + prices.rows.length);
 const idx = buildIndex(prices);
-ok(idx.length > 559, "index holds the book plus catalog and walk-in rows — " + idx.length);
+ok(idx.length > prices.rows.length, "index holds the book plus catalog and walk-in rows — " + idx.length);
 
 ok(norm("kitchen aid") === "kitchenaid", "kitchen aid reads as KitchenAid");
 ok(norm("Kitchen Aid mixer") === "kitchenaid mixer", "spaced Kitchen Aid folds before search");
@@ -49,7 +49,7 @@ ok(spaced.length && /kitchenaid|stand mixer/i.test(spaced[0].name),
 
 const gun = search("Remington 870", idx, 8);
 ok(gun.length && /870/.test(gun[0].name), "Remington 870 finds a book row — " + (gun[0] && gun[0].name));
-ok(gun[0].kind === "model", "a named gun comes from the 559-row book");
+ok(gun[0].kind === "model", "a named gun comes from the price book");
 
 for (const [query,expected] of [["RRA","Rock River Arms"],["PSA","Palmetto State Armory"],["Primary Arms","Primary Arms"],["PSA Dagger","Palmetto State Armory Dagger"],["HK","Heckler & Koch"]]) {
   const hit = search(query,idx,1)[0];

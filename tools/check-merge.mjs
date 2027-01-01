@@ -442,9 +442,20 @@ ok(existsSync(REPORT) === (reportBefore !== null), "  and no report is left behi
    a path that spends money should not be reachable by forgetting a flag. */
 console.log("\n  the money path refuses an unbounded run");
 {
+  /* THE QUEUE IS MADE UP HERE, NOT READ FROM THE REAL ONE.
+     These used to run against tools/harvest.json, so they only held while
+     the real backlog was big. Once every item had a price the queue was
+     empty, four of them went red, and a red check stops the weekly update.
+     That was the state of the code on Monday 28 Dec. An empty memory file makes every
+     item outstanding on any day.
+     And the token is taken away: with a short real queue, the "--go" below
+     was not refused, and with a live token it would have bought lookups. */
+  const EMPTY = join(TMP, "empty-memory.json");
+  writeFileSync(EMPTY, JSON.stringify({ found: {} }));
+  const env = {...process.env, PAWN_TOKEN: "", PAWN_SERVER: "http://127.0.0.1:9"};
   const run = (args) => {
     try { return {code: 0, out: execFileSync(process.execPath,
-      [join(ROOT, "tools/harvest.js"), ...args], {cwd: ROOT, encoding: "utf8"})}; }
+      [join(ROOT, "tools/harvest.js"), ...args, "--out", EMPTY], {cwd: ROOT, encoding: "utf8", env})}; }
     catch (e) { return {code: e.status, out: String(e.stdout || "") + String(e.stderr || "")}; }
   };
   const bare   = run(["--via", "claude", "--go"]);

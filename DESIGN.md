@@ -212,7 +212,7 @@ real money at the counter.
    at arm's length.
 6. **Where a source is blind, say so and stop paying for it.** Eighteen
    kinds of thing are on the blind list — 15 of them measured in one
-   sweep, plus the television and the two mowers — the searches return parts. → `check-pricing`
+   sweep, plus the television and the two mowers — the searches return parts. → `check-book`
    holds the list to the measurement *in both directions*: every aisle
    under a quarter is muted, and every aisle that did price still
    searches. A blind list that quietly grows is how a tool stops answering.
@@ -335,10 +335,11 @@ one prose class dropped to 12.5px, one pill shrunk to 34px, one
 went red; restoring all five went green.
 
 Current suites, with the counts they actually print when run —
-`check-ask` (75), `check-merge` (47), `check-soldcomps` (42), and
-`check-pricing`, `check-ebay`, `check-lookup`, `check-wizard`,
-`check-screens`, `check-contrast`, `check-search`, `check-design`, which
-report pass or fail without a total. Counting `ok(` in the source instead gives a
+the weekly update runs `check-merge`, `check-book`, `check-live`,
+`check-contrast`, `check-ebay`, `check-soldcomps` and `unit-desk`; the list
+is kept in `tools/pipeline-rules.md`. `check-ask`, `check-pricing`,
+`check-lookup`, `check-wizard` and `check-screens` drive the old `app.js`
+screens and fail since the counter moved to `js/app.js` on 31 Dec 2026. Counting `ok(` in the source instead gives a
 bigger, wrong number: some are never reached.
 
 ---

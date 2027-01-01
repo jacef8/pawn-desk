@@ -8,21 +8,35 @@ changes here, in git, where the change is visible and reversible.
 
     node tools/harvest.js --go        # price every outstanding target
     node tools/harvest.js --merge     # fold the findings into prices.json
-    node tools/sync-book.mjs          # copy the rows into app.js's fallback
+    node tools/sync-book.mjs          # copy the rows into prices-fallback.json and app.js
 
 Then the suites, then commit, then push to `main`.
 
-The ten suites, all of which must pass before the push. They need
-`python3 -m http.server 8099` running:
+The seven suites, all of which must pass before the push. `check-live` and
+`check-contrast` need `python3 -m http.server 8099` running:
 
-    check-merge  check-pricing  check-screens  check-lookup  check-wizard
-    check-ask    check-ebay     check-soldcomps  check-contrast  check-search
+    check-merge  check-book  check-live  check-contrast
+    check-ebay   check-soldcomps  unit-desk
+
+Run each as `node tools/<name>.mjs`. None of them spends a lookup.
+
+> **This list changed on 1 Jan 2027 and replaces any list of ten.** The
+> counter moved to `js/app.js` on 31 Dec. `check-pricing`, `check-screens`,
+> `check-lookup`, `check-wizard` and `check-ask` drive the old `app.js`
+> screens, which the site no longer loads, so they fail on a good checkout.
+> Do not run them as a gate and do not stop for them. What they protected
+> in the price book is in `check-book`; that the live app opens and shows
+> the book is in `check-live`.
+>
+> **Never run `check-search` as a gate.** It always exits 0, so it cannot
+> stop anything, and with `PAWN_TOKEN` set it buys about 40 lookups that
+> the month's ledger never sees.
 
 `PAWN_TOKEN` must be set. `PAWN_SERVER` has a default and rarely needs one.
 
 ## What to commit, and what never to touch
 
-Commit **`prices.json`, `app.js`, `tools/price-changes.md`,
+Commit **`prices.json`, `prices-fallback.json`, `app.js`, `tools/price-changes.md`,
 `tools/seed-models.json`, `tools/harvest.json` and
 `tools/harvest-history.json`**. Nothing else.
 
@@ -36,8 +50,8 @@ time.
 
 **Commit and push it on EVERY run that searched, even one that stops.** If
 the circuit breaker fires, a suite fails or the quota runs out, put back
-`prices.json`, `app.js`, `tools/price-changes.md` and
-`tools/harvest-history.json`, then commit `tools/harvest.json` by itself.
+`prices.json`, `prices-fallback.json`, `app.js`, `tools/price-changes.md`
+and `tools/harvest-history.json`, then commit `tools/harvest.json` by itself.
 The lookups were paid for either way.
 
 Rows marked `"memory": true` came from the 22 September run. They carry the
@@ -52,12 +66,13 @@ it. Do not merge `tools/harvest-2026-09-22.json`.
 > follows the older line spends its lookups and then halts on the suites.
 > This file wins — that is what the first line of it says.
 
-`app.js` is on that list now, and only because of `MODEL_PRICES`. The book
-lives in two places: `prices.json`, fetched on every load, and a copy in
-`app.js` for a device that cannot reach the file at all. They drifted 171
+The book lives in three places: `prices.json`, which the live app fetches on
+every load; `prices-fallback.json`, the copy it uses when that fetch fails;
+and `MODEL_PRICES` in the old `app.js`, which the harvest tools still read. They drifted 171
 rows apart once — a harvest wrote one and nothing wrote the other — so a
 disconnected tablet fell back on half a book. `check-merge` now refuses to
-pass unless the two are byte-identical.
+pass unless `app.js` is byte-identical, and `check-book` does the same for
+`prices-fallback.json`.
 
 **`node tools/sync-book.mjs` is how you make them match.** Never by hand:
 the first attempt at it used a blanket `", "` → `","` replace that reached
@@ -314,7 +329,8 @@ came back on **eight real sales at a $35 median** against a $300 row.
 
 When the run names an aisle, do not merge it and do not silently drop it:
 report it, with the count, so it can be added to `EBAY_CANNOT_ITEM` in
-app.js. That is a code change and belongs in its own commit, not the price
+**both `js/catalog.js` (what the counter sees) and `app.js` (what the harvest
+reads)**. `check-book` fails if the two disagree. That is a code change and belongs in its own commit, not the price
 commit.
 
 ### Retiring an aisle is two jobs, not one
@@ -340,6 +356,9 @@ node tools/drop-asking-rows.mjs --go       # take it out
 node tools/drop-asking-rows.mjs --go p7    # one aisle
 ```
 
+Then run `node tools/sync-book.mjs`, which carries the removal into
+`prices-fallback.json`.
+
 It removes any row whose aisle is blind **and** whose note says the figure
 rests on asking prices with no sold data, from `prices.json` and from the
 fallback copy in `app.js` both. The desk falls back to its own typical
@@ -347,7 +366,7 @@ figure and says so in orange &mdash; worth more than a precise-looking
 wrong number, and the Marketplace and Craigslist buttons on those aisles
 now go somewhere that actually sells the thing.
 
-`check-pricing` holds the invariant, so this cannot quietly come back.
+`check-book` holds the invariant, so this cannot quietly come back.
 
 ## The report
 
@@ -359,7 +378,10 @@ compress it to "a few big movers".
 Add your own judgement: a big swing on few listings is usually the wrong
 model, a parts counter, or a lot of several. Say which rows you distrust.
 
-A quiet week is a fine outcome. Do not manufacture findings.
+A quiet week is a fine outcome. Do not manufacture findings. When the dry
+run says 0 outstanding, nothing is due: skip `--go` and `--merge`, still add
+models to the list, and say plainly that no price was due and when the next
+ones are.
 
 ## Never
 

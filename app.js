@@ -11682,7 +11682,6 @@ let MODEL_PRICES=[
  ["h387","e2","Asus ZenBook 14",400,850,"m","2026-09-24","https://www.ebay.com/sch/i.html?_nkw=Asus%20ZenBook%2014&LH_Sold=1&LH_Complete=1","10 listings, asking prices - no sold data",""],
  ["h395","e2","Lenovo Chromebook Flex 5",125,180,"m","2026-09-24","https://www.ebay.com/sch/i.html?_nkw=Lenovo%20Chromebook%20Flex%205&LH_Sold=1&LH_Complete=1","6 listings, asking prices - no sold data",""],
  ["h401","e2","Asus Vivobook 15",202,320,"m","2026-09-24","https://www.ebay.com/sch/i.html?_nkw=Asus%20Vivobook%2015&LH_Sold=1&LH_Complete=1","6 listings, asking prices - no sold data",""],
- ["h465","f2","Echelon EX-3",250,500,"m","2026-09-24","https://www.ebay.com/sch/i.html?_nkw=Echelon%20EX-3&LH_Sold=1&LH_Complete=1","16 listings, asking prices - no sold data",""],
  ["h531","t4","Craftsman CMEC6150",60,88,"m","2026-09-24","https://www.ebay.com/sch/i.html?_nkw=Craftsman%20CMEC6150&LH_Sold=1&LH_Complete=1","7 listings, asking prices - no sold data","cmec-6150 cmec6150"],
  ["h533","t4","DeWalt DWFP55126",65,160,"m","2026-09-24","https://www.ebay.com/sch/i.html?_nkw=DeWalt%20DWFP55126&LH_Sold=1&LH_Complete=1","6 listings, asking prices - no sold data","dwfp-55126 dwfp55126"],
  ["h535","t4","Bostitch BTFP02012",120,130,"l","2026-09-24","https://www.ebay.com/sch/i.html?_nkw=Bostitch%20BTFP02012&LH_Sold=1&LH_Complete=1","5 listings, asking prices - no sold data","btfp-02012 btfp02012"],

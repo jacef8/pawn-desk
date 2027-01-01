@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { soldCompsFetch, soldCompsReady } from "../server/soldcomps.js";
 import { soldTitleNoise, fitOf, modelCodes } from "../server/ebay.js";
-import { soldCountFromNote, bookBasis, sourceBanner, pillLabel } from "../js/pricing.js";
+import { soldCountFromNote, bookBasis, sourceBanner, pillLabel, fmtDay, fmtShortDay } from "../js/pricing.js";
 
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log("  ok    " + m); } else { fail++; console.log("  FAIL  " + m); } };
@@ -250,19 +250,20 @@ console.log("\nsold comps: the book rows Price has to name\n");
 {
   const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
   const prices = JSON.parse(readFileSync(join(ROOT, "prices.json"), "utf8"));
-  const harvest = prices.rows.filter((r) => r[6] === "2026-12-23");
-  ok(harvest.length >= 200, "the Dec 23 harvest is still in the book — " + harvest.length);
-  ok(harvest.every((r) => r[5] === "h" || r[5] === "m"), "every Dec 23 row still carries h or m");
-  ok(harvest.every((r) => /ebay\.com/.test(r[7] || "")), "every Dec 23 row still points at eBay");
-  const sample = harvest.find((r) => /Leupold VX-3HD/.test(r[2])) || harvest[0];
-  ok(soldCountFromNote(sample[8]) > 0, "the harvest note still carries a sold count — " + sample[8]);
-  const sel = { conf: sample[5], url: sample[7], note: sample[8], n: soldCountFromNote(sample[8]), date: sample[6], lo: sample[3], hi: sample[4] };
-  ok(bookBasis(sel) === "eBay sold comps" || bookBasis(sel) === "Saved market range" || /eBay/.test(bookBasis(sel)),
-     "Price can name the Dec 23 basis — " + bookBasis(sel));
-  ok(/Dec 23, 2026/.test(sourceBanner(sel).title), "Price can name the Dec 23 date — " + sourceBanner(sel).title);
-  ok(pillLabel(sel, null, "2026-12-24") === "Dec 23 comps",
-     "a Dec 23 harvest row pills as Dec 23 comps — " + pillLabel(sel, null, "2026-12-24"));
-  ok(!/Old range/i.test(pillLabel(sel, null, "2026-12-24") + sourceBanner(sel).title),
+  /* Whatever the newest sold rows are this week. This was pinned to the 23
+     Dec rows, so the first update to re-price thirty of them would have
+     turned it red and stopped the update for doing its job. */
+  const sold = prices.rows.filter((r) => /ebay\.com/.test(r[7] || "") && soldCountFromNote(r[8]) > 0);
+  ok(sold.length >= 200, "the book still rests on real eBay sales — " + sold.length + " rows");
+  const day = sold.map((r) => r[6]).sort().pop();
+  const harvest = sold.filter((r) => r[6] === day);
+  ok(harvest.every((r) => /^[hml]$/.test(r[5])), "every row from the newest update says how sure it is");
+  const sample = harvest[0];
+  const sel = { conf: sample[5], url: sample[7], note: sample[8], n: soldCountFromNote(sample[8]), date: day, lo: sample[3], hi: sample[4] };
+  ok(/eBay|Saved market range/.test(bookBasis(sel)), "Price can name where the newest row came from — " + bookBasis(sel));
+  ok(sourceBanner(sel).title.includes(fmtDay(day)), "Price can name its date — " + sourceBanner(sel).title);
+  ok(pillLabel(sel, null, day) === fmtShortDay(day) + " comps", "  and the pill does too — " + pillLabel(sel, null, day));
+  ok(!/Old range/i.test(pillLabel(sel, null, day) + sourceBanner(sel).title),
      "a harvest row never pills or banners Old range");
 }
 

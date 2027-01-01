@@ -1,4 +1,4 @@
-/* EVERY INK IS MEASURED AGAINST THE SURFACE IT LANDS ON, IN BOTH THEMES.
+/* EVERY INK IS MEASURED AGAINST THE SURFACE IT LANDS ON, ON THE LIVE PAGE.
 
    The palette has two brasses on purpose: --accent is a FILL you look at
    and --accent-ink is TEXT you read, because the fill that works as a
@@ -11,11 +11,8 @@
    checked against every place that field reaches. A ratio that only holds
    in one corner of the screen is not a ratio.
 
-   One palette, because the app commits to dark. When there were two this
-   ran both and the light one failed four pairs on its first run - hint
-   text, warning text, the verdict green and the label inside a well. That
-   is what the suite is for, and it is why the light one is gone rather
-   than shipped with four unreadable pairs in it.
+   One palette: the light one in scout-theme.css, which both halves of the
+   app share. Changed 1 Jan 2027, when the dark one went.
 
      python3 -m http.server 8099 &
      node tools/check-contrast.mjs                                        */
@@ -32,57 +29,45 @@ const BASE = process.env.PD_BASE || "http://127.0.0.1:8099";
 const EXE  = process.env.PW_CHROME || "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome";
 
 /* [what it is, ink token, the stack it sits on (nearest first), minimum].
-   4.5 for body copy, 3.0 for large text (24px+ or 19px bold) and for the
-   edges of controls. */
+   4.5 for body copy, 1.2 for hairlines. These are the tokens the live page
+   uses: styles.css with scout-theme.css over it. */
+const CARD = ["--housing"], LIFT = ["--housing-hi"], BTN = ["--widget"], WELL = ["--well"];
 const PAIRS = [
-  ["body text on a card",        "--ink",       ["--glass"],            4.5],
-  ["secondary text on a card",   "--ink-2",     ["--glass"],            4.5],
-  ["labels + hints on a card",   "--ink-3",     ["--glass"],            4.5],
-  ["body text on a widget",      "--ink",       ["--g2","--glass"],     4.5],
-  ["secondary on a widget",      "--ink-2",     ["--g2","--glass"],     4.5],
-  ["ghost-button text",          "--accent-ink",["--g2","--glass"],     4.5],
-  ["link + source text",         "--accent-ink",["--glass"],            4.5],
-  ["blue link text",             "--info-ink",  ["--glass"],            4.5],
-  ["ink on a brass fill",        "--on-accent", ["--accent"],           4.5],
-  ["ink on the pale brass edge", "--on-accent", ["--accent-2"],         4.5],
-  ["warning text",               "--warn-ink",  ["--warn-wash","--glass"], 4.5],
-  ["failure text",               "--bad-ink",   ["--bad-wash","--glass"],  4.5],
-  ["good/verdict text",          "--good",      ["--glass"],            4.5],
-  ["text in a recessed well",    "--ink",       ["--well","--glass"],   4.5],
-  ["label in a recessed well",   "--ink-3",     ["--well","--glass"],   4.5],
-  ["figure in a rail tile",      "--ink-2",     ["--well","--glass"],   4.5],
-  ["the anchor numeral",         "--ink",       ["--glass"],            3.0],
-  ["hairline between rows",      "--line",      ["--glass"],            1.2],
-  /* The wallet hero is a saturated fill, not glass: white type sits
-     straight on it. The sample's gradient topped out at #3B82F6, where
-     white is 3.3:1 - fine for a 60px numeral and a fail for the 13px
-     line under it. Both ends of the gradient are checked. */
-  /* THE REPAYMENT LADDER ON THE RAIL. New pairs, so new rows here - the
-     suite only checks what it is told about, and "the whole file passed"
-     means nothing about a combination nobody listed. The day-30 tile is
-     lit on --field-a, which is a translucent blue over whatever the
-     ambient gradient is doing behind it. */
-  ["day-30 amount, lit tile",          "--ink",       ["--field-a","--glass"], 4.5],
-  ["day-30 label, lit tile",           "--accent-ink",["--field-a","--glass"], 4.5],
-  ["repayment amount, plain tile",     "--ink",       ["--well","--glass"],    4.5],
-  ["repayment day label",              "--ink-3",     ["--well","--glass"],    4.5],
-  ["per-day rate beside the heading",  "--ink-3",     ["--glass"],             4.5],
-  ["the day-60 forfeit line",          "--ink-2",     ["--glass"],             4.5],
-  ["\"ours\" in the forfeit line",      "--warn-ink",  ["--glass"],             4.5],
-  ["text on the hero card, light end", "--on-hero",   ["--hero1"],        4.5],
-  ["text on the hero card, dark end",  "--on-hero",   ["--hero2"],        4.5],
-  ["hero sub-line, light end",         "--on-hero-2", ["--hero1"],        4.5],
-  ["hero sub-line, dark end",          "--on-hero-2", ["--hero2"],        4.5],
+  ["body text on the page",       "--ink",        [],     4.5],
+  ["secondary text on the page",  "--ink-2",      [],     4.5],
+  ["hints on the page",           "--ink-3",      [],     4.5],
+  ["body text on a card",         "--ink",        CARD,   4.5],
+  ["secondary text on a card",    "--ink-2",      CARD,   4.5],
+  ["hints on a card",             "--ink-3",      CARD,   4.5],
+  ["body text, top of a card",    "--ink",        LIFT,   4.5],
+  ["hints, top of a card",        "--ink-3",      LIFT,   4.5],
+  ["button text",                 "--ink",        BTN,    4.5],
+  ["secondary text on a button",  "--ink-2",      BTN,    4.5],
+  ["button text, pressed",        "--ink",        ["--widget-hi"], 4.5],
+  ["text in a recessed box",      "--ink",        WELL,   4.5],
+  ["hints in a recessed box",     "--ink-3",      WELL,   4.5],
+  ["links on a card",             "--accent-ink", CARD,   4.5],
+  ["text on the main button",     "--on-accent",  ["--accent"], 4.5],
+  ["good verdict on a card",      "--good",       CARD,   4.5],
+  ["bad verdict on a card",       "--bad",        CARD,   4.5],
+  ["warning on a card",           "--warn-ink",   CARD,   4.5],
+  ["warning on its own wash",     "--warn-ink",   ["--warn-wash"], 4.5],
+  ["line between rows",           "--line",       CARD,   1.2],
 ];
 
 const browser = await chromium.launch({executablePath: EXE});
 let bad = 0;
 {
-  const p = await browser.newPage({colorScheme: "dark"});
-  await p.goto(BASE + "/index.html", {waitUntil: "networkidle"});
+  const p = await browser.newPage();
+  await p.route(/^https:/, (r) => r.abort());
+  await p.goto(BASE + "/index.html", {waitUntil: "load"});
   const rows = await p.evaluate((pairs) => {
     const cs = getComputedStyle(document.documentElement);
-    const tok = n => cs.getPropertyValue(n).trim();
+    /* A name the page does not define used to read as an empty colour and
+       get measured as the body ink, which is how this suite came to report
+       1:1 on a page that was fine. Now it says the name is missing. */
+    const tok = n => { const v = cs.getPropertyValue(n).trim();
+                       if (!v) throw new Error("the live page has no colour called " + n); return v; };
     const parse = (c) => {
       const d = document.createElement("span");
       d.style.color = c; document.body.appendChild(d);
@@ -124,7 +109,7 @@ let bad = 0;
     return out;
   }, PAIRS);
 
-  console.log("── graphite");
+  console.log("── the live page");
   for (const r of rows) {
     const ok = r.r >= r.min;
     if (!ok) bad++;
