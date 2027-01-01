@@ -267,7 +267,7 @@ paying twice.
 It never edits the lists. It prints what is off and by how much - a row more
 than a third away from the book either way - and the decision stays yours. A
 row with few listings, or none marked *sold*, is weak evidence and says so.
-The full detail lands in `tools/price-check.json`, which is not committed.
+The full detail lands in `tools/price-audit.json`, which is not committed.
 
 ## Notes
 

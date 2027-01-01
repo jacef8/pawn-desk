@@ -12,3 +12,16 @@ assert.equal(pickLine(lines,'Grande','').label,undefined,'one listing is not eno
 assert.deepEqual(pickLine(lines,'',''),{});
 assert.deepEqual(productLines([{title:'Bass Pro Shops Outdoor Turkey Fryer 29 Qt'},{title:'Bass Pro Shops Turkey Fryer Kit'}],{brand:'Bass Pro Shops',name:'Bass Pro Shops Outdoor Turkey Fryer'}),[]);
 console.log('PASS product lines');
+
+import {titleParts} from '../js/scanlib.js';
+for(const [item,head,sub] of [
+  [{name:'Turtlebox Cub portable waterproof speaker Tan',brand:'Turtlebox',model:'Cub',size:'Tan'},'Turtlebox Cub','Portable waterproof speaker · Tan'],
+  [{name:'DeWalt DCD771 20V cordless drill',brand:'DeWalt',model:'DCD771'},'DeWalt DCD771','20V cordless drill'],
+  [{name:'Ooni Koda 2 Pro gas pizza oven',brand:'Ooni',model:'Koda 2 Pro'},'Ooni Koda 2 Pro','Gas pizza oven'],
+  [{name:'Lodge Enameled Cast Iron Dutch Oven Red 6 Quart',brand:'Lodge',size:'Red 6 Quart'},'Lodge Enameled Cast Iron Dutch Oven','Red 6 Quart'],
+  [{name:'Bass Pro Shops Outdoor Turkey Fryer Kit with burner and pot 29 qt',brand:'Bass Pro Shops',size:'29 qt'},'Bass Pro Shops Turkey Fryer Kit','Outdoor · 29 qt · With burner and pot 29 qt'],
+  [{name:'Turtlebox portable speaker',brand:'Turtlebox'},'Turtlebox speaker','Portable'],
+  [{name:'Cast iron skillet'},'Cast iron skillet',''],
+  [{name:'Turtlebox Ranger'},'Turtlebox Ranger',''],
+])assert.deepEqual(titleParts(item),{head,sub},item.name);
+console.log('PASS titles');

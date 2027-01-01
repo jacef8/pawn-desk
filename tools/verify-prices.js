@@ -16,7 +16,7 @@
  *   --limit N       only the first N rows
  *   --only WORD     only rows whose name contains WORD (e.g. --only grill)
  *   --cat ID        only one category (appl, fit, coll, tools, ...)
- *   --out FILE      where the report goes (default tools/price-check.json)
+ *   --out FILE      where the report goes (default tools/price-audit.json)
  *
  * It never writes to app.js. It prints what is off and by how much, and you
  * decide. Progress is saved after every row, so a run that dies or is stopped
@@ -36,7 +36,7 @@ const has = (name) => process.argv.includes("--" + name);
 const SERVER = (process.env.PAWN_SERVER || "").replace(/\/+$/, "");
 const TOKEN  = process.env.PAWN_TOKEN || "";
 const GO     = has("go");
-const OUT    = arg("out", join(HERE, "price-check.json"));
+const OUT    = arg("out", join(HERE, "price-audit.json"));
 
 /* ---- read the lists straight out of app.js -------------------------------
    Both are plain array literals of strings and numbers, so they can be read

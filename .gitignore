@@ -1,4 +1,4 @@
-tools/price-check.json
+tools/price-audit.json
 prices.json.bak
 node_modules/
 .gun-overnight-profile/

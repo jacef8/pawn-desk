@@ -1,5 +1,5 @@
 
-/* ===== PRICE CHECK — the phone version: identify it, get the resale value, check the asking price ===== */
+/* ===== PAWN DESK — the phone version: identify it, get the resale value, check the asking price ===== */
 window.PHONE=true;
 function phAskNow(){ return (st.askKey===mkKey()&&st.ask>0)?st.ask:0; }
 function phVerdictHTML(x){
@@ -385,7 +385,7 @@ function wirePhone(){
 }
 function phoneBoot(){
   document.body.classList.add("phone");
-  /* The phone used to rename itself "Price Check", from when it really was
+  /* The phone used to rename itself a separate app, from when it really was
      a cut-down thing: point the camera, get a number. It now carries the
      scale, Setup, the shelf tags, the deal log, the walk-away list and the
      price-list builder - everything the desk has. Calling it something

@@ -4,7 +4,7 @@
 import { CATALOG, LIQ_ADJ, catById, itemById, ebayBlindReason, isFirearm } from './catalog.js';
 import { money } from './pricing.js';
 import { offer, decide, evidence, classify, bookRow, usableSales, NEEDED } from './deal.js';
-import { median, tidy, isEbay, adoptSaved, productLines, pickLine } from './scanlib.js';
+import { median, tidy, isEbay, adoptSaved, productLines, pickLine, titleParts } from './scanlib.js';
 import { framesFromFile, shrink, soldPrices } from './photo.js';
 import { identifyPhoto, matchPhoto, askingPrices, barcodeListings, researchPhoto, fetchGunComps } from './api.js';
 import { trueGunValueKind, gunLookupQuery } from './search.js';
@@ -366,8 +366,9 @@ function itemHTML(s) {
     <div class="sButtons top">${s.items.length > 1 ? `<button type="button" class="btn" id="photoList">${s.choose === 'ai' ? 'Other answer' : 'All ' + s.items.length + ' items'}</button>` : ''}<button type="button" class="btn" id="photoBack">Done</button>${camera('New photo', '')}</div>
     <div class="sCol">
       <section class="sCard">
+        <h2 class="photoName" id="photoTitle">${esc(titleParts(p.item).head)}</h2><p class="photoKind" id="photoKind">${esc(titleParts(p.item).sub)}</p>
         <div class="photoItem">${p.image ? `<figure><img src="${esc(p.image)}" alt="Your photo"><figcaption>Your photo</figcaption></figure>` : ''}<figure id="photoMatch" ${p.match ? '' : 'hidden'}></figure>
-          <div><h2 class="photoName" id="photoTitle">${esc(p.item.name)}</h2><p id="photoNote">${esc(noteFor(p))}</p></div></div>
+          <p id="photoNote">${esc(noteFor(p))}</p></div>
         ${p.ask ? `<div class="askFix"><span>Last time you changed this to <b>${esc(p.ask.name)}</b>.</span><button type="button" class="btn" id="useFix">Use that</button></div>` : ''}
         <div id="photoLines">${linesHTML(p)}</div>
         <div class="photoStatus" id="photoStatus" role="status">${statusHTML(p)}</div>
@@ -421,7 +422,8 @@ function paintItem(s, p) {
   $('photoListings').innerHTML = listingsHTML(w); $('photoListings').hidden = !w.all.length;
   const lines = linesHTML(p);
   if ($('photoLines').dataset.now !== lines) { $('photoLines').innerHTML = $('photoLines').dataset.now = lines; wireLines(s, p); }
-  $('photoTitle').textContent = p.item.name;
+  const title = titleParts(p.item);
+  $('photoTitle').textContent = title.head; $('photoKind').textContent = title.sub;
   for (const [id, key] of [['photoName','name'],['photoBrand','brand'],['photoModel','model']]) if (!p.draft && document.activeElement !== $(id)) $(id).value = p.item[key];
   $('photoStatus').innerHTML = statusHTML(p);
   $('photoNote').textContent = noteFor(p);
@@ -475,7 +477,7 @@ function askHTML(s) {
 function listHTML(s) {
   const say = s.choose === 'ai' ? 'The two AIs disagree. Tap the one that matches what you’re holding.' : s.choose === 'online' ? 'Not sure what this is. These look like it online. Tap the right one, or tap Done and type the name.' : s.choose === 'barcode' ? 'The barcode matches these. Tap the right one.' : 'Found ' + s.items.length + ' items. Tap one to get its price.';
   return `<div class="scout"><div class="sButtons one"><button type="button" class="btn" id="photoBack">Done</button></div><p class="listSay" role="status">${esc(say)}</p>
-    <div class="photoChoices">${s.items.map((p, i) => `<button type="button" data-photo-choice="${i}"><img src="${esc(p.image)}" alt=""><span><b>${esc(p.item.name)}</b><small>${esc(noteFor(p))}</small>${p.fresh && !busy(p) && work(p).deal?.buy > 0 ? `<small>Pay up to ${money(work(p).deal.buy)}</small>` : ''}</span></button>`).join('')}</div></div>`;
+    <div class="photoChoices">${s.items.map((p, i) => `<button type="button" data-photo-choice="${i}"><img src="${esc(p.image)}" alt=""><span><b>${esc(titleParts(p.item).head)}</b>${titleParts(p.item).sub ? `<small>${esc(titleParts(p.item).sub)}</small>` : ''}<small>${esc(noteFor(p))}</small>${p.fresh && !busy(p) && work(p).deal?.buy > 0 ? `<small>Pay up to ${money(work(p).deal.buy)}</small>` : ''}</span></button>`).join('')}</div></div>`;
 }
 
 export function photoHTML() {
@@ -542,7 +544,7 @@ export function savedHTML() {
   let rows = []; try { rows = loadPhotoHistory(); } catch {}
   return `<section class="sCard" id="photoHistory"><h3>Saved items (${rows.length})</h3>
     ${rows.length ? '' : '<p class="hint">Items you save for later show up here.</p>'}
-    ${rows.map((r, i) => `<div class="savedRow"><button type="button" class="savedPhoto" data-saved-photo="${i}">${r.scan?.image ? `<img src="${esc(r.scan.image)}" alt="">` : ''}<span><b>${esc(r.product)}</b><small>${esc(new Date(Number(r.time)).toLocaleDateString())}${r.cost !== '' && r.cost != null ? ' · They asked $' + esc(r.cost) : ''}${r.buy > 0 ? ' · Pay up to ' + money(r.buy) : ''}</small></span></button><button type="button" class="btn" data-drop-photo="${i}" aria-label="Delete ${esc(r.product)}">Delete</button></div>`).join('')}
+    ${rows.map((r, i) => `<div class="savedRow"><button type="button" class="savedPhoto" data-saved-photo="${i}">${r.scan?.image ? `<img src="${esc(r.scan.image)}" alt="">` : ''}<span><b>${esc(r.scan?.item ? titleParts(r.scan.item).head : r.product)}</b><small>${esc(new Date(Number(r.time)).toLocaleDateString())}${r.cost !== '' && r.cost != null ? ' · They asked $' + esc(r.cost) : ''}${r.buy > 0 ? ' · Pay up to ' + money(r.buy) : ''}</small></span></button><button type="button" class="btn" data-drop-photo="${i}" aria-label="Delete ${esc(r.product)}">Delete</button></div>`).join('')}
     <div class="sButtons one"><label class="btn photoUpload">Bring in a Scout file<input id="importPhotoHistory" type="file" accept="application/json,.json" hidden></label></div>
     <p class="hint" role="status">${esc(state.photoImportMsg || '')}</p></section>`;
 }

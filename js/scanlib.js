@@ -82,3 +82,31 @@ export function pickLine(lines, looks, matched) {
   if (byShape) return byShape.rows.length > 1 ? { label:byShape.label, why:'Recognized as the ' + byShape.label + ' by its shape.' } : { guess:byShape.label };
   return {};
 }
+
+/* ---------- a title you can read at a glance ----------
+   "Turtlebox Cub portable waterproof speaker Tan" is a sentence. Show "Turtlebox Cub",
+   then "Portable waterproof speaker · Tan" under it. The full name still does the searching. */
+const EXTRA = new Set('portable waterproof outdoor indoor bluetooth wireless rechargeable professional premium deluxe heavy-duty electric cordless digital rugged loud black white red blue green gray grey orange tan ivory brown silver gold pink purple yellow camo olive navy beige'.split(' '));
+function drop(words, phrase) {
+  const want = tidy(phrase); if (!want) return words;
+  for (let i = 0; i < words.length; i++) for (let j = i + 1; j <= words.length; j++) {
+    const got = tidy(words.slice(i, j).join(''));
+    if (got === want) return [...words.slice(0, i), ...words.slice(j)];
+    if (got.length >= want.length) break;
+  }
+  return words;
+}
+export function titleParts(item) {
+  const name = String(item.name || '').trim(), brand = String(item.brand || '').trim(), model = String(item.model || '').trim(), size = String(item.size || '').trim();
+  const up = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+  let [main, ...tail] = name.split(/\s+(?=with\s|including\s)|,\s+/);
+  let words = drop(main.split(/\s+/).filter(Boolean), size);
+  const join = bits => bits.map(s => up(s.trim())).filter(Boolean).join(' · ');
+  if (model) {
+    const head = tidy(model).startsWith(tidy(brand)) ? model : (brand + ' ' + model).trim();
+    return { head, sub:join([drop(drop(words, brand), model).join(' '), size, ...tail]) };
+  }
+  const rest = drop(words, brand), keep = rest.filter(w => !EXTRA.has(w.toLowerCase())), cut = rest.filter(w => EXTRA.has(w.toLowerCase()));
+  if (!brand || !keep.length) return { head:words.join(' ') || name, sub:join([size, ...tail]) };
+  return { head:(brand + ' ' + keep.join(' ')).trim(), sub:join([cut.join(' ').toLowerCase(), size, ...tail]) };
+}

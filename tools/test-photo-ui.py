@@ -152,7 +152,7 @@ def turtlebox(b,**extra):
     p.asks=[dict(title=t,price=v,condition=c,kind='Asking',url='https://www.ebay.com/itm/30000000%d'%i) for i,(t,v,c) in enumerate(TITLES)];p.comps=sold(140,150,160,170);return p
 def only_rangers(p):
     settled(p);f=text(p,'#photoFound');assert '$140 to $170' in f and '4 sales' in f and '$152.99 to $180' in f and '$209.99' in f and '1099' not in f and '650' not in f,f
-    assert 'Gen 3' not in text(p,'#photoListings') and 'Turtlebox Ranger portable speaker'==text(p,'#photoTitle'),text(p,'#photoTitle')
+    assert 'Gen 3' not in text(p,'#photoListings') and 'Turtlebox Ranger'==text(p,'#photoTitle') and text(p,'#photoKind')=='Portable speaker',text(p,'#photoTitle')
 def test_brand_only_recognized_by_shape(b):
     p=turtlebox(b,looks_like='Ranger');pick(p,file());only_rangers(p);assert 'by its shape' in text(p,'#photoNote') and len(p.asked)==1;fits(p);shot(p,'9-ranger',True);return p
 def test_brand_only_matched_online(b):
@@ -218,6 +218,11 @@ def test_unnamed_photo_looks_online(b):
     pick(p,file());p.wait_for_selector('[data-photo-choice]');assert p.locator('[data-photo-choice]').count()==2 and 'look like it online' in text(p,'.listSay');fits(p)
     p.locator('[data-photo-choice]').first.click();settled(p);assert text(p,'#photoTitle')=='Turtlebox Ranger Speaker' and '$250' in text(p,'#photoFound')
     p.click('#photoBack');p.match={'match':None};pick(p,file());p.wait_for_selector('#scanAgain');assert 'out of money' in text(p,'.scanCard');return p
+def test_title_is_short(b):
+    p=page_for(b);p.answer={'items':[dict(RANGER,name='Turtlebox Cub portable waterproof speaker',model='Cub',size='Tan',tag_price='330.00',reader_note='OpenAI only. Claude’s account is out of money. Check the name.')]};p.match={'match':{'title':'Turtlebox Cub','url':'https://x.com/r','thumbnail':'https://x.com/r.jpg','reason':'same','source':'x'},'titles':[]}
+    p.route('https://x.com/**',lambda r:r.fulfill(body=jpg('tan'),content_type='image/jpeg'));pick(p,file());settled(p)
+    assert text(p,'#photoTitle')=='Turtlebox Cub' and text(p,'#photoKind')=='Portable waterproof speaker · Tan' and p.input_value('#photoName')=='Turtlebox Cub portable waterproof speaker Tan'
+    assert p.locator('#photoTitle').bounding_box()['height']<40;fits(p);shot(p,'14-title');return p
 def test_add_a_device(b):
     p=page_for(b);p.route('**/pair/new',lambda r:(p.sent.append((r.request.headers.get('x-pawn-token'),r.request.post_data_json)),r.fulfill(json={'ok':True,'code':'042917','seconds':300})))
     p.evaluate("import('./js/storage.js').then(m=>m.saveRates({...m.loadRates(),buys:{elec:33}}))");p.reload()

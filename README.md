@@ -9,7 +9,7 @@ The Price screen accepts a photo, video, or barcode photo and shows the item, bu
 Photo recognition and web research use the existing Scout engine through the Pawn Desk service. The existing Scout AI budget remains in effect and the shop's existing SoldComps quota is used for sold lookups. The Scout service remains online as the engine and to allow export of device-local field logs. On the original device export the Scout field log, then import it under Deal Log → Saved Scout searches. Imported searches stay separate from actual deals and are included in Pawn Desk backups.
 
 - **https://jacef8.github.io/pawn-desk/** — the full desk
-- **https://jacef8.github.io/pawn-desk/phone.html** — Price Check, the phone view
+- **https://jacef8.github.io/pawn-desk/phone.html** — old phone address, sends you to the full desk
 
 Moving it to another computer or another account? **`HANDOVER.md`** is the
 list of everything that is *not* in this repository and therefore does not
