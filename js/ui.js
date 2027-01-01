@@ -731,6 +731,7 @@ function setupHTML() {
       <div class="lbl">Price book</div>
       <p class="hint">${book.filter(r=>freshness(r,today).id!=="fresh").length} of ${book.length} prices need review · Latest entry ${esc(latest || "unknown")}</p>
       ${overdue?'<p class="variantAlert">No new prices in the past week. Check the scheduled update.</p>':""}
+      <label class="lbl">What Scout pays when you buy<select id="scoutPays" class="num"><option value="double"${rates.scoutPays!=="rates"?" selected":""}>Low enough to get back ${esc(rates.buyMult)} times my money</option><option value="rates"${rates.scoutPays==="rates"?" selected":""}>The buy % for each type below</option></select></label>
       <div class="lbl">Rates</div>
       ${itemRulesHTML()}
       <label class="lbl">Gold / silver melt %<input id="meltPct" class="num" inputmode="numeric" value="${rates.meltPct}"></label>
@@ -760,6 +761,8 @@ function persist(action) {
 
 function wire() {
   wirePhoto();
+  if ($("scoutPays")) $("scoutPays").onchange=e=>{ if (persist(()=>saveRates({...state.rates,scoutPays:e.target.value}))) state.rates=loadRates(); };
+  document.querySelectorAll("[data-drop-scout]").forEach(b=>b.onclick=()=>{ const scoutBuys={...state.rates.scoutBuys}; delete scoutBuys[b.dataset.dropScout]; if (persist(()=>saveRates({...state.rates,scoutBuys}))) { state.rates=loadRates(); render(); } });
   document.querySelectorAll("[data-drop-rate]").forEach(b=>b.onclick=()=>{ const itemBuys={...state.rates.itemBuys}; delete itemBuys[b.dataset.dropRate]; if (persist(()=>saveRates({...state.rates,itemBuys}))) { state.rates=loadRates(); render(); } });
   document.querySelectorAll("[data-forget]").forEach(b=>b.onclick=()=>{ if (persist(()=>forget(b.dataset.forget))) render(); });
   for (const [attr,key] of [["learnUp","learnUp"],["learnOff","learnOff"]])

@@ -89,6 +89,16 @@ export function offer({catId,itemId='',liq='normal',resale,kind='sold',grade='go
   const base={each,revenue:each*units,net:net*units,label:catById(catId).label,blind:ebayBlindReason(catId,itemId,'')}
   if(net<=0)return {...base,buy:0,loan:0,buyPct:0,why:'selling costs use up the whole price'}
   const q=quote({catId,itemId,liq,cond:'good',complete:'complete',customResale:net},rates)
+  /* Scout buys outright to double the money. A lower rate set by hand for this kind of thing still wins. */
+  if(rates.scoutPays!=='rates'){
+    const set=Number(rates.itemBuys?.[itemId]||rates.scoutBuys?.[catId])||0,half=100/q.buyMult,pct=Math.min(set||half,half)
+    const most=Math.min(net*pct/100,net-q.buyFloor)
+    if(most<1)return {...base,buy:0,loan:0,buyPct:pct,why:'it would not clear your '+money(q.buyFloor)+' minimum'}
+    const times=q.buyMult===2?'double your money':'get back '+q.buyMult+' times your money'
+    /* Rounded down, so the last few dollars never break the rule. */
+    return {...base,buy:(most<5?Math.floor(most):Math.floor(most/5+1e-9)*5)*units,loan:q.loan*units,buyPct:pct,doubles:true,
+      why:net-q.buyFloor<net*pct/100?'leaves you at least '+money(q.buyFloor):pct<half?Math.round(pct)+'% of what it sells for, the rate you set':'pay low enough to '+times}
+  }
   const cap=Math.min(net*q.buyPct/100,net-q.buyFloor,net/q.buyMult)
   if(cap<1)return {...base,buy:0,loan:0,buyPct:q.buyPct,why:'it would not clear your '+money(q.buyFloor)+' minimum'}
   return {...base,buy:q.buy*units,loan:q.loan*units,buyPct:q.buyPct,why:capWhy(q)}

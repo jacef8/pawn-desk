@@ -75,23 +75,25 @@ def test_result(b):
     w,h=Image.open(io.BytesIO(base64.b64decode(p.sent[-1]['frames'][0]))).size;assert max(w,h)>=1200
     found=text(p,'#photoFound');assert '$100 to $130' in found and '4 sales' in found and '$140 to $160' in found and '$250' in found
     assert p.input_value('#photoAsk')=='25' and 'BUY' in text(p,'#photoVerdict')
-    cap=text(p,'#photoCap');assert cap=='$30',cap   # $115 x 25% for a speaker, to the nearest $5
+    cap=text(p,'#photoCap');assert cap=='$55',cap   # half of $115, rounded down to a $5
     left,right=p.locator('.found').bounding_box(),p.locator('.yours').bounding_box()
     assert abs(left['y']-right['y'])<2 and right['x']>left['x']+left['width'] and right['y']+right['height']<844
     for q in ('#photoCategory','#photoCond','#photoComplete'):
         assert p.locator(q).evaluate('e=>{const c=document.createElement("canvas").getContext("2d");c.font=getComputedStyle(e).font;return c.measureText(e.selectedOptions[0].textContent).width+34<=e.clientWidth}'),q
     fits(p);shot(p,'2-result',True)
-    p.fill('#photoAsk','45');assert 'OFFER $30' in text(p,'#photoVerdict')
+    p.fill('#photoAsk','70');assert 'OFFER $55' in text(p,'#photoVerdict')
     p.fill('#photoAsk','110');assert 'PASS' in text(p,'#photoVerdict')
-    p.select_option('#photoCond','fair');assert int(text(p,'#photoCap')[1:])<30
+    p.select_option('#photoCond','fair');assert int(text(p,'#photoCap')[1:])<55
     p.select_option('#photoCond','good');p.fill('#photoAsk','40');p.fill('#photoFees','5');p.click('#photoLog');p.wait_for_selector('.logList')
     row=json.loads(p.evaluate("localStorage.getItem('pawnDeskDeals')"))[0]
     assert row['itemName'].startswith('Turtlebox') and row['model']=='Ranger' and row['loan']==40 and row['expenses']==5 and row['dealKind']=='buy'
     return p
 def test_rates_from_setup(b):
     p=page_for(b);p.evaluate("localStorage.setItem('pawnDeskState',localStorage.getItem('pawnDeskState')||'{}')")
-    key=p.evaluate("import('./js/storage.js').then(m=>{const r=m.loadRates();r.buys={...r.buys,elec:60};m.saveRates(r)})");p.reload();p.wait_for_selector('#photoFile',state='attached')
-    pick(p,file());settled(p);assert int(text(p,'#photoCap')[1:])>30,text(p,'#photoCap');return p
+    key=p.evaluate("import('./js/storage.js').then(m=>{const r=m.loadRates();r.scoutPays='rates';r.buys={...r.buys,elec:60};m.saveRates(r)})");p.reload();p.wait_for_selector('#photoFile',state='attached')
+    pick(p,file());settled(p);assert text(p,'#photoCap')=='$60',text(p,'#photoCap')
+    p.locator('.dock [data-tab="setup"]').click();p.evaluate("import('./js/storage.js').then(m=>m.saveRates({...m.loadRates(),buys:{}}))");p.reload();p.wait_for_selector('#scoutPays');p.locator('.dock [data-tab="scout"]').click();pick(p,file());settled(p);assert text(p,'#photoCap')=='$30'
+    p.locator('.dock [data-tab="setup"]').click();p.select_option('#scoutPays','double');p.locator('.dock [data-tab="scout"]').click();assert text(p,'#photoCap')=='$55';return p
 def test_asking_only_is_an_estimate(b):
     p=page_for(b);p.comps=[];pick(p,file());settled(p)
     assert 'None found' in text(p,'#photoFound') and 'asking prices' in text(p,'#photoPay') and text(p,'#photoCap').startswith('$')
@@ -125,8 +127,8 @@ def test_gun_uses_gun_sales_never_ebay(b):
 def test_save_pawn_and_bring_in(b):
     p=page_for(b);pick(p,file());settled(p);p.click('#photoKeep');p.wait_for_function("document.querySelector('#photoKeep').textContent.includes('✓')")
     p.click('#photoPawn');assert p.locator('.priceGrid').is_visible() and 'Ranger' in p.input_value('#q');assert '$' in text(p,'#offerCard');shot(p,'6-price')
-    p.locator('.dock [data-tab="scout"]').click();assert 'Pay up to $30' in text(p,'#photoHistory');shot(p,'7-home')
-    p.click('[data-saved-photo]');assert text(p,'#photoCap')=='$30' and p.input_value('#photoAsk')=='25' and 'Saved' in text(p,'#photoNote')
+    p.locator('.dock [data-tab="scout"]').click();assert 'Pay up to $55' in text(p,'#photoHistory');shot(p,'7-home')
+    p.click('[data-saved-photo]');assert text(p,'#photoCap')=='$55' and p.input_value('#photoAsk')=='25' and 'Saved' in text(p,'#photoNote')
     p.click('#photoBack')
     old={'version':1,'items':[{'product':'Saved Ooni','time':1700000000000,'cost':'23','category':'appl','expectedResale':'300','rows':[]}]}
     for n in ('1 item','0 items'):
@@ -160,11 +162,12 @@ def test_brand_only_asks_when_unsure(b):
     p.locator('[data-line="Ranger"]').click();only_rangers(p);assert 'You picked' in text(p,'#photoNote')
     p.locator('[data-line="Gen 3"]').click();settled(p);assert 'Gen 3' in text(p,'#photoTitle') and 'Ranger' not in text(p,'#photoTitle')+text(p,'#photoListings');return p
 def test_teach_it_what_you_would_pay(b):
-    p=page_for(b);pick(p,file());settled(p);assert text(p,'#photoCap')=='$30';p.locator('#photoRate summary').click();p.fill('#rateAmount','50');assert '44%' in text(p,'#rateSay'),text(p,'#rateSay')
-    shot(p,'11-rate',True);p.locator('[data-rate=item]').click();assert text(p,'#photoCap')=='$50';p.fill('#rateAmount','90');assert 'stops this one at $58' in text(p,'#rateSay') and p.locator('[data-rate=item]').is_disabled()
-    p.click('#photoBack');pick(p,file());settled(p);assert text(p,'#photoCap')=='$50'
-    p.locator('#photoRate summary').click();p.fill('#rateAmount','40');p.locator('[data-rate=cat]').click();assert text(p,'#photoCap')=='$50'   # the item's own rate still wins
-    p.locator('.dock [data-tab="setup"]').click();assert '44%' in text(p,'#learned');p.click('[data-drop-rate]');p.locator('.dock [data-tab="scout"]').click();assert text(p,'#photoCap')=='$40',text(p,'#photoCap');return p
+    p=page_for(b);pick(p,file());settled(p);assert 'double your money' in text(p,'#photoNumbers');p.locator('#photoRate summary').click();p.fill('#rateAmount','40');assert '35%' in text(p,'#rateSay'),text(p,'#rateSay')
+    shot(p,'11-rate',True);p.locator('[data-rate=item]').click();assert text(p,'#photoCap')=='$40',text(p,'#photoCap');p.fill('#rateAmount','90');assert 'stops this one at $58' in text(p,'#rateSay') and p.locator('[data-rate=item]').is_disabled()
+    p.click('#photoBack');pick(p,file());settled(p);assert text(p,'#photoCap')=='$40'
+    p.locator('#photoRate summary').click();p.fill('#rateAmount','30');p.locator('[data-rate=cat]').click();assert text(p,'#photoCap')=='$40'   # the item's own rate still wins
+    p.locator('.dock [data-tab="setup"]').click();assert '35%' in text(p,'#learned') and '27%' in text(p,'#learned');p.click('[data-drop-rate]');p.locator('.dock [data-tab="scout"]').click();assert text(p,'#photoCap')=='$30',text(p,'#photoCap')
+    p.locator('.dock [data-tab="setup"]').click();p.click('[data-drop-scout]');p.locator('.dock [data-tab="scout"]').click();assert text(p,'#photoCap')=='$55';return p
 def test_type_a_name(b):
     p=page_for(b);p.fill('#scoutName','Turtlebox Ranger');p.click('#scoutSearch button');settled(p);assert 'Turtlebox Ranger' in text(p,'#photoTitle') and not p.sent and '$250' in text(p,'#photoFound');return p
 def test_price_tab_is_left_alone(b):
