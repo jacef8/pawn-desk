@@ -117,3 +117,22 @@ export function decide(cost,deal,proof){
   return {word:'PASS',tone:'pass',line:'Not enough room. The most your rule pays is '+money(deal.buy)+'.'}
 }
 export {catById,CATALOG,ebayBlindReason}
+
+// A retail ceiling can rule a purchase out, but cannot establish resale.
+export function retailCheck(p,stores,rates){
+  const fresh=stores.filter(o=>o.kind==='Asking' && o.condition==='New' && o.variant_match==='exact' &&
+    !['OutOfStock','Discontinued'].includes(o.availability) && (!o.currency || o.currency==='USD') &&
+    Number.isFinite(+o.price) && +o.price>0)
+  if(!fresh.length)return null
+  const matched=fresh.filter(o=>['same_product','exact_model'].includes(o.match_level))
+  if(!matched.length)return {answer:{word:'CHECK MATCH',tone:'check',line:'Confirm the model and size before using these store prices.'}}
+  const low=Math.min(...matched.map(o=>Math.round(+o.price*100)))
+  const total=low*p.units
+  const diff=Math.round(+p.asking*100)-total
+  const pass=p.asking!=='' && diff>=0
+  const dollars=cents=>'$'+(cents/100).toFixed(2)
+  const cap=offer({...p.type,resale:low/100,kind:'asking',grade:p.grade,complete:p.complete,fees:p.fees,units:p.units},rates)
+  const line=pass?(diff?dollars(diff)+' above':'Same as')+' the lowest new price of '+dollars(total)+'.':
+    'New retail starts at '+dollars(total)+' for '+(p.units===1?'one':p.units)+'. Verify a sale before buying.'
+  return {cap:cap?.buy,answer:{word:pass?'PASS':'CHECK FIRST',tone:pass?'pass':'check',line}}
+}

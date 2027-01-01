@@ -3,7 +3,7 @@
    state and helpers once, so this file never imports the screens back. */
 import { CATALOG, LIQ_ADJ, catById, itemById, ebayBlindReason, isFirearm } from './catalog.js';
 import { money } from './pricing.js';
-import { offer, decide, evidence, classify, bookRow, usableSales, NEEDED } from './deal.js';
+import { retailCheck, offer, decide, evidence, classify, bookRow, usableSales, NEEDED } from './deal.js';
 import { median, tidy, isEbay, adoptSaved, productLines, pickLine, titleParts, sensible } from './scanlib.js';
 import { framesFromFile, shrink, soldPrices } from './photo.js';
 import { identifyPhoto, matchPhoto, askingPrices, barcodeListings, researchPhoto, fetchGunComps } from './api.js';
@@ -290,8 +290,9 @@ function work(p) {
   if (basis) { basis.raw = basis.price; if (learned?.state === 'on') basis.price *= learned.factor; basis.price = Math.round(basis.price * 100) / 100; }
   const deal = basis?.price > 0 ? offer({ ...p.type, resale:basis.price, kind:basis.kind, grade:p.grade, complete:p.complete, fees:p.fees, units:p.units }, state.rates) : null;
   const proof = basis?.kind === 'gun' ? basis.count >= NEEDED ? { ok:true, why:'Based on ' + basis.count + ' gun sales.' } : { ok:false, why:'Only ' + count(basis.count, 'sale') + ' found for this gun. Check it yourself first.' } : evidence(basis);
-  const answer = decide(p.asking, deal, proof);
-  return { odd, own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...asks, ...stores].sort((a, b) => (b.kind === 'Sold') - (a.kind === 'Sold') || (b.condition === want) - (a.condition === want)) };
+  const retail = !basis && !isGun && !busy(p) ? retailCheck(p, stores, state.rates) : null;
+  const answer = retail?.answer || decide(p.asking, deal, proof);
+  return { retail, odd, own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...asks, ...stores].sort((a, b) => (b.kind === 'Sold') - (a.kind === 'Sold') || (b.condition === want) - (a.condition === want)) };
 }
 
 const busy = p => Object.values(p.busy).some(Boolean);
@@ -321,6 +322,13 @@ function foundHTML(p, w) {
 const from = b => ({ manual:'From the price you typed', gun:'From ' + count(b.count, 'gun sale'), sold:'From ' + count(b.count, 'sale'), book:'From your price list', asking:'Estimate from asking prices. Check what one sold for.' })[b.kind];
 
 function payHTML(p, w) {
+  if (w.retail) {
+    const {cap,answer} = w.retail;
+    const label = answer.word === 'PASS' ? 'PASS' : cap == null ? answer.word : cap > 0 ? money(cap) : 'Pass';
+    const note = answer.word === 'CHECK MATCH' ? 'Verify model and size' : cap == null ? 'Choose the item type below' :
+      (answer.word === 'PASS' ? 'Retail scenario: '+money(cap) : 'Retail scenario only')+' · Resale unverified';
+    return `<span>${answer.word === 'PASS' ? 'At their price' : 'Pay up to'}</span><strong id="photoCap">${label}</strong><small>${note}</small>`;
+  }
   const d = w.deal, waiting = busy(p);
   const why = w.unsettled ? p.hold ? 'Pick which one it is first' : 'Working out which model' : d ? from(w.basis) : waiting && !w.basis ? 'Checking prices first' : w.basis && !p.type.catId ? 'Pick the item type below' : 'No price yet. Type what it sells for below.';
   return `<span>Pay up to${p.units > 1 ? ' for all ' + p.units : ''}</span><strong id="photoCap">${d ? d.buy > 0 ? money(d.buy) : 'Pass' : waiting && !w.basis ? '…' : '—'}</strong><small>${esc(why)}</small>`;
