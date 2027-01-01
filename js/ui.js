@@ -183,7 +183,7 @@ function photoPriceHTML(){
     ${p.image?`<img class="photoPreview" src="${esc(p.image)}" alt="Your item">`:''}
     <p class="hint" role="status">${esc(p.status||'')}</p>
     ${p.choices?`<div class="photoChoices">${p.choices.map((item,i)=>`<button type="button" class="btn ghost" data-photo-choice="${i}">${esc([item.brand,item.name].filter(Boolean).join(' '))}</button>`).join('')}</div>`:''}
-    ${p.item?`<h2 class="photoName">${esc(p.item.name)}${p.item.model && !p.item.name.toLowerCase().includes(p.item.model.toLowerCase())?' · '+esc(p.item.model):''}</h2><p class="hint">${sel.cond==='new'?'New':esc(COND[sel.cond].label)} pricing · ${esc(COMPLETE[sel.complete].label)} · Check details</p>
+    ${p.item?`<h2 class="photoName">${esc(p.item.name)}${p.item.model && !p.item.name.toLowerCase().includes(p.item.model.toLowerCase())?' · '+esc(p.item.model):''}</h2><p class="hint">${sel.cond==='new'?'New':esc(COND[sel.cond].label)} pricing · ${esc(COMPLETE[sel.complete].label)} · Check details</p>${p.item.readerNote?`<p class="hint">${esc(p.item.readerNote)}</p>`:''}
       <div class="photoDecision"><span>Buy up to</span><strong id="photoCap">${v?money(v.cap):'—'}</strong><div class="photoNumbers"><div><span>Selling estimate</span><b id="photoSale">${v?money(v.sale):'—'}</b></div><div><span>Projected profit</span><b id="photoProfit">${v&&v.profit!=null?money(v.profit):'—'}</b></div></div></div>
       <p class="hint">${p.manual?'Your selling-price scenario.':p.soldCount>=4?`${p.soldCount} matching completed sales. Check condition and accessories.`:p.report||p.errors?.length?'Too few matching sales to quote a buy price.':'Waiting for sale evidence.'} ${sel && !sel.catId?'Choose a category under Details.':''}</p>
       ${retail?`<p class="hint">New asking price · ${esc(retail.shop)} ${money(+retail.price)} · Resale unverified by this listing</p>`:''}
@@ -256,7 +256,7 @@ function selectPhotoItem(item,seq){
   const p=state.photo;
   const raw=String(item.name||'').trim(),brand=String(item.brand||'').trim();
   const name=(brand && !raw.toLowerCase().includes(brand.toLowerCase())?brand+' '+raw:raw).trim();
-  p.item={name,category:item.category,condition:item.condition,missing:item.missing_parts,brand:String(item.brand||''),model:String(item.model||''),evidence:String(item.evidence||'')};
+  p.item={name,readerNote:String(item.reader_note||''),category:item.category,condition:item.condition,missing:item.missing_parts,brand:String(item.brand||''),model:String(item.model||''),evidence:String(item.evidence||'')};
   if(p.asking==='' && /^\d+(?:\.\d{1,2})?$/.test(String(item.tag_price||''))){p.asking=String(item.tag_price);p.tagDetected=true;}
   p.choices=null;state.sel=photoSelection(p.item);
   if(['new','like','good','fair','rough'].includes(item.condition))state.sel.cond=item.condition;
