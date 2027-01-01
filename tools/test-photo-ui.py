@@ -213,6 +213,11 @@ def test_lessons_are_shared(b):
     def sync(r):
         d=r.request.post_data_json;got.append(d);r.fulfill(json={'ok':True,'mode':'disk','rows':[dict(id='type:turtlebox|ranger',kind='type',saw='turtlebox|ranger',name='Ranger',catId='music',ts=5)]})
     p.route('**/sync',sync);p.reload();p.wait_for_timeout(600);assert got and got[0]['store']=='lessons';pick(p,file());settled(p);assert p.input_value('#photoCategory')=='music';return p
+def test_unnamed_photo_looks_online(b):
+    p=page_for(b);p.answer={'items':[],'barcodes':[],'note':'Claude’s account is out of money.'};p.match={'match':None,'titles':['Turtlebox Ranger Speaker | Bass Pro','Turtlebox Ranger Speaker - REI','Turtlebox Gen 3 Speaker']}
+    pick(p,file());p.wait_for_selector('[data-photo-choice]');assert p.locator('[data-photo-choice]').count()==2 and 'look like it online' in text(p,'.listSay');fits(p)
+    p.locator('[data-photo-choice]').first.click();settled(p);assert text(p,'#photoTitle')=='Turtlebox Ranger Speaker' and '$250' in text(p,'#photoFound')
+    p.click('#photoBack');p.match={'match':None};pick(p,file());p.wait_for_selector('#scanAgain');assert 'out of money' in text(p,'.scanCard');return p
 def test_add_a_device(b):
     p=page_for(b);p.route('**/pair/new',lambda r:(p.sent.append((r.request.headers.get('x-pawn-token'),r.request.post_data_json)),r.fulfill(json={'ok':True,'code':'042917','seconds':300})))
     p.evaluate("import('./js/storage.js').then(m=>m.saveRates({...m.loadRates(),buys:{elec:33}}))");p.reload()

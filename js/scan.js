@@ -99,20 +99,33 @@ async function run(s, from = 0) {
       if (!found.length && result.barcodes?.length) found = await fromBarcode(result.barcodes[0]);
       if (!live()) return;
       const preview = await shrink(frames[0]);
+      let online = false;
+      /* Nobody could name it, so look for the same picture online before giving up. */
+      if (!found.length) {
+        step(s, 'item', 'now', 'Looking for the same thing online');
+        found = fromPhotos((await matchPhoto(preview, {}, live).catch(() => ({})))?.titles);
+        online = found.length > 0;
+      }
       if (!live()) return;
+      if (!found.length && result.note) s.note = result.note;
       const code = found.length === 1 && result.barcodes?.length === 1 ? result.barcodes[0].code : '';
       if (result.choose) { for (const item of found) item.reader = /^(OpenAI|Claude) says/.exec(item.reader_note || '')?.[1] || ''; found = rank(found); }
       for (const item of found) s.items.push(makeItem(item, found.length === 1 || result.choose ? preview : item.thumbnail || preview, code, !result.choose));
-      if (!many) s.choose = result.choose ? 'ai' : !result.items?.length && found.length ? 'barcode' : '';
+      if (!many) s.choose = online ? 'online' : result.choose ? 'ai' : !result.items?.length && found.length ? 'barcode' : '';
     }
   } catch (error) {
     if (live()) fail(s, error.message || 'Could not read this photo. Try again.');
     return;
   }
-  if (!s.items.length) return fail(s, 'Could not tell what this is. Try a closer photo of the label, or type the name instead.');
-  if (s.items.length === 1) return openItem(s, s.items[0]);
+  if (!s.items.length) return fail(s, 'Could not tell what this is. ' + (s.note ? s.note + ' ' : '') + 'Try a closer photo of the label, or type the name instead.');
+  if (s.items.length === 1 && s.choose !== 'online') return openItem(s, s.items[0]);
   s.view = 'list';
   top();
+}
+
+function fromPhotos(titles) {
+  const names = (titles || []).map(t => String(t).split(/\s[|–—-]\s/)[0].trim()).filter(t => t.length >= 6);
+  return [...new Map(names.map(n => [tidy(n), n])).values()].slice(0, 5).map(name => ({ name, brand:'', model:'', evidence:'A picture online looks like your photo.', reader_note:'A picture online looks like your photo.' }));
 }
 
 async function fromBarcode({ code, names }) {
@@ -460,7 +473,7 @@ function askHTML(s) {
 }
 
 function listHTML(s) {
-  const say = s.choose === 'ai' ? 'The two AIs disagree. Tap the one that matches what you’re holding.' : s.choose === 'barcode' ? 'The barcode matches these. Tap the right one.' : 'Found ' + s.items.length + ' items. Tap one to get its price.';
+  const say = s.choose === 'ai' ? 'The two AIs disagree. Tap the one that matches what you’re holding.' : s.choose === 'online' ? 'Not sure what this is. These look like it online. Tap the right one, or tap Done and type the name.' : s.choose === 'barcode' ? 'The barcode matches these. Tap the right one.' : 'Found ' + s.items.length + ' items. Tap one to get its price.';
   return `<div class="scout"><div class="sButtons one"><button type="button" class="btn" id="photoBack">Done</button></div><p class="listSay" role="status">${esc(say)}</p>
     <div class="photoChoices">${s.items.map((p, i) => `<button type="button" data-photo-choice="${i}"><img src="${esc(p.image)}" alt=""><span><b>${esc(p.item.name)}</b><small>${esc(noteFor(p))}</small>${p.fresh && !busy(p) && work(p).deal?.buy > 0 ? `<small>Pay up to ${money(work(p).deal.buy)}</small>` : ''}</span></button>`).join('')}</div></div>`;
 }
