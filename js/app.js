@@ -5,9 +5,9 @@ import { importPhotoHistory } from "./storage.js";
 import { syncLessons } from "./learn.js";
 import { search } from "./search.js";
 import { buildIndex } from "./search.js";
-import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.1531";
+import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.1700";
 
-export const APP_BUILD = "0101.1531";
+export const APP_BUILD = "0101.1700";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");

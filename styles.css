@@ -456,6 +456,9 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .sCol{display:grid;gap:14px;align-content:start;min-width:0}
 .sCard{background:#fffdf8;border:2px solid #2c4033;border-radius:18px;padding:16px;min-width:0}
 .sCard[hidden]{display:none}
+.fixBox>summary{display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;list-style:none}.fixBox>summary::-webkit-details-marker{display:none}
+.fixBox>summary::after{content:"+";margin-left:auto;font-size:26px;line-height:1;font-weight:700;color:#2c4033}.fixBox[open]>summary::after{content:"−"}
+.fixBox>summary b{display:block;font:700 17px/1.25 system-ui;color:#17251c}.fixBox>summary small{display:block;margin-top:3px;font-size:15px;line-height:1.35;color:#33443a}
 .sCard>h3,#photoLines h3,.sCard .found h3{font:700 17px/1.25 system-ui;margin:0 0 10px;color:#17251c}
 .sButtons{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px}.sButtons.one{grid-auto-flow:row}
 .sButtons+.sButtons{margin-top:10px}

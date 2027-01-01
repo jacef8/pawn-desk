@@ -373,6 +373,12 @@ function rateHTML(p) {
     <div class="sButtons">${item ? `<button type="button" class="btn" data-rate="item" disabled>For every ${esc(item.split(' — ')[0].replace(' / ', ' or ').toLowerCase())}</button>` : ''}<button type="button" class="btn" data-rate="cat" disabled>For all ${esc(cat.toLowerCase())}</button></div></details>`;
 }
 
+/* What the folded box holds, so it only needs opening when one of these is wrong. */
+const guessed = p => [!p.type.catId && 'Pick the item type', ...[[GRADES, p.grade], [DONE, p.complete]].map(([rows, v]) => rows.find(([id]) => id === v)?.[1]),
+  count(p.units, 'item'), p.typed && 'You typed ' + short(+p.price), +p.fees > 0 && short(+p.fees) + ' selling costs'].filter(Boolean).join(' · ');
+/* Without a price or a type there is no answer until someone fills it in. */
+const needsFix = (p, w) => !busy(p) && !p.hold && (!w.basis || !p.type.catId);
+
 function itemHTML(s) {
   const p = s.p, w = work(p), draft = p.draft || p.item;
   return `<div class="scout scoutItem">
@@ -402,7 +408,7 @@ function itemHTML(s) {
         <p class="hint" id="photoSaveMsg" role="status"></p></section>
     </div>
     <div class="sCol">
-      <section class="sCard"><h3>About this one</h3>
+      <section class="sCard"><details class="fixBox" id="photoFix" ${p.fixOpen || needsFix(p, w) ? 'open' : ''}><summary><span><b>Fix what Scout got wrong</b><small id="photoFixNow">${esc(guessed(p))}</small></span></summary>
         <div class="photoFacts">
           <label class="lbl wide">Item type<select id="photoCategory" class="num"><option value="">Pick one</option>${options(CATALOG.map(c => [c.id, c.label]), p.type.catId)}</select></label>
           <label class="lbl">Condition<select id="photoCond" class="num">${options(GRADES, p.grade)}</select></label>
@@ -415,7 +421,7 @@ function itemHTML(s) {
         <details class="math" id="photoDetails" ${p.details ? 'open' : ''}><summary>Fix the name or search again</summary>
           <div class="photoEdit"><label class="lbl">Item name<input id="photoName" class="num" value="${esc(draft.name)}"></label><label class="lbl">Brand<input id="photoBrand" class="num" value="${esc(draft.brand)}"></label><label class="lbl">Model<input id="photoModel" class="num" value="${esc(draft.model)}"></label><button type="button" class="btn primary" id="photoResearchAgain">Check prices again</button></div>
           ${p.item.evidence ? `<p class="hint">Why it was named this: ${esc(p.item.evidence)}</p>` : ''}</details>
-      </section>
+      </details></section>
       <section class="sCard" id="photoListings" ${w.all.length ? '' : 'hidden'}>${listingsHTML(w)}</section>
     </div>
   </div>`;
@@ -443,6 +449,9 @@ function paintItem(s, p) {
   $('photoTag').hidden = !p.tagRead;
   if (!p.typed && document.activeElement !== $('photoSell')) $('photoSell').value = w.basis?.price ?? '';
   if ($('photoCategory').value !== p.type.catId) $('photoCategory').value = p.type.catId;
+  $('photoFixNow').textContent = guessed(p);
+  /* Opens by itself, never shuts by itself: someone may be typing in it. */
+  if (p.fixOpen == null && needsFix(p, w)) $('photoFix').open = true;
   const m = $('photoMatch'), thumb = p.match && https(p.match.thumbnail);
   m.hidden = !thumb;
   if (thumb && !m.firstChild) m.innerHTML = `<img src="${esc(thumb)}" alt="Online match"><figcaption>${https(p.match.url) ? `<a href="${esc(https(p.match.url))}" target="_blank" rel="noopener noreferrer">Online match</a>` : 'Online match'}</figcaption>`;
@@ -458,7 +467,7 @@ function wireLines(s, p) {
     try { learnName(p.read, p.item, p.code); } catch {}
     prices(s, p); paintItem(s, p);
   });
-  if ($('lineOther')) $('lineOther').onclick = () => { $('photoDetails').open = true; $('photoName').focus(); $('photoName').scrollIntoView({ block:'center' }); };
+  if ($('lineOther')) $('lineOther').onclick = () => { p.fixOpen = $('photoFix').open = $('photoDetails').open = true; $('photoName').focus(); $('photoName').scrollIntoView({ block:'center' }); };
 }
 
 /* ---------- the other screens ---------- */
@@ -628,6 +637,7 @@ export function wirePhoto() {
     document.querySelectorAll('[data-rate]').forEach(x => { x.disabled = true; });
     paint();
   });
+  $('photoFix').firstElementChild.addEventListener('click', () => { p.fixOpen = !$('photoFix').open; });
   on('photoDetails', 'toggle', e => { p.details = e.target.open; });
   on('photoAsk', 'input', e => { p.asking = e.target.value; p.tagRead = false; paint(); });
   on('photoAsk', 'keydown', e => { if (e.key === 'Enter') e.target.blur(); });
@@ -653,7 +663,7 @@ export function wirePhoto() {
     const d = p.draft || p.item, name = d.name.trim().slice(0, 160);
     if (name.length < 3) return;
     if (p.draft) { p.item = { ...p.item, name, brand:d.brand.trim().slice(0, 80), model:d.model.trim().slice(0, 100), label_text:'', size:'', typed:true }; try { learnName(p.read, p.item, p.code); } catch {} p.ask = null; p.type = typeFor(name, p.type.catId); }
-    p.draft = null; p.details = false; p.saved = false; p.kept = false;
+    p.draft = null; p.details = false; p.fixOpen = null; p.saved = false; p.kept = false;
     lookUp(s, p); top();
   });
   on('useFix', 'click', () => { p.draft = { ...p.item, ...p.ask }; $('photoResearchAgain').click(); });

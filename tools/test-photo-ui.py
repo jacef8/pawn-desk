@@ -58,6 +58,8 @@ def page_for(browser,width=390):
 def pick(page,*files):page.set_input_files('#photoFile',list(files))
 def settled(page):page.wait_for_function("document.querySelector('#photoFound')&&!document.querySelector('.spin')")
 def text(page,q):return page.inner_text(q)
+def unfold(page):
+    if not page.evaluate("document.querySelector('#photoFix').open"):page.click('#photoFix>summary')
 def shot(page,name,full=False):
     if not SHOTS:return
     if full:
@@ -78,6 +80,8 @@ def test_result(b):
     cap=text(p,'#photoCap');assert cap=='$55',cap   # half of $115, rounded down to a $5
     left,right=p.locator('.found').bounding_box(),p.locator('.yours').bounding_box()
     assert abs(left['y']-right['y'])<2 and right['x']>left['x']+left['width'] and right['y']+right['height']<844
+    assert not p.locator('#photoCond').is_visible() and text(p,'#photoFixNow')=='Good · Everything · 1 item',text(p,'#photoFixNow')
+    unfold(p)
     for q in ('#photoCategory','#photoCond','#photoComplete'):
         assert p.locator(q).evaluate('e=>{const c=document.createElement("canvas").getContext("2d");c.font=getComputedStyle(e).font;return c.measureText(e.selectedOptions[0].textContent).width+34<=e.clientWidth}'),q
     fits(p);shot(p,'2-result',True)
@@ -98,7 +102,7 @@ def test_asking_only_is_an_estimate(b):
     p=page_for(b);p.comps=[];pick(p,file());settled(p)
     assert 'None found' in text(p,'#photoFound') and 'asking prices' in text(p,'#photoPay') and text(p,'#photoCap').startswith('$')
     assert 'CHECK FIRST' in text(p,'#photoVerdict')
-    p.fill('#photoSell','200');assert 'price you typed' in text(p,'#photoPay') and 'BUY' in text(p,'#photoVerdict')
+    unfold(p);p.fill('#photoSell','200');assert 'price you typed' in text(p,'#photoPay') and 'BUY' in text(p,'#photoVerdict')
     p.select_option('#photoCategory','');assert 'item type' in text(p,'#photoPay').lower();return p
 def test_nothing_found(b):
     p=page_for(b);p.comps=[];p.asks=[];p.offers=[];pick(p,file());settled(p)
@@ -136,16 +140,25 @@ def test_save_pawn_and_bring_in(b):
     p.locator('[data-saved-photo]').filter(has_text='Ooni').click();assert p.input_value('#photoAsk')=='23' and text(p,'#photoCap')=='—'
     p.click('#photoBack');d=p.locator('[data-drop-photo]').first;d.click();d.click();assert len(json.loads(p.evaluate("localStorage.getItem('pawndesk_photo_history')")))==1
     return p
+def test_fix_box(b):
+    p=page_for(b);pick(p,file());settled(p);box="document.querySelector('#photoFix').open"
+    assert not p.evaluate(box);assert 'Fix what Scout got wrong' in text(p,'#photoFix') and 'About this one' not in text(p,'#view')
+    p.click('#photoFix>summary');assert p.evaluate(box);p.select_option('#photoCond','fair');p.fill('#photoUnits','2');p.fill('#photoFees','5')
+    assert text(p,'#photoFixNow')=='Fair · Everything · 2 items · $5 selling costs',text(p,'#photoFixNow');fits(p);shot(p,'16-fix-open',True)
+    p.click('#photoFix>summary');assert not p.evaluate(box);p.fill('#photoAsk','20');assert not p.evaluate(box)
+    p=page_for(b);p.comps=[];p.asks=[];p.offers=[];pick(p,file());settled(p);assert p.evaluate(box),'no price should open it'
+    p.locator('#photoSell').press_sequentially('120',delay=60);assert p.evaluate(box) and p.input_value('#photoSell')=='120' and 'You typed $120' in text(p,'#photoFixNow')
+    p.click('#photoFix>summary');p.fill('#photoAsk','30');assert not p.evaluate(box),'closed stays closed';return p
 def test_typing_is_not_interrupted(b):
     p=page_for(b);p.hold=False;pick(p,file());p.wait_for_selector('#photoAsk');p.fill('#photoAsk','');p.locator('#photoAsk').press_sequentially('36.50',delay=250);settled(p);assert p.input_value('#photoAsk')=='36.50';return p
 def test_search_again(b):
-    p=page_for(b);pick(p,file());settled(p);p.locator('#photoDetails summary').click();p.fill('#photoName','Turtlebox Gen 3 speaker');p.fill('#photoModel','Gen 3');p.click('#photoResearchAgain');settled(p)
+    p=page_for(b);pick(p,file());settled(p);unfold(p);p.locator('#photoDetails summary').click();p.fill('#photoName','Turtlebox Gen 3 speaker');p.fill('#photoModel','Gen 3');p.click('#photoResearchAgain');settled(p)
     assert 'Gen 3' in text(p,'.photoName') and 'details you typed' in text(p,'#photoNote') and 'None found' in text(p,'#photoFound');return p
 def deals(p,rows):
     p.evaluate("rows=>localStorage.setItem('pawnDeskDeals',JSON.stringify(rows))",[dict(_id='d%d'%i,ts=i,updated=i,day=FRESH,soldDay=FRESH,status='sold',dealKind='buy',loan=10,cond='good',catLabel='Electronics',**{'source':'Photo. From 4 sales',**r}) for i,r in enumerate(rows)])
     p.evaluate("location.hash='scout'");p.reload();p.wait_for_selector('#photoFile',state='attached')
 def rename(p,name,model):
-    p.locator('#photoDetails summary').click();p.fill('#photoName',name);p.fill('#photoModel',model);p.click('#photoResearchAgain');settled(p)
+    unfold(p);p.locator('#photoDetails summary').click();p.fill('#photoName',name);p.fill('#photoModel',model);p.click('#photoResearchAgain');settled(p)
 TITLES=[('TurtleBox Thunderhead Gray Waterproof Bluetooth Gen 3 Speaker',379.99,'New'),('Turtlebox Portable Waterproof Speaker Ivory',199.95,'New'),('Turtlebox Ranger Outdoor Bluetooth Speaker (Gray)',209.99,'New'),('NIB Turtlebox Gen 3 Portable Speaker',455,'New'),('TurtleBox Grande Outdoor Speaker',650,'New'),('Turtlebox Ranger Wireless Speaker Orange',152.99,'Used'),('Turtlebox Ranger Loud Outdoor Speaker Orange',169.99,'Used'),('Turtlebox Ranger Speaker',180,'Used'),('NIB Turtlebox Gen 3 Speaker Fall Foliage',1099.99,'New')]
 def turtlebox(b,**extra):
     p=page_for(b);p.answer={'items':[dict(RANGER,name='portable speaker',model='',tag_price='250.00',reader_note='OpenAI only. Claude’s account is out of money. Check the name.',**extra)]}
@@ -187,7 +200,7 @@ def test_a_right_reading_is_never_swapped(b):
     for _ in range(3):pick(p,file());settled(p);rename(p,'Turtlebox Gen 3 speaker','Gen 3');p.click('#photoBack')
     pick(p,file());settled(p);assert 'Ranger' in text(p,'.photoName') and 'Gen 3' in text(p,'.askFix');return p
 def test_learns_barcode_and_type(b):
-    p=page_for(b);p.answer={'items':[RANGER],'barcodes':[{'code':'012345678905','names':[]}]};pick(p,file());settled(p);p.select_option('#photoCategory','music');rename(p,'Turtlebox Gen 3 speaker','Gen 3');p.click('#photoBack')
+    p=page_for(b);p.answer={'items':[RANGER],'barcodes':[{'code':'012345678905','names':[]}]};pick(p,file());settled(p);unfold(p);p.select_option('#photoCategory','music');rename(p,'Turtlebox Gen 3 speaker','Gen 3');p.click('#photoBack')
     pick(p,file());settled(p);assert 'Gen 3' in text(p,'.photoName') and 'barcode' in text(p,'#photoNote');p.click('#photoBack')
     p.answer={'items':[RANGER]};pick(p,file());settled(p);assert p.input_value('#photoCategory')=='music';return p
 def test_learns_from_sales(b):
