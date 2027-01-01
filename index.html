@@ -6,24 +6,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="Pawn Desk">
-  <meta name="theme-color" content="#070910">
-  <title>The Pawn Desk</title>
+  <meta name="apple-mobile-web-app-title" content="Scout">
+  <meta name="theme-color" content="#16241b">
+  <title>Scout</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" href="favicon-32.png?v=2" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
-  <link rel="stylesheet" href="styles.css?v=0101.1730">
+  <link rel="stylesheet" href="styles.css?v=0101.1900">
   <link rel="stylesheet" href="scout-theme.css?v=4">
 </head>
 <body>
   <div class="shell">
     <header class="bar" id="topBar">
-      <div class="brand">
-        <div class="eyebrow">Lamar's</div>
-        <h1>The Pawn Desk</h1>
-      </div>
+      <div class="brand"><h1><img src="scout-logo.svg?v=1" width="173" height="46" alt="Scout"></h1></div>
       <div class="sys"><span class="dot"></span><span id="sysline">SYS.OK</span></div>
     </header>
     <nav class="rail" aria-label="Main">
@@ -34,10 +31,6 @@
       <button type="button" class="navBtn" data-tab="gold" aria-label="Metals">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
         <i>Metals</i>
-      </button>
-      <button type="button" class="navBtn" data-tab="scout" aria-label="Scout">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>
-        <i>Scout</i>
       </button>
       <button type="button" class="navBtn" data-tab="log" aria-label="Deal Log">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
@@ -58,10 +51,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
         <i>Metals</i>
       </button>
-      <button type="button" class="navBtn" data-tab="scout" aria-label="Scout">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3Z"/><circle cx="12" cy="13" r="3.2"/></svg>
-        <i>Scout</i>
-      </button>
       <button type="button" class="navBtn" data-tab="log" aria-label="Deal Log">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v5h5"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
         <i>Deal Log</i>
@@ -72,6 +61,6 @@
       </button>
     </nav>
   </div>
-  <script type="module" src="js/app.js?v=0101.1730"></script>
+  <script type="module" src="js/app.js?v=0101.1900"></script>
 </body>
 </html>

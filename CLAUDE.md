@@ -1,4 +1,7 @@
-# Working on the Pawn Desk
+# Working on Scout
+
+**Called the Pawn Desk until Jan 1 2027.** Two AIs work on it. Read the top of `RELEASES.md`
+before starting, and add an entry to it in the same commit as every release.
 
 A pricing tool for the counter at Lamar's pawn shop in Bristol, Florida.
 Jace runs it. Somebody is standing at the counter waiting while it answers,
@@ -14,23 +17,26 @@ general advice.
 
 **Bump both, or the change does not ship.**
 
-    app.js    const APP_BUILD="MMDD.HHMM"
-    sw.js     const C="pawndesk-YYYYMMDDHHMM"
+    js/app.js     APP_BUILD = "MMDD.HHMM"   (and the ?v= on its ui.js import)
+    index.html    the ?v= on styles.css and js/app.js
+    sw.js         const C = "pawndesk-YYYYMMDDHHMM", and the ?v= names in CORE
 
 233 of this repo's 302 commits touch both files. That is not a coincidence,
 it is the ritual. Bump `APP_BUILD` and forget the service-worker cache key
 and the desk keeps serving the old version while you report success — the
 worst kind of failure, because everything looks fine from here.
 
-**Run the suites.** `tools/check-*.mjs`, thirty-nine of them:
+**Run the suites.**
 
+    python3 tools/test-photo-ui.py      # the Price screen, start to finish
     python3 -m http.server 8099 &
-    node tools/check-screens.mjs        # ~75s, the slow one
-    node tools/check-ask.mjs            # ~15s
+    node tools/<name>.mjs               # check-merge check-book check-live check-contrast
+                                        # check-ebay check-soldcomps unit-desk
+    node tools/check-photo-type.mjs     # buy and loan rules over every item type
 
-They need the server on 8099 and Chromium at
-`/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`. Several take over a
-minute; run them in the background rather than chaining sleeps.
+Set `PAWN_BROWSER` and `PW_CHROME` to a Chromium if it is not found. The other
+`check-*.mjs` files mostly test the old `app.js` screens the site no longer loads.
+**Never run `check-search.mjs` with a token set:** it buys about 40 lookups.
 
 **Then:** commit to the feature branch, push it, and publish by
 fast-forwarding `main`:
@@ -58,19 +64,14 @@ the desk or the phone to pick up. Say so when you push the branch only.
 
 ---
 
-## The two surfaces drift
+## One app, one Price screen
 
-`index.html` + `app.js` is the desk. `phone.html` + `phone.js` is the phone,
-and **`phone.js` carries its own copies of several panels**. This is the
-single most persistent bug source in the codebase: a fix lands on one
-surface and the other keeps the old behaviour silently.
+`index.html` + `js/` is the whole app, on the counter, a tablet and a phone.
+`phone.html` only redirects. The old `app.js`, `phone.js` and `app.css` in the
+root are not loaded by the site; the weekly price tools still read `app.js`.
 
-`phone.html` loads `app.js` and `app.css` too, so a shared component is
-usually one call rather than a port. Prefer that over copying.
-
-After any change to a panel either surface shows, check both. The phone is
-the field screen — yard sales, clearance racks, other shops — so it is
-about **buying outright**, not lending. The desk is the counter.
+Buying and pawning share one screen and the same rates. Do not add a second
+pricing path: two of them gave two different offers for the same speaker.
 
 ---
 
@@ -240,10 +241,17 @@ especially where a green test meant nothing.
 
 ## Where things are
 
-    app.js              the desk, ~10k lines — catalog, pricing, rendering
-    phone.js            the phone's own screens
-    server/             the Railway service: /ebay, /sync, /json, /limits
-    tools/check-*.mjs   thirty-nine Playwright suites
+    RELEASES.md         what changed, by which AI, and what is still open
+    js/find.js          first screen: photo, typed name, price list
+    js/scan.js          one item: lookups, offer, verdict, logging
+    js/deal.js          offer and verdict rules   js/pricing.js  the rate math
+    js/ui.js            frame, Metals, Deal Log, Setup
+    js/learn.js         what it picks up from use
+    js/catalog.js       item types and default rates   prices.json  the price list
+    server/             the Railway service: /ebay, /sync, /photo, /pair, /limits
+    (other repo)        jacef8/Lamars-Scout: reads photos, searches stores
+    app.js              old app; only the weekly price tools read it
+    tools/              the checks, and the weekly price update
     tools/*findings.md  what was measured and what it said
     DESIGN.md           the design rules, each tied to the test that holds it
     HANDOVER.md         everything a clone does NOT give you

@@ -51,8 +51,7 @@ async function open(width, height, breakBook) {
 async function pick(page, row) {
   await page.fill("#q", row.name);
   await page.locator("[data-pick]").filter({ hasText: row.name }).first().click();
-  await page.click('[data-cond="good"]');
-  await page.click('[data-comp="complete"]');
+  await page.waitForSelector("#photoFound");
 }
 const dollars = (t) => Number((String(t).match(/\$([\d,]+)/) || [0, "0"])[1].replace(/,/g, ""));
 const step = async (what, fn) => { try { await fn(); } catch (e) { ok(false, what + " — " + String(e.message || e).split("\n")[0]); } };
@@ -62,7 +61,7 @@ for (const [label, w, h] of [["counter", 1280, 800], ["tablet", 820, 1180], ["ph
   await step(label, async () => {
     const { page, errs } = await open(w, h);
     const seen = new Set();
-    for (const tab of ["price", "gold", "scout", "log", "setup"]) {
+    for (const tab of ["price", "gold", "log", "setup"]) {
       await page.locator(`[data-tab="${tab}"]:visible`).first().click();
       await page.waitForTimeout(150);
       const text = (await page.locator("#view").innerText()).trim();
@@ -80,19 +79,21 @@ ok(!!newest && !!gun, "the book has an eBay-priced item and a gun to try");
 if (newest) await step("book price", async () => {
   const { page, errs } = await open(1280, 800);
   await pick(page, newest);
-  const banner = await page.locator("#srcBanner").innerText(), receipt = await page.locator("#offerReceipt").textContent();
-  ok(banner.includes("eBay sold") && banner.includes(newest.date.slice(0, 4)), `${newest.name} says it is eBay sold prices, with the date`);
-  ok(receipt.includes("$" + newest.lo) && receipt.includes(String(newest.hi)), `  and shows the book's own $${newest.lo}–$${newest.hi}`);
-  const offer = dollars(await page.locator("#suggested").innerText());
-  ok(offer > 0 && offer < newest.hi, `  with an offer under what it sells for — $${offer}`);
+  const found = await page.locator("#photoFound").innerText(), say = await page.locator("#photoPay").innerText();
+  const big = (n) => "$" + n.toLocaleString("en-US");
+  ok(found.includes("Your price list") && found.includes(big(newest.lo)) && found.includes(big(newest.hi)), `${newest.name} shows the book's own $${newest.lo} to $${newest.hi}`);
+  ok(/From your price list/.test(say), "  and says that is where it came from");
+  const offer = dollars(await page.locator("#photoCap").innerText()), other = dollars(await page.locator("#photoOther").innerText());
+  ok(offer > 0 && offer < newest.hi, `  with a buy price under what it sells for — $${offer}`);
+  ok(other > 0 && other <= offer, `  and a pawn loan no higher than that — $${other}`);
   ok(errs.length === 0, "  and no errors" + (errs[0] ? " — " + errs[0] : ""));
   await page.close();
 });
 if (gun) await step("gun", async () => {
   const { page } = await open(1280, 800);
   await pick(page, gun);
-  ok(await page.locator("#liveBtn").count() === 0, `${gun.name} has no eBay button`);
-  ok(!/eBay sold/.test(await page.locator("#srcBanner").innerText()), "  and does not claim an eBay price");
+  ok(!/eBay|Sold for/.test(await page.locator("#photoFound").innerText()), `${gun.name} shows no eBay price`);
+  ok(await page.locator(".gunLinks a").count() === 3, "  and links to the three gun price sites");
   await page.close();
 });
 
@@ -100,7 +101,7 @@ console.log("\n  and still does when the price file will not load");
 if (newest) await step("offline copy", async () => {
   const { page } = await open(390, 844, true);
   await pick(page, newest);
-  ok((await page.locator("#offerReceipt").textContent()).includes("$" + newest.lo), `${newest.name} comes from the offline copy`);
+  ok((await page.locator("#photoFound").innerText()).includes("$" + newest.lo.toLocaleString("en-US")), `${newest.name} comes from the offline copy`);
   await page.close();
 });
 

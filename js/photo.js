@@ -1,4 +1,5 @@
 import { fetchSold, summarize } from './api.js';
+import { alternatives } from './market.js';
 
 /* Big pictures go to the readers so small labels stay legible. */
 function encode(source,width,height,edge=2400,limit=1650000) {
@@ -39,6 +40,22 @@ export async function framesFromFile(file){
     const img=new Image();img.src=url;await wait(img,'load');
     return [encode(img,img.naturalWidth,img.naturalHeight)];
   }finally{URL.revokeObjectURL(url);}
+}
+
+/* Sales for a name with no brand and model to hold on to, such as a typed "chop saw".
+   Goes to the other names people use for it when the first finds too few. */
+export async function namedSales(name,condition="good"){
+  let best=null;
+  for(const q of [name,...alternatives(name)].slice(0,3)){
+    const found=await fetchSold(q,name,'soldcomps');
+    if(found.basis!=='sold')continue;
+    const rows=found.listings.filter(r=>/^(brand )?new\b/i.test(r.condition||'')===(condition==='new') && (!r.currency || r.currency==='USD') &&
+      !/\b(?:lot of|empty box|parts only|for parts|replacement|broken|charger only|compatible with)\b/i.test(r.title));
+    const got=summarize(rows,{...found,query:q});
+    if(!best || got.n>best.n)best=got;
+    if(got.n>=4)break;
+  }
+  return best;
 }
 
 export async function soldPrices(item,condition="good"){

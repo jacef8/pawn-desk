@@ -1,4 +1,4 @@
-/* What the Pawn Desk picks up from being used.
+/* What Scout picks up from being used.
    1. Fixes: a name or item type you correct, or the AI answer you pick.
    2. Your own sales: what things really brought, against what it guessed.
    Names and types fix themselves. Money only moves DOWN on its own; paying
@@ -140,7 +140,7 @@ export function learnedHTML(rates, esc) {
   const say = t => t.state === 'watching' ? `${t.n} of ${ENOUGH} sales needed before it can learn`
     : t.state === 'right' ? `Prices are about right, from your last ${t.n} sales`
     : `Your last ${t.n} sales brought about ${Math.abs(t.seen)}% ${t.seen < 0 ? 'less' : 'more'} than it guessed. ` + (t.state === 'on' ? `It now ${t.factor < 1 ? 'lowers' : 'raises'} its guesses ${Math.abs(Math.round((t.factor - 1) * 100))}%.` : t.state === 'waiting' ? 'It won’t raise what you pay unless you say so.' : 'Turned off.');
-  return `<div class="card learned" id="learned"><div class="lbl">What Pawn Desk has learned</div>
+  return `<div class="card learned" id="learned"><div class="lbl">What Scout has learned</div>
     <h3>Prices, from your own sales</h3>
     ${cats.length ? cats.map(t => `<div class="learnRow"><span><b>${esc(t.label)}</b><small>${esc(say(t))}</small></span>${t.state === 'on' || t.state === 'off' ? `<button type="button" class="btn ghost" data-learn-off="${esc(t.catId)}">${t.state === 'on' ? 'Turn off' : 'Turn on'}</button>` : t.state === 'waiting' ? `<button type="button" class="btn ghost" data-learn-up="${esc(t.catId)}">Raise ${Math.round((t.would - 1) * 100)}%</button>` : ''}</div>`).join('') : '<p class="hint">Nothing yet. When something sells, tap Record sale in the Deal Log. That is how it learns what things really bring.</p>'}
     ${Object.keys(rates.itemBuys || {}).length ? `<h3>Buy rates you set by item</h3>${Object.entries(rates.itemBuys).map(([id, pct]) => `<div class="learnRow"><span><b>${esc(itemById(id)?.item?.name || id)}</b><small>Pay up to ${esc(pct)}% of what it sells for</small></span><button type="button" class="btn ghost" data-drop-rate="${esc(id)}">Forget</button></div>`).join('')}` : ''}

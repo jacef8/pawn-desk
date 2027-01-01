@@ -144,10 +144,8 @@ ok(pillLabel({ date: "2026-12-23", model: "VX-3HD" }, null, "2026-12-24") === "C
   const uiSrc = readFileSync(join(ROOT, "js/ui.js"), "utf8");
   const priceSrc = readFileSync(join(ROOT, "js/pricing.js"), "utf8");
   ok(!/Old range/.test(uiSrc + priceSrc), "Price screen source has no Old range label");
-  ok(/Caliber \/ Variant/.test(uiSrc), "the firearm card labels the field Caliber / Variant");
-  ok(/e\.g\. 30-06 Gen 2, 12 ga, 9mm/.test(uiSrc), "the firearm placeholder names gauges and calibers");
-  ok(/Model \/ Variant/.test(uiSrc), "non-firearm items still say Model / Variant");
-  ok(/Checking TrueGunValue/.test(uiSrc), "the firearm lookup says Checking TrueGunValue");
+  const scanSrc = readFileSync(join(ROOT, "js/scan.js"), "utf8");
+  ok(/Caliber or version/.test(scanSrc) && /12 ga, 9mm, Gen 2/.test(scanSrc), "the gun card asks for a caliber or version, with examples");
 }
 ok(soldCountFromNote("21 eBay sales in the last 90 days") === 21, "harvest notes carry the sold count");
 ok(soldCountFromNote("Super Mag or extra barrels add") === 0, "a plain note is not a sold count");

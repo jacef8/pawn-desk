@@ -1,17 +1,18 @@
-/* Boot. One app for the desk and the phone. */
+/* Boot. The app is called Scout. It was the Pawn Desk until Jan 1 2027, and stored names and the
+   web address still say pawn-desk so nobody loses their log or has to add the icon again. */
 
 import { loadPrices } from "./api.js";
 import { importPhotoHistory } from "./storage.js";
 import { syncLessons } from "./learn.js";
-import { search } from "./search.js";
+import { lookUpName } from "./scan.js";
 import { buildIndex } from "./search.js";
-import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.1730";
+import { state, render, setTab, bootMetals, bootLimits } from "./ui.js?v=0101.1900";
 
-export const APP_BUILD = "0101.1730";
+export const APP_BUILD = "0101.1900";
 
 function tabFromHash() {
   const h = String(location.hash || "").replace(/^#/, "");
-  if (h === "gold" || h === "scout" || h === "log" || h === "setup" || h === "price") return h;
+  if (h === "gold" || h === "log" || h === "setup") return h;
   return "price";
 }
 
@@ -23,12 +24,8 @@ async function boot() {
   state.prices = await loadPrices();
   state.index = buildIndex(state.prices);
   const incoming=new URLSearchParams(location.search);
-  const scoutName=(incoming.get("scout")||"").trim().slice(0,180);
-  if(scoutName){
-    state.tab="price";
-    state.q=scoutName;
-    state.hits=search(state.q,state.index,10);
-  }
+  /* The old Scout page hands over one name this way. */
+  const handed=(incoming.get("scout")||"").trim().slice(0,160);
   document.querySelectorAll("[data-tab]").forEach((b) => {
     b.onclick = () => setTab(b.dataset.tab);
   });
@@ -37,29 +34,7 @@ async function boot() {
     render();
   });
   render();
-  if(scoutName){
-    const handoff=document.createElement("aside");
-    handoff.style.cssText="margin:12px;padding:16px;border:1px solid #8b9687;border-radius:16px;background:#e7ebdf;color:#111";
-    const label=document.createElement("strong");
-    label.textContent="From Lamar's Scout";
-    const info=document.createElement("p");
-    info.textContent=scoutName;
-    const notes=document.createElement("p");
-    notes.textContent=(incoming.get("notes")||"").slice(0,700);
-    const resale=Number(incoming.get("resale"));
-    const basis=document.createElement("p");
-    basis.textContent=Number.isFinite(resale)&&resale>0?"Scout resale input: $"+resale.toFixed(2)+" — review before using.":"No resale estimate transferred. Research and verify it in Pawn Desk.";
-    const reminder=document.createElement("p");
-    reminder.textContent="Choose the matching product, then verify category, condition and completeness before making a buy or pawn offer. Scout has not created a ticket.";
-    const dismiss=document.createElement("button");
-    dismiss.className="btn ghost";
-    dismiss.textContent="Dismiss";
-    dismiss.onclick=()=>handoff.remove();
-    handoff.id="scoutHandoff";
-    handoff.append(label,info,notes,basis,reminder,dismiss);
-    history.replaceState(null,"",location.pathname+location.hash);
-    document.getElementById("view").before(handoff);
-  }
+  if(handed){history.replaceState(null,"",location.pathname+location.hash);lookUpName(handed);}
   bootMetals();
   bootLimits();
   syncLessons().catch(()=>{});
@@ -67,7 +42,7 @@ async function boot() {
   if(incoming.get("from")==="scout")receiveScoutItems();
 }
 
-/* Scout opens this page and hands over its saved items once. */
+/* The old Scout page opens this one and hands over its saved items once. */
 const SCOUT="https://lamars-scout-production.up.railway.app";
 function receiveScoutItems(){
   history.replaceState(null,"",location.pathname+location.hash);
@@ -75,10 +50,10 @@ function receiveScoutItems(){
     if(e.origin!==SCOUT || e.source!==window.opener || !e.data?.scoutItems)return;
     try{
       const n=importPhotoHistory({version:1,items:e.data.scoutItems});
-      state.photoImportMsg=n+(n===1?" item":" items")+" brought in from Scout.";
+      state.photoImportMsg=n+(n===1?" item":" items")+" brought in.";
       e.source.postMessage({pawnDesk:"saved",count:n},SCOUT);
-    }catch{state.photoImportMsg="Could not bring in the Scout items. Nothing was changed.";}
-    setTab("scout");
+    }catch{state.photoImportMsg="Could not bring in those items. Nothing was changed.";}
+    setTab("price");
   });
   window.opener?.postMessage({pawnDesk:"ready"},SCOUT);
 }

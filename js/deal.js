@@ -22,7 +22,7 @@ const LOOSE=new Set('of in to my or qt gb mm ft portable outdoor cordless electr
 /* Names that end in a big item's word but are something much smaller. */
 const NOT_BIG=/\b(dutch|pizza|toaster|easy bake) ovens?\b|\b(stand|holder|cover|mount|bag|strap|charger|parts?|cable|filter) for\b/i
 
-/* The Pawn Desk item nearest to this name. Category from the photo reader narrows it. */
+/* The listed item nearest to this name. Category from the photo reader narrows it. */
 export function classify(name,catId=''){
   const query=new Set(words(name).map(stem))
   let best=null
@@ -67,11 +67,12 @@ export function evidence(basis,now=Date.now()){
   if(basis.kind==='sold')return basis.count>=NEEDED&&basis.recent!==false?{ok:true,why:'Based on '+basis.count+' sales in the last '+SOLD_DAYS+' days.'}
     :{ok:false,why:'Only '+basis.count+' sale'+(basis.count===1?'':'s')+' found. You need '+NEEDED+' from the last '+SOLD_DAYS+' days.'}
   if(basis.kind==='book'){
-    if(!basis.sold||basis.count<NEEDED)return {ok:false,why:'Your Pawn Desk price for this is not from enough sales.'}
+    if(!basis.sold||basis.count<NEEDED)return {ok:false,why:'Your saved price for this is not from enough sales.'}
     const age=days(basis.date,now)
-    return age<=BOOK_DAYS?{ok:true,why:'Based on '+basis.count+' sales in your Pawn Desk price book, checked '+basis.date+'.'}
-      :{ok:false,why:'Your Pawn Desk price is from '+basis.date+'. Check it again before you buy.'}
+    return age<=BOOK_DAYS?{ok:true,why:'Based on '+basis.count+' sales in your price list, checked '+basis.date+'.'}
+      :{ok:false,why:'Your saved price is from '+basis.date+'. Check it again before you buy.'}
   }
+  if(basis.kind==='rough')return {ok:false,why:'This is only a rough guess for the kind of item. Check what one sold for first.'}
   return {ok:false,why:'These are asking prices, not sales. Check what one sold for first.'}
 }
 
@@ -79,7 +80,10 @@ export function evidence(basis,now=Date.now()){
 const ruleSay=q=>q.buyCapBy==='rate'&&q.buyPct!==q.buyBase&&q.buyPct===q.buyBase+q.liqAdj
   ?q.buyBase+'% from Setup, less '+-q.liqAdj+' because it '+(q.liq==='slow'?'sells slowly':'does not sell fast'):capWhy(q)
 
-/* One rule for both tabs: the buy % for the type of item, the least you clear, and the times-your-money cap, all from Setup. */
+const loanSay=q=>{const base=q.ltv-q.liqAdj
+  return q.loan>=q.buy?'never more than you would pay to buy it':q.liqAdj?base+'% from Setup, less '+-q.liqAdj+' because it '+(q.liq==='slow'?'sells slowly':'does not sell fast'):q.ltv+'% of resale'}
+
+/* One rule for every item: the buy % for the type of item, the least you clear, and the times-your-money cap, all from Setup. */
 export function offer({catId,itemId='',liq='normal',resale,kind='sold',grade='good',complete='complete',fees=0,units=1},rates={}){
   resale=+resale;fees=+fees||0;units=+units
   if(!catId||!Number.isFinite(resale)||resale<=0||fees<0||!Number.isInteger(units)||units<1)return null
@@ -96,7 +100,16 @@ export function offer({catId,itemId='',liq='normal',resale,kind='sold',grade='go
   const q=quote({catId,itemId,liq,cond:'good',complete:'complete',customResale:net},rates)
   const cap=Math.min(net*q.buyPct/100,net-q.buyFloor,net/q.buyMult)
   if(cap<1)return {...base,buy:0,loan:0,buyPct:q.buyPct,why:'it would not clear your '+money(q.buyFloor)+' minimum'}
-  return {...base,buy:q.buy*units,loan:q.loan*units,buyPct:q.buyPct,why:ruleSay(q)}
+  return {...base,buy:q.buy*units,loan:q.loan*units,buyPct:q.buyPct,why:ruleSay(q),loanWhy:loanSay(q)}
+}
+
+/* The same question for a pawn: they want this much against it. */
+export function decideLoan(want,deal,proof){
+  if(!deal)return {word:'',tone:'',line:''}
+  if(!(deal.loan>0))return {word:'PASS',tone:'pass',line:'Too little room: '+deal.why+'.'}
+  if(want===''||want==null||!(+want>0))return {word:'',tone:'',line:''}
+  if(+want<=deal.loan)return proof.ok?{word:'LOAN',tone:'buy',line:'That is within your limit. '+proof.why}:{word:'CHECK FIRST',tone:'check',line:proof.why}
+  return {word:'OFFER '+money(deal.loan),tone:'check',line:'They want more than your rule lends on this.'}
 }
 
 export function decide(cost,deal,proof){

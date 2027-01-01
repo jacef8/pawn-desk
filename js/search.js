@@ -192,6 +192,14 @@ export const manufacturers = [...new Set(directory)].map(entry => {
   return {name,keys:[name,...aliases].map(norm)};
 });
 
+/* The brand a typed name starts with, as it was typed. */
+const COMMON = "craftsman kobalt dewalt milwaukee ryobi makita bosch ridgid porter-cable metabo skil hercules bauer stihl husqvarna honda generac apple samsung sony lg jbl bose microsoft nintendo dell hp lenovo asus acer canon nikon gopro garmin fender gibson yamaha ibanez martin taylor kitchenaid ninja dyson turtlebox yeti coleman penn shimano".split(" ");
+export function brandIn(name) {
+  const typed = String(name || "").trim(), n = norm(typed);
+  const key = [...manufacturers.flatMap(m => m.keys), ...COMMON].filter(k => n === k || n.startsWith(k + " ")).sort((a,b) => b.length - a.length)[0];
+  return key ? typed.split(/\s+/).slice(0, key.split(" ").length).join(" ") : "";
+}
+
 const arNames = new Set([
   ...additionalAR.map(entry=>entry.split("|")[0]),
   "Rock River Arms","Palmetto State Armory","Smith & Wesson","Springfield Armory","Heckler & Koch",

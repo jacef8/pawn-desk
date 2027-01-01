@@ -16,7 +16,7 @@ export function adoptSaved(p, row, typeFor) {
   p.offers = rows.map(o => ({ ...o, price:+o.price, sold_date:o.date || o.sold_date || '', variant_match:'exact', match_level:o.match_level || 'same_product' }));
   if (s?.item) {
     p.item = { ...p.item, ...s.item };
-    Object.assign(p, { type:s.type || p.type, grade:s.grade || 'good', complete:s.complete || 'complete', units:s.units || 1, seen:s.seen || '', image:s.image || '', gun:s.gun || null });
+    Object.assign(p, { type:s.type || p.type, grade:s.grade || 'good', complete:s.complete || 'complete', units:s.units || 1, seen:s.seen || '', image:s.image || '', gun:s.gun || null, pick:s.pick || null, variant:s.variant || '' });
     if (+s.price > 0) { p.price = String(s.price); p.typed = true; }
   } else {
     /* Scout kept these on the row itself. */
