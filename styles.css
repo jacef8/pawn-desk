@@ -500,5 +500,5 @@ button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-v
 .gunLinks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}.gunLinks a{display:flex;align-items:center;justify-content:center;min-height:48px;font-size:15px;font-weight:600;color:#2c4033;border:1px solid #8b9687;border-radius:12px;text-align:center;text-decoration:none;padding:4px}
 .scout .variantAlert{font-size:16px;line-height:1.4;background:#ecd199;color:#172019;border-radius:12px;padding:10px 12px;margin:10px 0 0}
 .terms{margin:0 0 10px}.terms div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #dfe4d8;font-size:16px}.terms dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
-#photoTag[hidden],#photoRate[hidden]{display:none}#photoNote:only-child{width:100%;text-align:center}
+#photoRate button[hidden],#photoTag[hidden],#photoRate[hidden]{display:none}#photoNote:only-child{width:100%;text-align:center}
 @media(min-width:960px){.scoutStart{display:flex;flex-direction:column}.scoutStart h2{order:-3}.scoutStart .scoutSearch{order:-2;margin:6px 0 18px;padding:0 0 18px;border-top:0;border-bottom:1px solid #c5cebd}}

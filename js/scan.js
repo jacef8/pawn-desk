@@ -11,7 +11,7 @@ import { identifyPhoto, matchPhoto, askingPrices, barcodeListings, researchPhoto
 import { trueGunValueKind, gunLookupQuery, trueGunValueUrl, gunBrokerUrl, gunWatcherUrl, brandIn } from './search.js';
 import { model as modelCode } from './market.js';
 import { homeHTML, wireHome } from './find.js';
-import { learnName, learnKept, learnType, learnPick, recall, recallType, hints, rank, ownSales, track } from './learn.js';
+import { itemKey, learnName, learnKept, learnType, learnPick, recall, recallType, hints, rank, ownSales, track } from './learn.js';
 import { addDeal, loadRates, saveRates, loadPhotoHistory, importPhotoHistory, removePhotoHistory } from './storage.js';
 
 let state, render, setTab, persist, esc;
@@ -303,6 +303,20 @@ const savedRow = k => k.lo > 0 && k.hi > 0 ? { name:k.name, price:midOf(k.lo, k.
 const guess = k => +state.prices?.book?.[k.name] || (k.value > 0 ? k.value * CATALOG_AT_GOOD : 0);
 
 /* Everything the screen shows, worked out from what has been found so far. */
+// A dollar limit is a buying preference, never a sale or a loan valuation.
+function limitKey(p) {
+  return JSON.stringify([p.type.catId,itemKey(p.item),p.item.size||'',p.variant||'',p.grade,p.complete,p.units]);
+}
+function canRemember(p) {
+  return p.units===1 && !!p.type.catId && !!tidy(p.item.brand) && !!tidy(p.item.model) && !p.hold && !p.busy.which;
+}
+function buyLimit(p) {
+  const key=limitKey(p);
+  if(p.once?.key===key)return p.once;
+  const amount=canRemember(p) && state.rates.modelLimits?.[key];
+  return Number.isFinite(amount) && amount>0 ? {amount,saved:true} : null;
+}
+
 function work(p) {
   const want = wanted(p), no = blind(p), isGun = gun(p);
   if ((p.hold || p.busy.which) && !p.typed) return { own:[], learned:null, want, no, isGun, sold:[], stores:[], asks:[], book:null, basis:null, deal:null, proof:{}, answer:{ word:'', tone:'', line:'' }, all:[], unsettled:true };
@@ -329,12 +343,21 @@ function work(p) {
   /* Your own sales already carry what this shop gets, so only outside prices are corrected. */
   const learned = basis && basis.kind !== 'manual' && !own.length ? track(p.type.catId, state.rates) : null;
   if (basis) { basis.raw = basis.price; if (learned?.state === 'on') basis.price *= learned.factor; basis.price = Math.round(basis.price * 100) / 100; }
-  const deal = basis?.price > 0 ? offer({ ...p.type, resale:basis.price, kind:basis.kind, grade:p.grade, complete:p.complete, fees:p.fees, units:p.units }, state.rates) : null;
+  let deal = basis?.price > 0 ? offer({ ...p.type, resale:basis.price, kind:basis.kind, grade:p.grade, complete:p.complete, fees:p.fees, units:p.units }, state.rates) : null;
   const proof = basis?.kind === 'gun' ? basis.count >= NEEDED ? { ok:true, why:'Based on ' + basis.count + ' gun sales.' } : { ok:false, why:'Only ' + count(basis.count, 'sale') + ' found for this gun. Check it yourself first.' } : evidence(basis);
   const retail = !basis && !isGun && !busy(p) ? retailCheck(p, stores, state.rates) : null;
   const loan = state.mode === 'loan';
-  const answer = loan ? decideLoan(p.asking, deal, proof) : retail?.answer || decide(p.asking, deal, proof);
-  return { loan, retail, odd, own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...gunSales(p), ...asks, ...stores].sort((a, b) => (b.kind === 'Sold') - (a.kind === 'Sold') || (b.condition === want) - (a.condition === want)) };
+  let answer = loan ? decideLoan(p.asking, deal, proof) : retail?.answer || decide(p.asking, deal, proof);
+  const limit = !loan && buyLimit(p);
+  if(limit) {
+    const amount=limit.amount;
+    if(deal)deal={...deal,buy:amount};
+    if(p.asking!=='' && +p.asking>amount)
+      answer={word:'PASS',tone:'pass',line:short(+p.asking-amount)+' above your '+short(amount)+' limit.'};
+    else if(!answer.word || answer.word.startsWith('OFFER '))
+      answer={word:'CHECK FIRST',tone:'check',line:proof.ok?'Check the shop rule before buying.':'Your limit does not verify resale.'};
+  }
+  return { limit, loan, retail, odd, own, learned, want, no, isGun, sold, stores, asks, book, basis, deal, proof, answer, all:[...sold, ...gunSales(p), ...asks, ...stores].sort((a, b) => (b.kind === 'Sold') - (a.kind === 'Sold') || (b.condition === want) - (a.condition === want)) };
 }
 
 const gunSales = p => (p.gun?.raw?.recentSales || []).filter(r => +r.price > 0 && (!r.condition || /^used$/i.test(r.condition)))
@@ -371,6 +394,7 @@ const from = b => ({ manual:'From the price you typed', gun:'From ' + count(b.co
 
 function payHTML(p, w) {
   const d = w.deal, waiting = busy(p), all = p.units > 1 ? ' for all ' + p.units : '';
+  if(w.limit)return `<span>Pay up to${all}</span><strong id="photoCap">${short(w.limit.amount)}</strong><small>${w.limit.saved?'Saved for this model':'Your limit for this item'}${w.proof.ok?'':' · Resale unverified'}</small>`;
   if (w.retail && !w.loan) {
     const {cap,answer} = w.retail;
     const label = answer.word === 'PASS' ? 'PASS' : cap == null ? answer.word : cap > 0 ? money(cap) : 'Pass';
@@ -383,7 +407,7 @@ function payHTML(p, w) {
   return `<span>${w.loan ? 'Loan up to' : 'Pay up to'}${all}</span><strong id="photoCap">${d ? big > 0 ? money(big) : 'Pass' : waiting && !w.basis ? '…' : '—'}</strong>${other > 0 ? `<b id="photoOther">${w.loan ? 'Or buy it for ' : 'Or loan '}${money(other)}</b>` : ''}<small>${esc(why)}</small>`;
 }
 
-const ruleHTML = (d, w) => `<p class="hint">Your rule for ${esc(d.label)}: ${esc(w.loan ? d.loanWhy : d.why)}.${d.blind && !w.isGun ? ' ' + esc(d.blind) : ''}${w.learned?.state === 'on' ? ` Selling price ${w.learned.factor < 1 ? 'lowered' : 'raised'} ${Math.abs(Math.round((w.learned.factor - 1) * 100))}% because of what your last ${w.learned.n} sales in this type really brought.` : ''}</p>`;
+const ruleHTML = (d, w) => w.limit ? '' : `<p class="hint">Your rule for ${esc(d.label)}: ${esc(w.loan ? d.loanWhy : d.why)}.${d.blind && !w.isGun ? ' ' + esc(d.blind) : ''}${w.learned?.state === 'on' ? ` Selling price ${w.learned.factor < 1 ? 'lowered' : 'raised'} ${Math.abs(Math.round((w.learned.factor - 1) * 100))}% because of what your last ${w.learned.n} sales in this type really brought.` : ''}</p>`;
 
 /* The amount that will go in the log: what was typed as final, or their price, or the offer. */
 const settled = (p, w) => { const offer = w.deal ? w.loan ? w.deal.loan : w.deal.buy : 0, want = p.asking === '' ? 0 : +p.asking || 0;
@@ -465,11 +489,13 @@ const gradeHTML = p => `<label class="lbl">Condition<select id="photoCond" class
 
 function rateHTML(p) {
   const item = p.type.itemId && itemById(p.type.itemId)?.item?.name, cat = p.type.catId && catById(p.type.catId).label;
-  if (!cat) return '';
-  return `<details class="math" id="photoRate" ${p.rateOpen ? 'open' : ''}><summary>Wrong amount? Tell it what you’d pay</summary>
-    <label class="lbl">The most you’d pay for this one ($)<input id="rateAmount" class="num" type="number" inputmode="decimal" min="0" step="1"></label>
-    <p class="hint" id="rateSay">It will work out the rate and use it from now on.</p>
-    <div class="sButtons">${item ? `<button type="button" class="btn" data-rate="item" disabled>For every ${esc(item.split(' — ')[0].replace(' / ', ' or ').toLowerCase())}</button>` : ''}<button type="button" class="btn" data-rate="cat" disabled>For all ${esc(cat.toLowerCase())}</button></div></details>`;
+  return `<details class="math" id="photoRate" ${p.rateOpen ? 'open' : ''}><summary>Set your buy limit</summary>
+    <label class="lbl">Your maximum for ${p.units>1?"the whole lot":"this item"} ($)<input id="rateAmount" class="num" type="number" inputmode="decimal" min="0.01" step="0.01"></label>
+    <div class="sButtons one"><button type="button" class="btn primary" id="limitOnce" disabled>Use for this item</button>
+    <button type="button" class="btn" id="limitModel" disabled>Remember for this model</button>
+    <button type="button" class="btn ghost" id="limitReset" hidden>Remove limit</button></div>
+    <p class="hint" id="rateSay" role="status"></p>
+    <div class="sButtons">${item ? `<button type="button" class="btn" data-rate="item" disabled>For every ${esc(item.split(' — ')[0].replace(' / ', ' or ').toLowerCase())}</button>` : ''}<button type="button" class="btn" data-rate="cat" disabled>For all ${esc((cat||"items").toLowerCase())}</button></div></details>`;
 }
 
 /* What the folded box holds, so it only needs opening when one of these is wrong. */
@@ -549,7 +575,10 @@ function paintItem(s, p) {
   if ($('photoCodes').dataset.now !== codes) { $('photoCodes').innerHTML = $('photoCodes').dataset.now = codes; wireCodes(s, p); }
   if ($('photoGun').dataset.now !== guns && document.activeElement?.id !== 'gunVariant') { $('photoGun').innerHTML = $('photoGun').dataset.now = guns; wireGun(s, p); }
   if ($('photoMore').dataset.now !== more) { $('photoMore').innerHTML = $('photoMore').dataset.now = more; wireMore(s, p); }
-  if ($('photoRate')) $('photoRate').hidden = w.loan;
+  if ($('photoRate')) {
+    $('photoRate').hidden = w.loan;
+    $('rateAmount').dispatchEvent(new Event('input'));
+  }
   $('photoLog').textContent = logLabel(p, w);
   $('askSay').textContent = w.loan ? 'They want ($)' : 'They’re asking ($)';
   if ($('terms')) $('terms').ontoggle = e => { p.termsOpen = e.target.open; };
@@ -754,19 +783,50 @@ export function wirePhoto() {
     const most = Math.min(each / state.rates.buyMult, each - state.rates.buyFloor);
     return { pct:Math.max(10, Math.min(90, Math.ceil(want / p.units / each * 100))), want, most:most * p.units };
   };
-  on('rateAmount', 'input', () => {
-    const r = rate();
-    document.querySelectorAll('[data-rate]').forEach(b => { b.disabled = !r || r.want > r.most + 2.5; });
-    $('rateSay').textContent = !r ? work(p).deal ? 'It will work out the rate and use it from now on.' : 'It needs a selling price first.' : r.want > r.most + 2.5 ? 'Your rule to get back ' + state.rates.buyMult + ' times your money stops this one at ' + money(r.most) + '. You can change that in Setup.' : 'That is ' + r.pct + '% of what it sells for. Use ' + r.pct + '% from now on?';
+  const amount = () => {
+    const input=$('rateAmount');
+    return input.validity.valid && input.valueAsNumber>0 ? input.valueAsNumber : 0;
+  };
+  on('rateAmount','input',()=>{
+    const active=buyLimit(p), valid=amount() && !p.hold && !p.busy.which;
+    $('limitOnce').disabled=!valid;
+    $('limitModel').hidden=!canRemember(p);
+    $('limitModel').disabled=!valid;
+    $('limitModel').textContent='Remember for '+p.item.brand+' '+p.item.model+' in this condition';
+    $('limitReset').hidden=!active;
+    const r=valid && p.type.catId && rate();
+    const blocked=!r || r.want>r.most+2.5;
+    document.querySelectorAll('[data-rate]').forEach(b=>{ b.hidden=!r;b.disabled=blocked; });
+    $('rateSay').textContent=!r ? 'Only the buy limit changes. Selling price and loan stay the same.' :
+      blocked ? 'Your rule to get back '+state.rates.buyMult+' times your money stops this one at '+money(r.most)+'. Only a personal limit can go higher.' :
+      'To change future rates instead, use '+r.pct+'% from now on?';
   });
+  function applyLimit(scope){
+    const key=limitKey(p), value=amount();
+    if(scope!=='reset' && (!value || p.hold || p.busy.which))return;
+    if(scope==='model' || (scope==='reset' && buyLimit(p)?.saved)){
+      if(!canRemember(p))return;
+      const modelLimits={...state.rates.modelLimits};
+      if(scope==='reset')delete modelLimits[key];else modelLimits[key]=value;
+      if(!persist(()=>saveRates({...state.rates,modelLimits})))return;
+      state.rates=loadRates();
+    }
+    p.once=scope==='once'?{key,amount:value}:null;
+    $('rateAmount').value='';
+    paint();
+  }
+  $('rateAmount')?.dispatchEvent(new Event('input'));
+  on('limitOnce','click',()=>applyLimit('once'));
+  on('limitModel','click',()=>applyLimit('model'));
+  on('limitReset','click',()=>applyLimit('reset'));
   document.querySelectorAll('[data-rate]').forEach(b => b.onclick = () => {
     const r = rate(); if (!r) return;
     const next = b.dataset.rate === 'item' ? { ...state.rates, itemBuys:{ ...state.rates.itemBuys, [p.type.itemId]:r.pct } } : { ...state.rates, buys:{ ...state.rates.buys, [p.type.catId]:r.pct - (LIQ_ADJ[p.type.liq] ?? -5) } };
     if (!persist(() => saveRates(next))) return;
     state.rates = loadRates();
+    $('rateAmount').value='';paint();
     $('rateSay').textContent = 'Done. It pays up to ' + r.pct + '% on these now. Change it any time in Setup.';
-    document.querySelectorAll('[data-rate]').forEach(x => { x.disabled = true; });
-    paint();
+
   });
   document.querySelectorAll('[data-deal]').forEach(b => b.onclick = () => {
     state.mode = b.dataset.deal; try { localStorage.setItem('scout_mode', state.mode); } catch {}

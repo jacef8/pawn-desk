@@ -14,6 +14,24 @@ Template:
 
 ---
 
+## 0101.2303: Personal buy limits without a selling price (OpenAI)
+
+**What changed** — Open Set your buy limit and choose Use for this item.
+For a single identified model, you can also remember it on this device.
+Remove limit restores the previous suggestion.
+
+**Rules** — A personal maximum can veto a purchase. It cannot prove resale,
+turn an unverified price into a BUY, set a loan amount or change a category rate.
+Remembered amounts match category, brand, model, size, variant, condition and
+completeness. Category rates still need a selling basis. Logging still needs a valuation.
+
+**Files** — js/scan.js, js/storage.js, styles.css, tools/test-photo-ui.py,
+js/app.js, index.html, sw.js and RELEASES.md.
+
+**Tests** — Chrome fixtures for retail-only pricing, a $55 maximum, loan mode,
+new scans, condition changes and removal. Also checked a simulated B100 boat
+seat at 1280px. No live photo provider or physical phone testing.
+
 ## 0101.1900: one app called Scout (Claude)
 
 **What changed**

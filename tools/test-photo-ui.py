@@ -104,6 +104,28 @@ def test_asking_only_is_an_estimate(b):
     assert 'CHECK FIRST' in text(p,'#photoVerdict')
     unfold(p);p.fill('#photoSell','200');assert 'price you typed' in text(p,'#photoPay') and 'BUY' in text(p,'#photoVerdict')
     p.select_option('#photoCategory','');assert 'item type' in text(p,'#photoPay').lower();return p
+def test_buy_limit_without_sales(b):
+    p=page_for(b);p.comps=[];p.asks=[]
+    p.offers[0]['price']=115
+    pick(p,file());settled(p)
+    p.fill('#photoAsk','129.99');p.click('#photoRate summary');p.fill('#rateAmount','55')
+    assert p.locator('#limitOnce').count()==1
+    assert not p.locator('[data-rate=cat]').is_visible()
+    p.click('#limitOnce')
+    assert text(p,'#photoCap')=='$55' and 'PASS' in text(p,'#photoVerdict')
+    assert not p.locator('#photoSale').count()
+    p.fill('#photoAsk','40');assert 'CHECK FIRST' in text(p,'#photoVerdict')
+    p.click('[data-deal=loan]');assert text(p,'#photoCap')!='$55'
+    p.click('[data-deal=buy]');assert text(p,'#photoCap')=='$55'
+    p.click('#photoBack');pick(p,file());settled(p);assert text(p,'#photoCap')!='$55'
+    p.click('#photoRate summary');p.fill('#rateAmount','55');p.click('#limitModel')
+    p.click('#photoBack');pick(p,file());settled(p);assert text(p,'#photoCap')=='$55'
+    original=p.input_value('#photoCond')
+    p.select_option('#photoCond','fair');settled(p);assert text(p,'#photoCap')!='$55'
+    p.select_option('#photoCond',original);settled(p);assert text(p,'#photoCap')=='$55'
+    p.click('#photoRate summary');p.click('#limitReset');assert text(p,'#photoCap')!='$55'
+    fits(p);return p
+
 def test_nothing_found(b):
     p=page_for(b);p.comps=[];p.asks=[];p.offers=[];pick(p,file());settled(p)
     assert text(p,'#photoCap')=='—' and text(p,'#photoVerdict')=='';p.click('#photoLog');assert 'sells for' in text(p,'#photoSaveMsg');return p
